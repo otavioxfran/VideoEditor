@@ -1,0 +1,28 @@
+{
+  "patterns": [
+    {
+      "type": "PHONE",
+      "regex": "(?:\\+?55\\s*)?(?:\\(?\\d{2}\\)?[\\s.-]*)?(?:9?\\d{4})[\\s.-]*\\d{4}",
+      "description": "Possível número de telefone celular ou fixo",
+      "risk_level": "HIGH"
+    },
+    {
+      "type": "CPF",
+      "regex": "\\b\\d{3}\\.?\\d{3}\\.?\\d{3}-?\\d{2}\\b",
+      "description": "Possível número de Cadastro de Pessoa Física (CPF)",
+      "risk_level": "HIGH"
+    },
+    {
+      "type": "EMAIL",
+      "regex": "\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b",
+      "description": "Endereço de e-mail privado",
+      "risk_level": "HIGH"
+    },
+    {
+      "type": "ADDRESS",
+      "regex": "(?:moro na|minha casa [ée]|rua|avenida|condom[íi]nio)\\s+[A-Za-zÀ-ÿ0-9\\s]{3,40},\\s*(?:n[úu]mero|n[ºo]?|n)\\s*\\d+",
+      "description": "Possível endereço residencial identificado",
+      "risk_level": "HIGH"
+    }
+  ]
+}

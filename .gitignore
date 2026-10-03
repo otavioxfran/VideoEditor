@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.log
+
+# Environments
+.env
+venv/
+env/
+ENV/
+
+# Large media & datasets
+*.mp4
+*.wav
+jobs/
+editor_memory/
+scratch/
+
+# OS artifacts
+.DS_Store
+Thumbs.db

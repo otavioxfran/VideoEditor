@@ -1,0 +1,16 @@
+{
+  "min_accidental_silence_seconds": 1.5,
+  "max_creative_pause_seconds": 3.0,
+  "creative_pause_markers": [
+    "?",
+    "...",
+    "e aí",
+    "adivinha",
+    "o resultado",
+    "sabe por que",
+    "sabe por quê",
+    "olha só",
+    "mas",
+    "porém"
+  ]
+}

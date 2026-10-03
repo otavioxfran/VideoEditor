@@ -1,0 +1,655 @@
+{
+  "2026-09-26_21-22-22_2026-10-01_000634": {
+    "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+    "path": "jobs/2026-09-26_21-22-22_2026-10-01_000634",
+    "files": [
+      "job_metadata.json",
+      "source_info.json",
+      "analysis/claims.json",
+      "analysis/decisions.json",
+      "analysis/editorial_trim.json",
+      "analysis/editor_units.json",
+      "analysis/video_context.json",
+      "audio/extracted_16k.wav",
+      "output/output_roughcut_preview.mp4",
+      "output/output_roughcut_v1.mp4",
+      "output/transcript_roughcut_v1.srt",
+      "research/sources.json",
+      "research/index/chunks.json",
+      "review/review.html",
+      "transcript/transcript.json",
+      "transcript/transcript.srt"
+    ],
+    "source": null,
+    "duration": null,
+    "transcript_version": null,
+    "available_artifacts": {
+      "analysis/video_context.json": true,
+      "analysis/claims.json": true,
+      "analysis/editorial_trim.json": true,
+      "research/sources.json": true
+    },
+    "artifact_timestamps": {
+      "job_metadata.json": "2026-10-01T13:57:22.214053",
+      "source_info.json": "2026-10-01T00:06:34.095413",
+      "analysis/claims.json": "2026-10-01T13:02:58.941394",
+      "analysis/decisions.json": "2026-10-01T00:13:56.326677",
+      "analysis/editorial_trim.json": "2026-10-02T23:43:30.840059",
+      "analysis/editor_units.json": "2026-10-02T23:43:30.836551",
+      "analysis/video_context.json": "2026-10-01T13:06:38.565419",
+      "audio/extracted_16k.wav": "2026-10-01T00:06:40.917150",
+      "output/output_roughcut_preview.mp4": "2026-10-01T00:13:54.501216",
+      "output/output_roughcut_v1.mp4": "2026-10-01T00:13:54.501216",
+      "output/transcript_roughcut_v1.srt": "2026-10-01T00:13:56.240666",
+      "research/sources.json": "2026-10-01T12:51:02.987705",
+      "research/index/chunks.json": "2026-10-01T12:51:02.988773",
+      "review/review.html": "2026-10-01T11:57:13.082443",
+      "transcript/transcript.json": "2026-10-01T00:08:29.843067",
+      "transcript/transcript.srt": "2026-10-01T00:13:56.240666"
+    },
+    "engine_versions": {},
+    "render_versions": [],
+    "missing_artifacts": [
+      "manifest.json",
+      "decisions.json",
+      "transcript.json",
+      "analysis/human_review_queue.json"
+    ],
+    "stale_artifacts": [],
+    "legacy_artifacts": [],
+    "inconsistent_schemas": [],
+    "details": {
+      "video_context": {
+        "main_thesis": {
+          "text": "O v\u00eddeo argumenta que Daniel Vorcaro operou o Banco Master como um esquema Ponzi, utilizando CDBs de alto rendimento cobertos pelo FGC para atrair liquidez, o que resultou na sua liquida\u00e7\u00e3o e preju\u00edzos para milhares de investidores.",
+          "evidence": {
+            "start_time": 542.8,
+            "end_time": 600.0,
+            "evidence_segment_ids": [
+              1
+            ],
+            "quote": "E a\u00ed vem o FGC, que \u00e9 o Fundo Garantidor de Cr\u00e9ditos Que n\u00e3o significa esse investimento n\u00e3o tem risco... Mas o Master aparentemente virava essa cartada pra atrair liquidez",
+            "confidence": 1.0
+          },
+          "counter_arguments_mentioned": [
+            "A ideia de que Vorcaro era um herdeiro natural sem esfor\u00e7o",
+            "A cren\u00e7a de que o dinheiro p\u00fablico n\u00e3o est\u00e1 envolvido no caso"
+          ],
+          "type": "SPEAKER_ARGUMENT",
+          "thesis_type": "SPEAKER_ARGUMENT",
+          "verification_status": "PARTIALLY_SUPPORTED",
+          "thesis_verification_status": "PARTIALLY_SUPPORTED",
+          "related_claim_ids": [
+            "claim_1",
+            "claim_2",
+            "claim_3",
+            "claim_4"
+          ]
+        },
+        "persona_alignment": null,
+        "generated_at": null,
+        "provider": null,
+        "model": null
+      },
+      "claims_count": 6,
+      "claims_sample": [
+        null,
+        null,
+        null
+      ],
+      "editorial_trim": {
+        "total_units": 52,
+        "summary_counts": {
+          "KEEP_STRONG": 40,
+          "KEEP_PERSONALITY": 7,
+          "TANGENT_CANDIDATE": 0,
+          "REDUNDANCY_CANDIDATE": 3,
+          "COMPRESSION_CANDIDATE": 2,
+          "REMOVAL_RISK_HIGH": 0
+        },
+        "schema_version": null,
+        "engine_version": null
+      },
+      "sources_count": 3,
+      "sources_list": [
+        {
+          "source_id": "bacen_fgc_estatuto_oficial",
+          "title": "Estatuto Social e Resolu\u00e7\u00e3o CMN n\u00ba 4.222 - Natureza Jur\u00eddica do FGC",
+          "publisher": "Banco Central do Brasil / FGC",
+          "date": "2023-05-15",
+          "url_or_path": "https://www.fgc.org.br/sobre-o-fgc/o-que-e-o-fgc",
+          "source_type": "OFFICIAL_DOCUMENT",
+          "authority_level": 1,
+          "content_hash": "",
+          "ingested_at": "",
+          "chunks": [
+            {
+              "chunk_id": "bacen_fgc_estatuto_oficial_ch_1",
+              "source_id": "bacen_fgc_estatuto_oficial",
+              "text": "O Fundo Garantidor de Cr\u00e9ditos (FGC) \u00e9 uma associa\u00e7\u00e3o civil sem fins lucrativos, dotada de personalidade jur\u00eddica de direito privado. O FGC n\u00e3o integra a administra\u00e7\u00e3o p\u00fablica e n\u00e3o recebe verbas do Tesouro Nacional nem recursos governamentais. Seu patrim\u00f4nio e reservas s\u00e3o constitu\u00eddos exclusivamente por contribui\u00e7\u00f5es ordin\u00e1rias mensais pagas pelas institui\u00e7\u00f5es financeiras a ele associadas.",
+              "section": "Natureza Jur\u00eddica"
+            },
+            {
+              "chunk_id": "bacen_fgc_estatuto_oficial_ch_2",
+              "source_id": "bacen_fgc_estatuto_oficial",
+              "text": "O FGC garante cr\u00e9ditos de correntistas e aplicadores at\u00e9 o teto de R$ 250.000,00 por CPF ou CNPJ por institui\u00e7\u00e3o financeira, com limite global de R$ 1.000.000,00 renovado a cada 4 anos. Instrumentos cobertos incluem dep\u00f3sitos \u00e0 vista, poupan\u00e7a, CDB, LCI e LCA. Fundos previdenci\u00e1rios e regimes pr\u00f3prios de previd\u00eancia (RPPS) n\u00e3o contam com privil\u00e9gios or\u00e7ament\u00e1rios p\u00fablicos no FGC.",
+              "section": "Limites de Cobertura"
+            }
+          ]
+        },
+        {
+          "source_id": "bacen_relatorio_estabilidade_sfn",
+          "title": "Relat\u00f3rio de Estabilidade Financeira - Participa\u00e7\u00e3o de Ativos no SFN",
+          "publisher": "Banco Central do Brasil",
+          "date": "2024-04-10",
+          "url_or_path": "https://www.bcb.gov.br/publicacoes/ref",
+          "source_type": "PRIMARY_DATA",
+          "authority_level": 2,
+          "content_hash": "",
+          "ingested_at": "",
+          "chunks": [
+            {
+              "chunk_id": "bacen_relatorio_estabilidade_sfn_ch_1",
+              "source_id": "bacen_relatorio_estabilidade_sfn",
+              "text": "O Banco Master representa aproximadamente 0,60% dos ativos totais do Sistema Financeiro Nacional (SFN), figurando no segmento S3 do enquadramento prudencial. Sua estrutura de financiamento baseia-se primordialmente na emiss\u00e3o de Certificados de Dep\u00f3sito Banc\u00e1rio (CDBs) de prazos alongados com pr\u00eamios de risco superiores \u00e0 m\u00e9dia de mercado.",
+              "section": "Segmento S3"
+            }
+          ]
+        },
+        {
+          "source_id": "valor_economico_investigacao_master",
+          "title": "A expans\u00e3o e a estrat\u00e9gia de capta\u00e7\u00e3o do Banco Master sob Daniel Vorcaro",
+          "publisher": "Valor Econ\u00f4mico",
+          "date": "2024-08-20",
+          "url_or_path": "https://valor.globo.com/financas/noticia/2024/08/20/banco-master-vorcaro.ghtml",
+          "source_type": "REPUTABLE_JOURNALISM",
+          "authority_level": 4,
+          "content_hash": "",
+          "ingested_at": "",
+          "chunks": [
+            {
+              "chunk_id": "valor_economico_investigacao_master_ch_1",
+              "source_id": "valor_economico_investigacao_master",
+              "text": "Analistas e participantes do mercado financeiro debatem a sustentabilidade das capta\u00e7\u00f5es de CDBs do Banco Master a taxas de at\u00e9 130% a 140% do CDI. Cr\u00edticos e narradores em plataformas digitais chegam a tra\u00e7ar paralelos com pir\u00e2mides ou esquemas Ponzi, embora a institui\u00e7\u00e3o negue veementemente e afirme manter \u00edndices de Basileia regulares e auditorias sem ressalvas.",
+              "section": "Controv\u00e9rsias"
+            },
+            {
+              "chunk_id": "valor_economico_investigacao_master_ch_2",
+              "source_id": "valor_economico_investigacao_master",
+              "text": "No hist\u00f3rico de quebras no sistema financeiro nacional, o FGC j\u00e1 realizou desembolsos bilion\u00e1rios consolidados. No entanto, dados consolidados mostram diverg\u00eancias entre estimativas de mercado e ressarcimentos oficiais: estimativas de quebras de grande porte envolvem dezenas de bilh\u00f5es de reais (mais de R$ 40 bilh\u00f5es consolidados no hist\u00f3rico), contrastando com n\u00fameros pontuais de R$ 4 bilh\u00f5es citados em an\u00e1lises preliminares de influenciadores.",
+              "section": "Hist\u00f3rico de Riscos"
+            }
+          ]
+        }
+      ]
+    },
+    "staleness_summary": {
+      "title_engine_version": "V1_OR_LEGACY",
+      "has_claims": true,
+      "has_video_context": true,
+      "has_editorial_trim": true,
+      "has_review_queue": false
+    }
+  },
+  "2026-09-26_21-53-36_2026-09-30_235949": {
+    "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+    "path": "jobs/2026-09-26_21-53-36_2026-09-30_235949",
+    "files": [
+      "job_metadata.json",
+      "source_info.json",
+      "analysis/decisions.json",
+      "analysis/editorial_trim.json",
+      "analysis/editor_units.json",
+      "analysis/human_review_queue.json",
+      "analysis/risk_v2_review_sheet.json",
+      "analysis/risk_v2_shadow.json",
+      "audio/extracted_16k.wav",
+      "output/output_roughcut_preview.mp4",
+      "output/output_roughcut_v1.mp4",
+      "output/transcript_roughcut_v1.srt",
+      "review/review.html",
+      "transcript/transcript.json",
+      "transcript/transcript.srt"
+    ],
+    "source": null,
+    "duration": null,
+    "transcript_version": null,
+    "available_artifacts": {
+      "analysis/editorial_trim.json": true,
+      "analysis/human_review_queue.json": true
+    },
+    "artifact_timestamps": {
+      "job_metadata.json": "2026-10-01T00:01:36.646274",
+      "source_info.json": "2026-09-30T23:59:49.681720",
+      "analysis/decisions.json": "2026-10-01T00:06:26.689583",
+      "analysis/editorial_trim.json": "2026-10-02T16:40:48.223866",
+      "analysis/editor_units.json": "2026-10-02T16:40:48.219451",
+      "analysis/human_review_queue.json": "2026-10-02T16:42:18.119420",
+      "analysis/risk_v2_review_sheet.json": "2026-10-02T15:24:50.779016",
+      "analysis/risk_v2_shadow.json": "2026-10-02T15:24:50.778015",
+      "audio/extracted_16k.wav": "2026-09-30T23:59:56.295667",
+      "output/output_roughcut_preview.mp4": "2026-10-01T00:06:24.592199",
+      "output/output_roughcut_v1.mp4": "2026-10-01T00:06:24.592199",
+      "output/transcript_roughcut_v1.srt": "2026-10-01T00:06:26.627353",
+      "review/review.html": "2026-10-01T00:27:32.309415",
+      "transcript/transcript.json": "2026-10-01T00:01:36.694449",
+      "transcript/transcript.srt": "2026-10-01T00:06:26.627353"
+    },
+    "engine_versions": {},
+    "render_versions": [],
+    "missing_artifacts": [
+      "manifest.json",
+      "decisions.json",
+      "transcript.json",
+      "analysis/video_context.json",
+      "analysis/claims.json",
+      "research/sources.json"
+    ],
+    "stale_artifacts": [],
+    "legacy_artifacts": [],
+    "inconsistent_schemas": [],
+    "details": {
+      "editorial_trim": {
+        "total_units": 54,
+        "summary_counts": {
+          "KEEP_STRONG": 50,
+          "KEEP_PERSONALITY": 0,
+          "TANGENT_CANDIDATE": 0,
+          "REDUNDANCY_CANDIDATE": 4,
+          "COMPRESSION_CANDIDATE": 0,
+          "REMOVAL_RISK_HIGH": 0
+        },
+        "schema_version": null,
+        "engine_version": null
+      },
+      "review_queue": {
+        "total_items": 19,
+        "was_blind": false,
+        "review_set_type": "EXPOSED_REVIEW_SET",
+        "generated_at": "2026-10-02T16:09:53.761529"
+      }
+    },
+    "staleness_summary": {
+      "title_engine_version": "V1_OR_LEGACY",
+      "has_claims": false,
+      "has_video_context": false,
+      "has_editorial_trim": true,
+      "has_review_queue": true
+    }
+  },
+  "2026-09-26_22-22-22_2026-09-30_235518": {
+    "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+    "path": "jobs/2026-09-26_22-22-22_2026-09-30_235518",
+    "files": [
+      "job_metadata.json",
+      "source_info.json",
+      "analysis/decisions.json",
+      "analysis/editorial_trim.json",
+      "analysis/editor_units.json",
+      "analysis/feedback_history.jsonl",
+      "analysis/human_review_queue.json",
+      "analysis/risk_v2_review_sheet.json",
+      "analysis/risk_v2_shadow.json",
+      "audio/extracted_16k.wav",
+      "output/output_roughcut_preview.mp4",
+      "output/output_roughcut_v1.mp4",
+      "output/transcript_roughcut_v1.srt",
+      "review/review.html",
+      "transcript/transcript.json",
+      "transcript/transcript.srt"
+    ],
+    "source": null,
+    "duration": null,
+    "transcript_version": null,
+    "available_artifacts": {
+      "analysis/editorial_trim.json": true,
+      "analysis/human_review_queue.json": true
+    },
+    "artifact_timestamps": {
+      "job_metadata.json": "2026-09-30T23:56:43.153601",
+      "source_info.json": "2026-09-30T23:55:18.120049",
+      "analysis/decisions.json": "2026-10-02T23:47:24.377929",
+      "analysis/editorial_trim.json": "2026-10-02T16:42:25.504764",
+      "analysis/editor_units.json": "2026-10-02T16:42:25.500761",
+      "analysis/feedback_history.jsonl": "2026-10-02T23:47:24.378445",
+      "analysis/human_review_queue.json": "2026-10-02T16:42:25.508115",
+      "analysis/risk_v2_review_sheet.json": "2026-10-02T15:24:50.817863",
+      "analysis/risk_v2_shadow.json": "2026-10-02T15:24:50.816861",
+      "audio/extracted_16k.wav": "2026-09-30T23:55:22.663286",
+      "output/output_roughcut_preview.mp4": "2026-09-30T23:59:42.176173",
+      "output/output_roughcut_v1.mp4": "2026-09-30T23:59:42.176173",
+      "output/transcript_roughcut_v1.srt": "2026-09-30T23:59:43.606736",
+      "review/review.html": "2026-10-01T00:27:32.309415",
+      "transcript/transcript.json": "2026-09-30T23:56:43.194994",
+      "transcript/transcript.srt": "2026-09-30T23:59:43.606736"
+    },
+    "engine_versions": {},
+    "render_versions": [],
+    "missing_artifacts": [
+      "manifest.json",
+      "decisions.json",
+      "transcript.json",
+      "analysis/video_context.json",
+      "analysis/claims.json",
+      "research/sources.json"
+    ],
+    "stale_artifacts": [],
+    "legacy_artifacts": [],
+    "inconsistent_schemas": [],
+    "details": {
+      "editorial_trim": {
+        "total_units": 41,
+        "summary_counts": {
+          "KEEP_STRONG": 37,
+          "KEEP_PERSONALITY": 0,
+          "TANGENT_CANDIDATE": 0,
+          "REDUNDANCY_CANDIDATE": 3,
+          "COMPRESSION_CANDIDATE": 1,
+          "REMOVAL_RISK_HIGH": 0
+        },
+        "schema_version": null,
+        "engine_version": null
+      },
+      "review_queue": {
+        "total_items": 15,
+        "was_blind": true,
+        "review_set_type": "BLIND_REVIEW_SET",
+        "generated_at": "2026-10-02T16:42:25.505763"
+      }
+    },
+    "staleness_summary": {
+      "title_engine_version": "V1_OR_LEGACY",
+      "has_claims": false,
+      "has_video_context": false,
+      "has_editorial_trim": true,
+      "has_review_queue": true
+    }
+  },
+  "2026-09-26_22-44-37_2026-09-30_235230": {
+    "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+    "path": "jobs/2026-09-26_22-44-37_2026-09-30_235230",
+    "files": [
+      "job_metadata.json",
+      "source_info.json",
+      "analysis/decisions.json",
+      "analysis/risk_v2_review_sheet.json",
+      "analysis/risk_v2_shadow.json",
+      "audio/extracted_16k.wav",
+      "output/output_roughcut_preview.mp4",
+      "output/output_roughcut_v1.mp4",
+      "output/transcript_roughcut_v1.srt",
+      "review/review.html",
+      "transcript/transcript.json",
+      "transcript/transcript.srt"
+    ],
+    "source": null,
+    "duration": null,
+    "transcript_version": null,
+    "available_artifacts": {},
+    "artifact_timestamps": {
+      "job_metadata.json": "2026-09-30T23:53:19.902601",
+      "source_info.json": "2026-09-30T23:52:30.409334",
+      "analysis/decisions.json": "2026-09-30T23:55:12.069947",
+      "analysis/risk_v2_review_sheet.json": "2026-10-02T15:24:50.839459",
+      "analysis/risk_v2_shadow.json": "2026-10-02T15:24:50.839459",
+      "audio/extracted_16k.wav": "2026-09-30T23:52:33.864056",
+      "output/output_roughcut_preview.mp4": "2026-09-30T23:55:11.331688",
+      "output/output_roughcut_v1.mp4": "2026-09-30T23:55:11.331688",
+      "output/transcript_roughcut_v1.srt": "2026-09-30T23:55:12.035370",
+      "review/review.html": "2026-10-01T00:27:32.309415",
+      "transcript/transcript.json": "2026-09-30T23:53:19.923278",
+      "transcript/transcript.srt": "2026-09-30T23:55:12.035370"
+    },
+    "engine_versions": {},
+    "render_versions": [],
+    "missing_artifacts": [
+      "manifest.json",
+      "decisions.json",
+      "transcript.json",
+      "analysis/video_context.json",
+      "analysis/claims.json",
+      "analysis/editorial_trim.json",
+      "analysis/human_review_queue.json",
+      "research/sources.json"
+    ],
+    "stale_artifacts": [],
+    "legacy_artifacts": [],
+    "inconsistent_schemas": [],
+    "details": {},
+    "staleness_summary": {
+      "title_engine_version": "V1_OR_LEGACY",
+      "has_claims": false,
+      "has_video_context": false,
+      "has_editorial_trim": false,
+      "has_review_queue": false
+    }
+  },
+  "2026-09-26_23-02-28_2026-09-30_214648": {
+    "job_id": "2026-09-26_23-02-28_2026-09-30_214648",
+    "path": "jobs/2026-09-26_23-02-28_2026-09-30_214648",
+    "files": [
+      "input_original.mp4",
+      "job_metadata.json",
+      "source_info.json",
+      "analysis/decisions.json",
+      "audio/extracted_16k.wav",
+      "review/review.html",
+      "transcript/transcript.json",
+      "transcript/transcript.srt"
+    ],
+    "source": null,
+    "duration": null,
+    "transcript_version": null,
+    "available_artifacts": {},
+    "artifact_timestamps": {
+      "input_original.mp4": "2026-09-26T23:12:28.659676",
+      "job_metadata.json": "2026-09-30T21:51:24.222247",
+      "source_info.json": "2026-09-30T21:48:02.192918",
+      "analysis/decisions.json": "2026-09-30T21:51:24.277745",
+      "audio/extracted_16k.wav": "2026-09-30T21:48:11.840697",
+      "review/review.html": "2026-10-01T00:27:32.309415",
+      "transcript/transcript.json": "2026-09-30T21:51:24.240744",
+      "transcript/transcript.srt": "2026-09-30T21:51:24.247252"
+    },
+    "engine_versions": {},
+    "render_versions": [],
+    "missing_artifacts": [
+      "manifest.json",
+      "decisions.json",
+      "transcript.json",
+      "analysis/video_context.json",
+      "analysis/claims.json",
+      "analysis/editorial_trim.json",
+      "analysis/human_review_queue.json",
+      "research/sources.json"
+    ],
+    "stale_artifacts": [],
+    "legacy_artifacts": [],
+    "inconsistent_schemas": [],
+    "details": {},
+    "staleness_summary": {
+      "title_engine_version": "V1_OR_LEGACY",
+      "has_claims": false,
+      "has_video_context": false,
+      "has_editorial_trim": false,
+      "has_review_queue": false
+    }
+  },
+  "2026-09-26_23-02-28_2026-09-30_222427": {
+    "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+    "path": "jobs/2026-09-26_23-02-28_2026-09-30_222427",
+    "files": [
+      "job_metadata.json",
+      "source_info.json",
+      "analysis/decisions.json",
+      "analysis/feedback_history.jsonl",
+      "analysis/markers.json",
+      "analysis/risk_v2_review_sheet.json",
+      "analysis/risk_v2_shadow.json",
+      "audio/extracted_16k.wav",
+      "output/output_roughcut_preview.mp4",
+      "output/output_roughcut_v1.mp4",
+      "output/transcript_roughcut_v1.srt",
+      "review/review.html",
+      "transcript/transcript.json",
+      "transcript/transcript.srt"
+    ],
+    "source": null,
+    "duration": null,
+    "transcript_version": null,
+    "available_artifacts": {},
+    "artifact_timestamps": {
+      "job_metadata.json": "2026-09-30T22:25:01.294688",
+      "source_info.json": "2026-09-30T22:24:27.096263",
+      "analysis/decisions.json": "2026-09-30T23:43:28.374381",
+      "analysis/feedback_history.jsonl": "2026-09-30T23:30:26.054251",
+      "analysis/markers.json": "2026-10-01T00:26:14.036165",
+      "analysis/risk_v2_review_sheet.json": "2026-10-02T15:24:50.853516",
+      "analysis/risk_v2_shadow.json": "2026-10-02T15:24:50.852496",
+      "audio/extracted_16k.wav": "2026-09-30T22:24:30.054879",
+      "output/output_roughcut_preview.mp4": "2026-09-30T23:43:27.861735",
+      "output/output_roughcut_v1.mp4": "2026-09-30T23:43:27.861735",
+      "output/transcript_roughcut_v1.srt": "2026-09-30T23:43:28.353025",
+      "review/review.html": "2026-10-01T00:27:32.309415",
+      "transcript/transcript.json": "2026-09-30T22:25:01.310246",
+      "transcript/transcript.srt": "2026-09-30T23:43:28.353025"
+    },
+    "engine_versions": {},
+    "render_versions": [],
+    "missing_artifacts": [
+      "manifest.json",
+      "decisions.json",
+      "transcript.json",
+      "analysis/video_context.json",
+      "analysis/claims.json",
+      "analysis/editorial_trim.json",
+      "analysis/human_review_queue.json",
+      "research/sources.json"
+    ],
+    "stale_artifacts": [],
+    "legacy_artifacts": [],
+    "inconsistent_schemas": [],
+    "details": {},
+    "staleness_summary": {
+      "title_engine_version": "V1_OR_LEGACY",
+      "has_claims": false,
+      "has_video_context": false,
+      "has_editorial_trim": false,
+      "has_review_queue": false
+    }
+  },
+  "2026-09-26_23-13-07_2026-09-30_234813": {
+    "job_id": "2026-09-26_23-13-07_2026-09-30_234813",
+    "path": "jobs/2026-09-26_23-13-07_2026-09-30_234813",
+    "files": [
+      "job_metadata.json",
+      "source_info.json",
+      "analysis/decisions.json",
+      "analysis/risk_v2_review_sheet.json",
+      "analysis/risk_v2_shadow.json",
+      "audio/extracted_16k.wav",
+      "output/output_roughcut_preview.mp4",
+      "output/output_roughcut_v1.mp4",
+      "output/transcript_roughcut_v1.srt",
+      "review/review.html",
+      "transcript/transcript.json",
+      "transcript/transcript.srt"
+    ],
+    "source": null,
+    "duration": null,
+    "transcript_version": null,
+    "available_artifacts": {},
+    "artifact_timestamps": {
+      "job_metadata.json": "2026-09-30T23:49:17.310919",
+      "source_info.json": "2026-09-30T23:48:13.971584",
+      "analysis/decisions.json": "2026-09-30T23:51:52.685011",
+      "analysis/risk_v2_review_sheet.json": "2026-10-02T15:24:50.873899",
+      "analysis/risk_v2_shadow.json": "2026-10-02T15:24:50.872538",
+      "audio/extracted_16k.wav": "2026-09-30T23:48:17.784438",
+      "output/output_roughcut_preview.mp4": "2026-09-30T23:51:51.494864",
+      "output/output_roughcut_v1.mp4": "2026-09-30T23:51:51.494864",
+      "output/transcript_roughcut_v1.srt": "2026-09-30T23:51:52.648407",
+      "review/review.html": "2026-10-01T00:27:32.309415",
+      "transcript/transcript.json": "2026-09-30T23:49:17.338239",
+      "transcript/transcript.srt": "2026-09-30T23:51:52.648407"
+    },
+    "engine_versions": {},
+    "render_versions": [],
+    "missing_artifacts": [
+      "manifest.json",
+      "decisions.json",
+      "transcript.json",
+      "analysis/video_context.json",
+      "analysis/claims.json",
+      "analysis/editorial_trim.json",
+      "analysis/human_review_queue.json",
+      "research/sources.json"
+    ],
+    "stale_artifacts": [],
+    "legacy_artifacts": [],
+    "inconsistent_schemas": [],
+    "details": {},
+    "staleness_summary": {
+      "title_engine_version": "V1_OR_LEGACY",
+      "has_claims": false,
+      "has_video_context": false,
+      "has_editorial_trim": false,
+      "has_review_queue": false
+    }
+  },
+  "vorcaro_test_sample_2026-09-30_211927": {
+    "job_id": "vorcaro_test_sample_2026-09-30_211927",
+    "path": "jobs/vorcaro_test_sample_2026-09-30_211927",
+    "files": [
+      "input_original.mp4",
+      "job_metadata.json",
+      "source_info.json",
+      "analysis/decisions.json",
+      "audio/extracted_16k.wav",
+      "output/output_roughcut.srt",
+      "output/output_roughcut_preview.mp4",
+      "review/review.html",
+      "transcript/transcript.json",
+      "transcript/transcript.srt"
+    ],
+    "source": null,
+    "duration": null,
+    "transcript_version": null,
+    "available_artifacts": {},
+    "artifact_timestamps": {
+      "input_original.mp4": "2026-09-30T21:07:42.894103",
+      "job_metadata.json": "2026-09-30T21:33:11.209627",
+      "source_info.json": "2026-09-30T21:19:27.091016",
+      "analysis/decisions.json": "2026-09-30T21:19:43.336582",
+      "audio/extracted_16k.wav": "2026-09-30T21:19:27.255838",
+      "output/output_roughcut.srt": "2026-09-30T21:19:44.449468",
+      "output/output_roughcut_preview.mp4": "2026-09-30T21:19:44.317806",
+      "review/review.html": "2026-10-01T00:27:32.309415",
+      "transcript/transcript.json": "2026-09-30T21:19:43.329436",
+      "transcript/transcript.srt": "2026-09-30T21:19:43.333863"
+    },
+    "engine_versions": {},
+    "render_versions": [],
+    "missing_artifacts": [
+      "manifest.json",
+      "decisions.json",
+      "transcript.json",
+      "analysis/video_context.json",
+      "analysis/claims.json",
+      "analysis/editorial_trim.json",
+      "analysis/human_review_queue.json",
+      "research/sources.json"
+    ],
+    "stale_artifacts": [],
+    "legacy_artifacts": [],
+    "inconsistent_schemas": [],
+    "details": {},
+    "staleness_summary": {
+      "title_engine_version": "V1_OR_LEGACY",
+      "has_claims": false,
+      "has_video_context": false,
+      "has_editorial_trim": false,
+      "has_review_queue": false
+    }
+  }
+}

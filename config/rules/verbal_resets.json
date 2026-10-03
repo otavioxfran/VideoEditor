@@ -1,0 +1,36 @@
+{
+  "exact_markers": [
+    "não pera",
+    "nao pera",
+    "espera aí",
+    "espera ai",
+    "pera aí",
+    "pera ai",
+    "vou de novo",
+    "vou começar de novo",
+    "deixa eu ir de novo",
+    "deixa eu começar de novo",
+    "deixa eu repetir",
+    "corta isso",
+    "corta iso",
+    "corta aí",
+    "corta ai",
+    "errei aqui",
+    "errei",
+    "ops errei",
+    "opa errei",
+    "vamos de novo",
+    "volta",
+    "começando de novo",
+    "3 2 1",
+    "três dois um",
+    "tres dois um"
+  ],
+  "regex_patterns": [
+    "(?:n[ãa]o,? )?pera(?: aí| ai)?",
+    "vou (?:de novo|come[çc]ar de novo|refazer)",
+    "deixa eu (?:repetir|ir de novo|come[çc]ar de novo)",
+    "corta (?:isso|iso|a[íi]|essa parte)",
+    "ops?,? errei"
+  ]
+}
