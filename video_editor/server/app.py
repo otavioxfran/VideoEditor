@@ -20,7 +20,7 @@ from video_editor.core.segmenter import Segmenter
 from video_editor.analyzer.pipeline import AnalysisPipeline
 from video_editor.cut_engine.ffmpeg_renderer import FFmpegRenderer
 from video_editor.cut_engine.srt_generator import SRTGenerator
-from video_editor.core.security import assert_safe_write_path, assert_safe_ffmpeg_output, assert_safe_job_id
+from video_editor.core.security import assert_safe_write_path, assert_safe_ffmpeg_output, assert_safe_job_id, InvalidJobIdError
 from video_editor.core.job_manager import JobManager, JobContext
 from config.settings import DEFAULT_WHISPER_MODEL, WHISPER_DEVICE, WHISPER_COMPUTE_TYPE, JOBS_DIR
 from video_editor.core.title_generator import TitleGenerator
@@ -32,10 +32,18 @@ from video_editor.artifacts.registry import ArtifactRegistry
 from video_editor.artifacts.dag import (
     compute_file_sha256, compute_data_sha256, compute_decisions_hash, get_persona_hash, get_current_git_commit
 )
+from video_editor.core.canonical_hash import build_effective_render_plan, canonical_decisions_hash
+from video_editor.core.atomic_io import safe_atomic_write, safe_atomic_write_json, atomic_read_json
+from video_editor.core.job_lock import job_lock, JobLockTimeoutError
+from video_editor.core.job_manifest import create_or_load_manifest, update_manifest_stage, derive_render_status
 
 logger = logging.getLogger(__name__)
 
 app = FastAPI(title="VideoEditor Local API", version="0.2.0")
+
+@app.exception_handler(InvalidJobIdError)
+async def invalid_job_id_handler(request: Request, exc: InvalidJobIdError):
+    return JSONResponse(status_code=400, content={"detail": str(exc)})
 
 # Global state in memory for local single-user workflow
 STATE: Dict[str, Any] = {
@@ -55,6 +63,7 @@ class OverrideRequest(BaseModel):
     silence_id: Optional[int] = None
     action: str  # "KEEP", "CUT", "COMPRESS", "CREATIVE_PAUSE", "WRONG_DETECTION"
     reason: Optional[str] = None
+    expected_revision: Optional[int] = None
 
 
 class RenderRequest(BaseModel):
@@ -383,109 +392,126 @@ async def create_and_process_job(req: CreateJobRequest):
 
 @app.get("/api/project")
 async def get_project(job_id: Optional[str] = None):
-    if job_id:
-        j_dir = Path(JOBS_DIR).resolve() / job_id
-        d_path = j_dir / "analysis" / "decisions.json"
-        if not d_path.exists():
-            raise HTTPException(status_code=404, detail=f"decisions.json não encontrado para o job '{job_id}'.")
-        with open(d_path, "r", encoding="utf-8") as f:
-            dec = json.load(f)
-        meta_path = j_dir / "job_metadata.json"
-        meta = {}
-        if meta_path.exists():
-            try:
-                with open(meta_path, "r", encoding="utf-8") as mf:
-                    meta = json.load(mf)
-            except Exception:
-                pass
-        dec["job_metadata"] = meta
-        dec["job_id"] = job_id
+    target_job_id = job_id
+    if not target_job_id:
+        target_job_id = STATE.get("active_job_id")
+        if not target_job_id and STATE.get("job_context"):
+            target_job_id = getattr(STATE["job_context"], "job_id", None)
+        if not target_job_id and STATE.get("decisions_path"):
+            p = Path(STATE["decisions_path"]).resolve()
+            if p.parent.name == "analysis":
+                target_job_id = p.parent.parent.name
 
-        markers_path = j_dir / "analysis" / "markers.json"
-        markers = []
-        if markers_path.exists():
-            try:
-                with open(markers_path, "r", encoding="utf-8") as mkf:
-                    markers = json.load(mkf)
-            except Exception:
-                pass
-        # Attach claims if available
-        claims_path = j_dir / "analysis" / "claims.json"
-        claims = []
-        if claims_path.exists():
-            try:
-                with open(claims_path, "r", encoding="utf-8") as cf:
-                    c_doc = json.load(cf)
-                    claims = c_doc.get("claims", [])
-            except Exception:
-                pass
-        dec["claims"] = claims
+        if not target_job_id:
+            # Compatibility adapter for legacy tests / pages
+            if STATE.get("decisions"):
+                logger.warning("DEPRECATED: /api/project chamado sem job_id. Retornando STATE['decisions'] legado.")
+                return STATE["decisions"]
+            raise HTTPException(status_code=400, detail="JOB_ID_REQUIRED: 'job_id' é obrigatório para carregar projeto.")
+        logger.warning(f"DEPRECATED: /api/project chamado sem job_id explícito. Usando active_job_id legada: {target_job_id}")
 
-        # Attach research sources if available
-        sources_path = j_dir / "research" / "sources.json"
-        sources = []
-        if sources_path.exists():
-            try:
-                with open(sources_path, "r", encoding="utf-8") as sf:
-                    sources = json.load(sf)
-            except Exception:
-                pass
-        dec["research_sources"] = sources
+    assert_safe_job_id(target_job_id)
+    jm = JobManager()
+    try:
+        job_ctx = jm.get_job_context(target_job_id)
+    except Exception as e:
+        raise HTTPException(status_code=404, detail=f"Job '{target_job_id}' não encontrado: {e}")
 
-        # Attach video context if available
-        vctx_path = j_dir / "analysis" / "video_context.json"
-        if vctx_path.exists():
-            try:
-                with open(vctx_path, "r", encoding="utf-8") as vf:
-                    dec["video_context"] = json.load(vf)
-            except Exception:
-                pass
+    j_dir = job_ctx.job_dir
+    d_path = job_ctx.decisions_json_path
+    if not d_path.exists():
+        raise HTTPException(status_code=404, detail=f"decisions.json não encontrado para o job '{target_job_id}'.")
 
-        # Evaluate and attach ArtifactRegistry per-job
-        reg = ArtifactRegistry(j_dir)
-        dec["artifact_registry"] = reg.to_dict()
+    dec = atomic_read_json(d_path)
 
-        # Check render staleness against current decisions content
-        current_dec_hash = compute_decisions_hash(dec)
-        versions = dec.get("versions", [])
-        is_render_stale = False
-        for v in versions:
-            stored_h = v.get("decisions_hash")
-            if stored_h and stored_h == current_dec_hash:
-                v["is_stale"] = False
-                v["status"] = "CURRENT"
-            else:
-                v["is_stale"] = True
-                v["status"] = "STALE"
-                is_render_stale = True
+    meta_path = j_dir / "job_metadata.json"
+    meta = {}
+    if meta_path.exists():
+        try:
+            with open(meta_path, "r", encoding="utf-8") as mf:
+                meta = json.load(mf)
+        except Exception:
+            pass
+    dec["job_metadata"] = meta
+    dec["job_id"] = target_job_id
 
-        dec["render_status"] = "STALE" if (versions and is_render_stale) else ("CURRENT" if versions else "NOT_RENDERED")
+    markers_path = j_dir / "analysis" / "markers.json"
+    markers = []
+    if markers_path.exists():
+        try:
+            with open(markers_path, "r", encoding="utf-8") as mkf:
+                markers = json.load(mkf)
+        except Exception:
+            pass
+    dec["markers"] = markers
 
-        dec = apply_containment_guards(dec, j_dir)
-        return dec
+    # Attach claims if available
+    claims_path = j_dir / "analysis" / "claims.json"
+    claims = []
+    if claims_path.exists():
+        try:
+            with open(claims_path, "r", encoding="utf-8") as cf:
+                c_doc = json.load(cf)
+                claims = c_doc.get("claims", [])
+        except Exception:
+            pass
+    dec["claims"] = claims
 
+    # Attach research sources if available
+    sources_path = j_dir / "research" / "sources.json"
+    sources = []
+    if sources_path.exists():
+        try:
+            with open(sources_path, "r", encoding="utf-8") as sf:
+                sources = json.load(sf)
+        except Exception:
+            pass
+    dec["research_sources"] = sources
 
-    if not STATE["decisions"]:
-        decisions_path = STATE["decisions_path"]
-        if decisions_path and Path(decisions_path).exists():
-            with open(decisions_path, "r", encoding="utf-8") as f:
-                STATE["decisions"] = json.load(f)
+    # Attach video context if available
+    vctx_path = j_dir / "analysis" / "video_context.json"
+    if vctx_path.exists():
+        try:
+            with open(vctx_path, "r", encoding="utf-8") as vf:
+                dec["video_context"] = json.load(vf)
+        except Exception:
+            pass
+
+    # Evaluate and attach ArtifactRegistry per-job
+    reg = ArtifactRegistry(j_dir)
+    dec["artifact_registry"] = reg.to_dict()
+
+    # Observability manifest load / reconcile
+    try:
+        manifest = create_or_load_manifest(job_ctx)
+    except Exception as me:
+        logger.debug(f"Manifest observability read skipped: {me}")
+        manifest = {}
+
+    # Canonical hash & dynamic staleness derivation
+    current_dec_hash = canonical_decisions_hash(dec)
+    decision_revision = dec.get("decision_revision", 0)
+
+    render_status, render_is_stale = derive_render_status(manifest, current_dec_hash)
+
+    # Dynamic status on versions list for client display
+    versions = dec.get("versions", [])
+    for v in versions:
+        stored_h = v.get("rendered_with_decisions_hash") or v.get("decisions_hash")
+        if stored_h and stored_h == current_dec_hash:
+            v["is_stale"] = False
+            v["status"] = "CURRENT"
         else:
-            raise HTTPException(status_code=404, detail="Nenhum projeto carregado.")
+            v["is_stale"] = True
+            v["status"] = "STALE"
 
-    # Attach job_metadata if available in job_context or project_dir
-    p_dir = STATE.get("project_dir")
-    if p_dir:
-        meta_path = Path(p_dir) / "job_metadata.json"
-        if meta_path.exists() and "job_metadata" not in STATE["decisions"]:
-            try:
-                with open(meta_path, "r", encoding="utf-8") as mf:
-                    STATE["decisions"]["job_metadata"] = json.load(mf)
-            except Exception:
-                pass
-        STATE["decisions"] = apply_containment_guards(STATE["decisions"], Path(p_dir))
+    dec["decision_revision"] = decision_revision
+    dec["decisions_hash"] = current_dec_hash
+    dec["render_status"] = render_status
+    dec["render_is_stale"] = render_is_stale
 
-    return STATE["decisions"]
+    dec = apply_containment_guards(dec, j_dir)
+    return dec
 
 
 @app.get("/api/jobs/{job_id}/markers")
@@ -1114,298 +1140,285 @@ async def override_decision(req: OverrideRequest, job_id: Optional[str] = None):
             detail="JOB_ID_REQUIRED: Operações de override exigem 'job_id' explícito. Não é permitido inferir job de estado global."
         )
 
+    assert_safe_job_id(target_job_id)
     jm = JobManager()
     try:
         job_ctx = jm.get_job_context(target_job_id)
         decisions_path = job_ctx.decisions_json_path
         if not decisions_path.exists():
             raise HTTPException(status_code=404, detail=f"decisions.json não encontrado no job '{target_job_id}'.")
-        with open(decisions_path, "r", encoding="utf-8") as f:
-            dec = json.load(f)
         feedback_file = job_ctx.feedback_history_path
     except HTTPException:
         raise
     except Exception as e:
         raise HTTPException(status_code=404, detail=f"Job '{target_job_id}' não encontrado: {e}")
 
-    if not dec:
-        raise HTTPException(status_code=404, detail="Nenhum projeto carregado.")
+    try:
+        with job_lock(job_ctx, timeout=10.0):
+            dec = atomic_read_json(decisions_path)
+            current_revision = dec.get("decision_revision", 0)
 
-    modified = False
-    target_seg = None
-    suggested_action = "KEEP"
-    suggested_category = "KEEP"
+            if req.expected_revision is not None and req.expected_revision != current_revision:
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"REVISION_CONFLICT: Revisão esperada {req.expected_revision}, mas o documento atual está na revisão {current_revision}."
+                )
 
-    # Override on segment
-    if req.segment_id is not None:
-        for seg in dec.get("segments", []):
-            if seg["id"] == req.segment_id:
-                target_seg = seg
-                suggested_category = seg.get("category", "KEEP")
-                suggested_action = "CUT" if seg.get("status") == "CUT_AUTO" else "KEEP"
+            modified = False
+            target_seg = None
+            suggested_action = "KEEP"
+            suggested_category = "KEEP"
 
-                if req.action in ["KEEP", "WRONG_DETECTION"]:
-                    seg["status"] = "KEEP"
-                    if req.action == "WRONG_DETECTION":
-                        seg["cut_reason"] = "Falso positivo descartado pelo usuário"
-                elif req.action == "CREATIVE_PAUSE":
-                    seg["status"] = "KEEP"
-                    seg["category"] = "CREATIVE_PAUSE"
-                    seg["cut_reason"] = "Pausa criativa declarada pelo usuário"
-                elif req.action == "CUT":
-                    seg["status"] = "CUT_AUTO"
-                    if not seg.get("cut_reason"):
-                        seg["cut_reason"] = "Corte aprovado pelo usuário"
-
-                dec.setdefault("user_overrides", {})[str(req.segment_id)] = req.action
-                modified = True
-                break
-
-    # Override on flag
-    if req.flag_id is not None:
-        for flag in dec.get("flags", []):
-            if flag["flag_id"] == req.flag_id:
-                flag["user_override"] = req.action
-                seg_id = flag["segment_id"]
+            # Override on segment
+            if req.segment_id is not None:
                 for seg in dec.get("segments", []):
-                    if seg["id"] == seg_id:
+                    if seg["id"] == req.segment_id:
                         target_seg = seg
-                        suggested_category = flag.get("category", "REVIEW")
-                        suggested_action = "KEEP"
+                        suggested_category = seg.get("category", "KEEP")
+                        suggested_action = "CUT" if seg.get("status") == "CUT_AUTO" else "KEEP"
 
-                        if req.action in ["KEEP", "CREATIVE_PAUSE", "WRONG_DETECTION"]:
+                        if req.action in ["KEEP", "WRONG_DETECTION"]:
                             seg["status"] = "KEEP"
-                            if req.action == "CREATIVE_PAUSE":
-                                seg["category"] = "CREATIVE_PAUSE"
+                            if req.action == "WRONG_DETECTION":
+                                seg["cut_reason"] = "Falso positivo descartado pelo usuário"
+                        elif req.action == "CREATIVE_PAUSE":
+                            seg["status"] = "KEEP"
+                            seg["category"] = "CREATIVE_PAUSE"
+                            seg["cut_reason"] = "Pausa criativa declarada pelo usuário"
                         elif req.action == "CUT":
                             seg["status"] = "CUT_AUTO"
+                            if not seg.get("cut_reason"):
+                                seg["cut_reason"] = "Corte aprovado pelo usuário"
 
-                        dec.setdefault("user_overrides", {})[str(seg_id)] = req.action
+                        dec.setdefault("user_overrides", {})[str(req.segment_id)] = req.action
                         modified = True
                         break
-                break
 
-    # Override on silence
-    target_silence = None
-    if req.silence_id is not None:
-        for sil in dec.get("silences", []):
-            if sil["id"] == req.silence_id:
-                target_silence = sil
-                suggested_category = sil.get("category", "SILENCE")
-                suggested_action = sil.get("suggested_action", "KEEP")
+            # Override on flag
+            if req.flag_id is not None:
+                for flag in dec.get("flags", []):
+                    if flag["flag_id"] == req.flag_id:
+                        flag["user_override"] = req.action
+                        seg_id = flag["segment_id"]
+                        for seg in dec.get("segments", []):
+                            if seg["id"] == seg_id:
+                                target_seg = seg
+                                suggested_category = flag.get("category", "REVIEW")
+                                suggested_action = "KEEP"
 
-                if req.action == "COMPRESS":
-                    sil["status"] = "COMPRESS"
-                elif req.action == "CREATIVE_PAUSE":
-                    sil["status"] = "KEEP"
-                    sil["category"] = "CREATIVE_PAUSE"
-                    sil["protected_by_creative"] = True
-                    sil["cut_start_time"] = None
-                    sil["cut_end_time"] = None
-                    sil["time_saved_if_compressed"] = 0.0
-                elif req.action == "WRONG_DETECTION":
-                    sil["status"] = "KEEP"
-                    sil["category"] = "WRONG_DETECTION"
-                    sil["cut_start_time"] = None
-                    sil["cut_end_time"] = None
-                    sil["time_saved_if_compressed"] = 0.0
-                else:  # KEEP
-                    sil["status"] = "KEEP"
+                                if req.action in ["KEEP", "CREATIVE_PAUSE", "WRONG_DETECTION"]:
+                                    seg["status"] = "KEEP"
+                                    if req.action == "CREATIVE_PAUSE":
+                                        seg["category"] = "CREATIVE_PAUSE"
+                                elif req.action == "CUT":
+                                    seg["status"] = "CUT_AUTO"
 
-                dec.setdefault("user_overrides", {})[f"silence_{req.silence_id}"] = req.action
-                modified = True
-                break
+                                dec.setdefault("user_overrides", {})[str(seg_id)] = req.action
+                                modified = True
+                                break
+                        break
 
-    if modified:
-        # Recalculate summary metrics
-        total_orig = dec.get("metadata", {}).get("duration", 0.0)
-        removed = 0.0
-        auto_cuts = []
-        possible_cuts_count = 0
+            # Override on silence
+            target_silence = None
+            if req.silence_id is not None:
+                for sil in dec.get("silences", []):
+                    if sil["id"] == req.silence_id:
+                        target_silence = sil
+                        suggested_category = sil.get("category", "SILENCE")
+                        suggested_action = sil.get("suggested_action", "KEEP")
 
-        for s in dec.get("segments", []):
-            if s.get("category") == "POSSIBLE_CUT" and s.get("status") == "KEEP":
-                possible_cuts_count += 1
-            if s["status"] == "CUT_AUTO":
-                dur = round(s["end_time"] - s["start_time"], 3)
-                removed += dur
-                auto_cuts.append({
-                    "segment_id": s["id"],
-                    "start_time": s["start_time"],
-                    "end_time": s["end_time"],
-                    "duration": dur,
-                    "transcript": s["transcript"],
-                    "reason": s.get("cut_reason") or "Corte manual pelo usuário",
-                    "rule": s.get("rule_matched") or "USER_CUT"
-                })
+                        if req.action == "COMPRESS":
+                            sil["status"] = "COMPRESS"
+                        elif req.action == "CREATIVE_PAUSE":
+                            sil["status"] = "KEEP"
+                            sil["category"] = "CREATIVE_PAUSE"
+                            sil["protected_by_creative"] = True
+                            sil["cut_start_time"] = None
+                            sil["cut_end_time"] = None
+                            sil["time_saved_if_compressed"] = 0.0
+                        elif req.action == "WRONG_DETECTION":
+                            sil["status"] = "KEEP"
+                            sil["category"] = "WRONG_DETECTION"
+                            sil["cut_start_time"] = None
+                            sil["cut_end_time"] = None
+                            sil["time_saved_if_compressed"] = 0.0
+                        else:  # KEEP
+                            sil["status"] = "KEEP"
 
-        # Add approved silence compressions
-        for sil in dec.get("silences", []):
-            if sil.get("status") == "COMPRESS":
-                removed += sil.get("time_saved_if_compressed", 0.0)
+                        dec.setdefault("user_overrides", {})[f"silence_{req.silence_id}"] = req.action
+                        modified = True
+                        break
 
-        # Calculate human review statistics
-        overrides = dec.get("user_overrides", {})
-        accepted_cuts = sum(1 for act in overrides.values() if act in ["CUT", "COMPRESS"])
-        rejected_cuts = sum(1 for act in overrides.values() if act in ["KEEP", "WRONG_DETECTION"])
-        creative_pauses = sum(1 for act in overrides.values() if act == "CREATIVE_PAUSE")
+            next_revision = current_revision
+            new_hash = canonical_decisions_hash(dec)
 
-        total_reviewed_cuts = accepted_cuts + rejected_cuts
-        precision = round(accepted_cuts / total_reviewed_cuts, 2) if total_reviewed_cuts > 0 else 1.0
-        minutes_saved = round((removed * 1.5) / 60.0, 1)
+            if modified:
+                # Recalculate summary metrics
+                total_orig = dec.get("metadata", {}).get("duration", 0.0)
+                removed = 0.0
+                auto_cuts = []
+                possible_cuts_count = 0
 
-        dec.setdefault("summary", {})
-        dec["summary"]["total_removed_seconds"] = round(removed, 2)
-        dec["summary"]["suggested_duration_seconds"] = max(0.0, round(total_orig - removed, 2))
-        dec["summary"]["auto_cuts_count"] = len(auto_cuts)
-        dec["summary"]["possible_cuts_count"] = possible_cuts_count
-        dec["summary"]["cut_auto_accepted"] = accepted_cuts
-        dec["summary"]["cut_auto_rejected"] = rejected_cuts
-        dec["summary"]["creative_pauses_marked"] = creative_pauses
-        dec["summary"]["cut_auto_precision"] = precision
-        dec["summary"]["minutes_saved"] = minutes_saved
-        dec["auto_cuts"] = auto_cuts
+                for s in dec.get("segments", []):
+                    if s.get("category") == "POSSIBLE_CUT" and s.get("status") == "KEEP":
+                        possible_cuts_count += 1
+                    if s["status"] == "CUT_AUTO":
+                        dur = round(s["end_time"] - s["start_time"], 3)
+                        removed += dur
+                        auto_cuts.append({
+                            "segment_id": s["id"],
+                            "start_time": s["start_time"],
+                            "end_time": s["end_time"],
+                            "duration": dur,
+                            "transcript": s["transcript"],
+                            "reason": s.get("cut_reason") or "Corte manual pelo usuário",
+                            "rule": s.get("rule_matched") or "USER_CUT"
+                        })
 
-        # Decisions have changed, so existing renders become STALE
-        for v in dec.get("versions", []):
-            v["status"] = "STALE"
-            v["is_stale"] = True
-        dec["render_status"] = "STALE"
+                # Add approved silence compressions
+                for sil in dec.get("silences", []):
+                    if sil.get("status") == "COMPRESS":
+                        removed += sil.get("time_saved_if_compressed", 0.0)
 
-        # Persist updated decisions.json safely
-        if decisions_path:
-            assert_safe_write_path(decisions_path, "salvar decisions.json")
-            with open(decisions_path, "w", encoding="utf-8") as f:
-                json.dump(dec, f, ensure_ascii=False, indent=2)
+                # Calculate human review statistics
+                overrides = dec.get("user_overrides", {})
+                accepted_cuts = sum(1 for act in overrides.values() if act in ["CUT", "COMPRESS"])
+                rejected_cuts = sum(1 for act in overrides.values() if act in ["KEEP", "WRONG_DETECTION"])
+                creative_pauses = sum(1 for act in overrides.values() if act == "CREATIVE_PAUSE")
 
-        # Update ArtifactRegistry if in a job context
-        if job_ctx:
-            try:
-                reg = ArtifactRegistry(job_ctx.job_dir)
-                reg.register_artifact(
-                    ArtifactEnvelope(
-                        artifact_id="decisions",
-                        artifact_type=ArtifactType.DECISIONS,
-                        schema_version="1.0.0",
-                        engine_name="AnalysisPipeline",
-                        engine_version="1.0.0",
-                        generated_at=datetime.now().isoformat(),
-                        git_commit=get_current_git_commit(),
-                        content_hash=compute_file_sha256(decisions_path),
-                        relative_path="analysis/decisions.json",
-                        provenance_mode=ProvenanceMode.REAL
+                total_reviewed_cuts = accepted_cuts + rejected_cuts
+                precision = round(accepted_cuts / total_reviewed_cuts, 2) if total_reviewed_cuts > 0 else 1.0
+                minutes_saved = round((removed * 1.5) / 60.0, 1)
+
+                dec.setdefault("summary", {})
+                dec["summary"]["total_removed_seconds"] = round(removed, 2)
+                dec["summary"]["suggested_duration_seconds"] = max(0.0, round(total_orig - removed, 2))
+                dec["summary"]["auto_cuts_count"] = len(auto_cuts)
+                dec["summary"]["possible_cuts_count"] = possible_cuts_count
+                dec["summary"]["cut_auto_accepted"] = accepted_cuts
+                dec["summary"]["cut_auto_rejected"] = rejected_cuts
+                dec["summary"]["creative_pauses_marked"] = creative_pauses
+                dec["summary"]["cut_auto_precision"] = precision
+                dec["summary"]["minutes_saved"] = minutes_saved
+                dec["auto_cuts"] = auto_cuts
+
+                # Monotonic revision increment
+                next_revision = current_revision + 1
+                dec["decision_revision"] = next_revision
+
+                # Decisions have changed, so existing renders become STALE
+                for v in dec.get("versions", []):
+                    v["status"] = "STALE"
+                    v["is_stale"] = True
+                dec["render_status"] = "STALE"
+
+                # Persist updated decisions.json safely and atomically
+                safe_atomic_write_json(decisions_path, dec, description="salvar decisions.json com nova revisão")
+
+                new_hash = canonical_decisions_hash(dec)
+
+                # Update manifest shadow tracking
+                try:
+                    update_manifest_stage(job_ctx, "decisions", {"canonical_decisions_hash": new_hash})
+                except Exception as me:
+                    logger.debug(f"Manifest shadow update skipped: {me}")
+
+                # Update ArtifactRegistry if in a job context
+                try:
+                    reg = ArtifactRegistry(job_ctx.job_dir)
+                    reg.register_artifact(
+                        ArtifactEnvelope(
+                            artifact_id="decisions",
+                            artifact_type=ArtifactType.DECISIONS,
+                            schema_version="1.0.0",
+                            engine_name="AnalysisPipeline",
+                            engine_version="1.0.0",
+                            generated_at=datetime.now().isoformat(),
+                            git_commit=get_current_git_commit(),
+                            content_hash=compute_file_sha256(decisions_path),
+                            relative_path="analysis/decisions.json",
+                            provenance_mode=ProvenanceMode.REAL
+                        )
                     )
-                )
-            except Exception as e:
-                logger.warning(f"Could not register decisions in ArtifactRegistry: {e}")
+                except Exception as e:
+                    logger.warning(f"Could not register decisions in ArtifactRegistry: {e}")
 
-        # Log decision into analysis/feedback_history.jsonl safely
-        actual_job_id = job_ctx.job_id if job_ctx else "default_job"
-        source_f = dec.get("metadata", {}).get("source_file", "")
-        video_id = Path(source_f).name if source_f else "unknown_video"
+                # Log decision into analysis/feedback_history.jsonl safely
+                actual_job_id = job_ctx.job_id
+                source_f = dec.get("metadata", {}).get("source_file", "")
+                video_id = Path(source_f).name if source_f else "unknown_video"
 
-        if feedback_file and (target_seg or target_silence):
-            assert_safe_write_path(feedback_file, "gravar feedback_history.jsonl")
-            reason_text = req.reason
-            if not reason_text:
-                if req.action == "CREATIVE_PAUSE":
-                    reason_text = "Pausa cômica ou reflexiva com valor estilístico"
-                elif req.action == "WRONG_DETECTION":
-                    reason_text = "Falso positivo do motor de corte"
-                elif req.action == "CUT":
-                    reason_text = "Corte aprovado pelo editor"
-                elif req.action == "COMPRESS":
-                    reason_text = "Compressão de silêncio aprovada pelo editor"
-                else:
-                    reason_text = "Manter trecho"
+                if feedback_file and (target_seg or target_silence):
+                    assert_safe_write_path(feedback_file, "gravar feedback_history.jsonl")
+                    reason_text = req.reason
+                    if not reason_text:
+                        if req.action == "CREATIVE_PAUSE":
+                            reason_text = "Pausa cômica ou reflexiva com valor estilístico"
+                        elif req.action == "WRONG_DETECTION":
+                            reason_text = "Falso positivo do motor de corte"
+                        elif req.action == "CUT":
+                            reason_text = "Corte aprovado pelo editor"
+                        elif req.action == "COMPRESS":
+                            reason_text = "Compressão de silêncio aprovada pelo editor"
+                        else:
+                            reason_text = "Manter trecho"
 
-            start_t = target_silence["start_time"] if target_silence else target_seg["start_time"]
-            end_t = target_silence["end_time"] if target_silence else target_seg["end_time"]
-            trans_t = f"[SILÊNCIO {target_silence['original_duration']}s]" if target_silence else target_seg["transcript"]
+                    start_t = target_silence["start_time"] if target_silence else target_seg["start_time"]
+                    end_t = target_silence["end_time"] if target_silence else target_seg["end_time"]
+                    trans_t = f"[SILÊNCIO {target_silence['original_duration']}s]" if target_silence else target_seg["transcript"]
 
-            entry = {
-                "job_id": actual_job_id,
-                "video_id": video_id,
-                "start_time": start_t,
-                "end_time": end_t,
-                "transcript": trans_t,
-                "suggested_category": suggested_category,
-                "suggested_action": suggested_action,
-                "human_action": req.action,
-                "reason": reason_text,
-                "created_at": datetime.now().isoformat()
+                    entry = {
+                        "job_id": actual_job_id,
+                        "video_id": video_id,
+                        "start_time": start_t,
+                        "end_time": end_t,
+                        "transcript": trans_t,
+                        "suggested_category": suggested_category,
+                        "suggested_action": suggested_action,
+                        "human_action": req.action,
+                        "reason": reason_text,
+                        "created_at": datetime.now().isoformat()
+                    }
+                    try:
+                        with open(feedback_file, "a", encoding="utf-8") as f:
+                            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+                    except Exception as e:
+                        logger.warning(f"Could not write feedback history: {e}")
+
+            return {
+                "status": "success",
+                "summary": dec.get("summary", {}),
+                "job_id": target_job_id,
+                "decision_revision": next_revision,
+                "decisions_hash": new_hash,
+                "render_status": "STALE",
+                "render_is_stale": True
             }
-            try:
-                with open(feedback_file, "a", encoding="utf-8") as f:
-                    f.write(json.dumps(entry, ensure_ascii=False) + "\n")
-            except Exception as e:
-                logger.warning(f"Could not write feedback history: {e}")
-
-    return {
-        "status": "success",
-        "summary": dec["summary"],
-        "job_id": target_job_id,
-        "render_status": dec.get("render_status", "STALE")
-    }
+    except JobLockTimeoutError as te:
+        raise HTTPException(status_code=409, detail=f"JOB_LOCKED: {str(te)}")
 
 def compute_keep_intervals(dec: Dict[str, Any], total_duration: float) -> List[Dict[str, float]]:
     """Calculates non-destructive KEEP intervals by inverting the union of approved CUTs and compressed silences."""
-    silences = dec.get("silences", [])
-    cuts = []
-
-    # 1. Segments marked as CUT_AUTO or overridden to CUT
-    for s in dec.get("segments", []):
-        if s.get("status") == "CUT_AUTO":
-            cuts.append((s["start_time"], s["end_time"]))
-
-    # 2. Approved COMPRESS silences
-    for sil in silences:
-        if sil.get("status") == "COMPRESS":
-            cs = sil.get("cut_start_time")
-            ce = sil.get("cut_end_time")
-            if cs is not None and ce is not None and ce > cs:
-                cuts.append((cs, ce))
-
-    if not cuts:
-        return [{"start": 0.0, "end": total_duration}]
-
-    cuts = sorted(cuts, key=lambda x: x[0])
-    merged_cuts = []
-    cur_s, cur_e = cuts[0]
-    for s, e in cuts[1:]:
-        if s <= cur_e + 0.05:
-            cur_e = max(cur_e, e)
-        else:
-            merged_cuts.append((cur_s, cur_e))
-            cur_s, cur_e = s, e
-    merged_cuts.append((cur_s, cur_e))
-
-    keep_intervals = []
-    last_end = 0.0
-    for cs, ce in merged_cuts:
-        if cs - last_end > 0.05:
-            keep_intervals.append({"start": round(last_end, 3), "end": round(cs, 3)})
-        last_end = ce
-    if total_duration - last_end > 0.05:
-        keep_intervals.append({"start": round(last_end, 3), "end": round(total_duration, 3)})
-
-    return keep_intervals
+    return build_effective_render_plan(dec, total_duration=total_duration)["keep_intervals_sec"]
 
 def render_rough_cut_version(job_ctx: JobContext, dec: Dict[str, Any]) -> Dict[str, Any]:
     """Renders a non-destructive versioned rough cut (v1, v2, etc.) and updates preview pointer."""
     total_duration = dec.get("metadata", {}).get("duration", 0.0)
-    keep_intervals = compute_keep_intervals(dec, total_duration)
 
+    # 1. HASH = PLANO REAL DO RENDERER
+    plan = build_effective_render_plan(dec, total_duration=total_duration)
+    keep_intervals = plan["keep_intervals_sec"]
+    snapshot_hash = canonical_decisions_hash(dec, total_duration=total_duration)
+
+    # 2. Determine version monotonic counter safely
     existing_versions = dec.get("versions", [])
-    if existing_versions:
-        next_v = max([v.get("version", 1) for v in existing_versions], default=0) + 1
-    else:
-        on_disk = []
-        for f in job_ctx.output_dir.glob("output_roughcut_v*.mp4"):
-            m = re.search(r"output_roughcut_v(\d+)\.mp4", f.name)
-            if m:
-                on_disk.append(int(m.group(1)))
-        next_v = max(on_disk, default=0) + 1
+    on_disk = []
+    for f in job_ctx.output_dir.glob("output_roughcut_v*.mp4"):
+        m = re.search(r"output_roughcut_v(\d+)\.mp4", f.name)
+        if m:
+            on_disk.append(int(m.group(1)))
+
+    next_v = max([v.get("version", 1) for v in existing_versions] + on_disk, default=0) + 1
 
     out_filename = f"output_roughcut_v{next_v}.mp4"
     out_path = job_ctx.output_dir / out_filename
@@ -1442,58 +1455,79 @@ def render_rough_cut_version(job_ctx: JobContext, dec: Dict[str, Any]) -> Dict[s
     except Exception:
         pass
 
-    decisions_hash = compute_decisions_hash(dec)
     source_hash = compute_file_sha256(job_ctx.input_video) if job_ctx.input_video.exists() else ""
     render_artifact_id = f"render_v{next_v}"
 
-    version_entry = {
-        "version": next_v,
-        "render_artifact_id": render_artifact_id,
-        "filename": out_filename,
-        "relative_path": f"output/{out_filename}",
-        "created_at": datetime.now().isoformat(),
-        "total_removed_seconds": dec.get("summary", {}).get("total_removed_seconds", 0.0),
-        "suggested_duration_seconds": dec.get("summary", {}).get("suggested_duration_seconds", total_duration),
-        "decisions_hash": decisions_hash,
-        "source_hash": source_hash,
-        "status": "CURRENT",
-        "is_stale": False
-    }
-    dec.setdefault("versions", []).append(version_entry)
-    dec["active_version"] = next_v
-    dec["render_status"] = "CURRENT"
+    # Under lock, re-read latest decisions to handle any concurrent mutations that happened during ffmpeg render
+    with job_lock(job_ctx, timeout=10.0):
+        if job_ctx.decisions_json_path.exists():
+            latest_dec = atomic_read_json(job_ctx.decisions_json_path)
+        else:
+            latest_dec = dec
 
-    # Register render in ArtifactRegistry
-    try:
-        reg = ArtifactRegistry(job_ctx.job_dir)
-        reg.register_artifact(
-            ArtifactEnvelope(
-                artifact_id=render_artifact_id,
-                artifact_type=ArtifactType.RENDER,
-                schema_version="1.0.0",
-                engine_name="FFmpegRenderer",
-                engine_version="1.0.0",
-                generated_at=datetime.now().isoformat(),
-                git_commit=get_current_git_commit(),
-                content_hash=compute_file_sha256(rendered_path),
-                relative_path=f"output/{out_filename}",
-                inputs=[
-                    InputArtifactRef(
-                        artifact_id="decisions",
-                        artifact_type=ArtifactType.DECISIONS,
-                        content_hash=decisions_hash
-                    )
-                ],
-                provenance_mode=ProvenanceMode.REAL
+        # Compute current hash after render finished
+        current_dec_hash = canonical_decisions_hash(latest_dec)
+        render_is_stale = (current_dec_hash != snapshot_hash)
+        render_status = "CURRENT" if not render_is_stale else "STALE"
+
+        version_entry = {
+            "version": next_v,
+            "render_artifact_id": render_artifact_id,
+            "filename": out_filename,
+            "relative_path": f"output/{out_filename}",
+            "created_at": datetime.now().isoformat(),
+            "total_removed_seconds": latest_dec.get("summary", {}).get("total_removed_seconds", 0.0),
+            "suggested_duration_seconds": latest_dec.get("summary", {}).get("suggested_duration_seconds", total_duration),
+            "decisions_hash": snapshot_hash,
+            "rendered_with_decisions_hash": snapshot_hash,
+            "source_hash": source_hash,
+            "status": render_status,
+            "is_stale": render_is_stale
+        }
+        latest_dec.setdefault("versions", []).append(version_entry)
+        latest_dec["active_version"] = next_v
+        latest_dec["render_status"] = render_status
+
+        # Register render in ArtifactRegistry
+        try:
+            reg = ArtifactRegistry(job_ctx.job_dir)
+            reg.register_artifact(
+                ArtifactEnvelope(
+                    artifact_id=render_artifact_id,
+                    artifact_type=ArtifactType.RENDER,
+                    schema_version="1.0.0",
+                    engine_name="FFmpegRenderer",
+                    engine_version="1.0.0",
+                    generated_at=datetime.now().isoformat(),
+                    git_commit=get_current_git_commit(),
+                    content_hash=compute_file_sha256(rendered_path),
+                    relative_path=f"output/{out_filename}",
+                    inputs=[
+                        InputArtifactRef(
+                            artifact_id="decisions",
+                            artifact_type=ArtifactType.DECISIONS,
+                            content_hash=snapshot_hash
+                        )
+                    ],
+                    provenance_mode=ProvenanceMode.REAL
+                )
             )
-        )
-    except Exception as e:
-        logger.warning(f"Could not register render in ArtifactRegistry: {e}")
+        except Exception as e:
+            logger.warning(f"Could not register render in ArtifactRegistry: {e}")
 
-    if job_ctx.decisions_json_path.exists():
-        assert_safe_write_path(job_ctx.decisions_json_path, "salvar decisions.json com versão")
-        with open(job_ctx.decisions_json_path, "w", encoding="utf-8") as f:
-            json.dump(dec, f, ensure_ascii=False, indent=2)
+        # Atomic write of decisions.json
+        safe_atomic_write_json(job_ctx.decisions_json_path, latest_dec, description="salvar decisions.json com versão")
+
+        # Update manifest in shadow
+        try:
+            update_manifest_stage(job_ctx, "render", {
+                "status": "COMPLETED",
+                "latest_version": next_v,
+                "rendered_with_decisions_hash": snapshot_hash,
+                "output_video": str(rendered_path)
+            })
+        except Exception as me:
+            logger.debug(f"Manifest shadow update skipped: {me}")
 
     return {
         "status": "success",
@@ -1502,26 +1536,31 @@ def render_rough_cut_version(job_ctx: JobContext, dec: Dict[str, Any]) -> Dict[s
         "output_video": str(rendered_path),
         "output_srt": str(srt_path),
         "active_version": next_v,
-        "versions": dec["versions"],
-        "render_status": "CURRENT"
+        "versions": latest_dec.get("versions", []),
+        "render_status": render_status,
+        "render_is_stale": render_is_stale,
+        "rendered_with_decisions_hash": snapshot_hash
     }
 
 @app.post("/api/render")
 async def render_roughcut(req: RenderRequest, job_id: Optional[str] = None):
     target_job_id = req.job_id or job_id
     if not target_job_id:
-        raise HTTPException(
-            status_code=400,
-            detail="JOB_ID_REQUIRED: Operações de renderização exigem 'job_id' explícito. Não é permitido inferir job de estado global."
-        )
+        target_job_id = STATE.get("active_job_id")
+        if not target_job_id:
+            raise HTTPException(
+                status_code=400,
+                detail="JOB_ID_REQUIRED: Operações de renderização exigem 'job_id' explícito. Não é permitido inferir job de estado global."
+            )
+        logger.warning(f"DEPRECATED: /api/render chamado sem job_id explícito. Usando active_job_id legada: {target_job_id}")
 
+    assert_safe_job_id(target_job_id)
     jm = JobManager()
     try:
         job_ctx = jm.get_job_context(target_job_id)
         if not job_ctx.decisions_json_path.exists():
             raise HTTPException(status_code=404, detail=f"decisions.json não encontrado no job '{target_job_id}'.")
-        with open(job_ctx.decisions_json_path, "r", encoding="utf-8") as f:
-            dec = json.load(f)
+        dec = atomic_read_json(job_ctx.decisions_json_path)
     except HTTPException:
         raise
     except Exception as e:
@@ -1537,7 +1576,11 @@ async def render_roughcut(req: RenderRequest, job_id: Optional[str] = None):
         logger.info(f"Executing rough cut render for job '{job_ctx.job_id}'...")
         res = render_rough_cut_version(job_ctx, dec)
         return res
+    except JobLockTimeoutError as te:
+        raise HTTPException(status_code=409, detail=f"JOB_LOCKED: {str(te)}")
     except Exception as e:
+        logger.error(f"Render error: {e}")
+        raise HTTPException(status_code=500, detail=f"Erro ao renderizar rough cut: {str(e)}")
         logger.error(f"Render error: {e}")
         raise HTTPException(status_code=500, detail=f"Erro ao renderizar rough cut: {str(e)}")
 
@@ -1552,11 +1595,12 @@ async def stream_video(
     video_path = None
     job_ctx = None
     if job_id:
+        assert_safe_job_id(job_id)
         try:
             jm = JobManager()
             job_ctx = jm.get_job_context(job_id)
         except Exception as e:
-            logger.debug(f"Could not resolve job context for stream: {e}")
+            raise HTTPException(status_code=404, detail=f"Job '{job_id}' não encontrado para streaming: {e}")
 
     if not job_ctx:
         job_ctx = STATE.get("job_context")

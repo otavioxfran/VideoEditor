@@ -1,0 +1,78 @@
+{
+  "mode": "PRE",
+  "timestamp": 1791073061.206525,
+  "job_a_id": "2026-09-26_22-22-22_2026-09-30_235518",
+  "job_b_id": "2026-09-26_22-44-37_2026-09-30_235230",
+  "steps": {
+    "load_project": {
+      "job_a_status": 200,
+      "job_a_has_segments": true,
+      "job_b_status": 200,
+      "job_b_has_segments": true,
+      "different_segments_count": true
+    },
+    "video_stream": {
+      "job_a_status": 206,
+      "job_a_bytes_len": 1024,
+      "job_b_status": 206,
+      "job_b_bytes_len": 1024,
+      "range_supported": true
+    },
+    "virtual_timeline": {
+      "total_segments": 148,
+      "auto_cuts_count": 3,
+      "keep_segments_count": 145,
+      "silences_count": 101
+    },
+    "override_and_cross_job": {
+      "override_status_code": 200,
+      "target_segment_id": 4,
+      "original_status": "CUT_AUTO",
+      "requested_status": "KEEP",
+      "persisted_status": "KEEP",
+      "override_persisted": true,
+      "job_b_untouched": true
+    },
+    "marker": {
+      "save_status_code": 200,
+      "get_status_code": 200,
+      "marker_persisted": true
+    },
+    "render": {
+      "render_status_code": 200,
+      "render_success": true,
+      "new_render_file": "output_roughcut_v2.mp4",
+      "rendered_video_size_bytes": 289110117,
+      "valid_mp4": true
+    }
+  },
+  "teardown": {
+    "restores": {
+      "2026-09-26_22-22-22_2026-09-30_235518": {
+        "decisions_restored_clean": true,
+        "markers_restored_clean": true,
+        "manifest_restored_clean": true
+      },
+      "2026-09-26_22-44-37_2026-09-30_235230": {
+        "decisions_restored_clean": true,
+        "markers_restored_clean": true,
+        "manifest_restored_clean": true
+      }
+    },
+    "raw_video_invariance": {
+      "2026-09-26_22-22-22_2026-09-30_235518": {
+        "size_unchanged": true,
+        "mtime_unchanged": true,
+        "sha256_unchanged": true,
+        "raw_path": "D:\\Videos\\2026-09-26 22-22-22.mp4"
+      },
+      "2026-09-26_22-44-37_2026-09-30_235230": {
+        "size_unchanged": true,
+        "mtime_unchanged": true,
+        "sha256_unchanged": true,
+        "raw_path": "D:\\Videos\\2026-09-26 22-44-37.mp4"
+      }
+    }
+  },
+  "overall_pass": true
+}

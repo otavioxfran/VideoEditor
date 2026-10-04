@@ -38,7 +38,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const jobProgressMsg = document.getElementById("job-progress-msg");
 
   const urlParams = new URLSearchParams(window.location.search);
-  const currentJobId = urlParams.get("job_id");
+  let currentJobId = urlParams.get("job_id");
+  let currentRevision = 0;
   let currentMode = urlParams.get("mode") || urlParams.get("view") || "virtual";
   if (currentMode === "roughcut") currentMode = "virtual"; // Default to virtual mode
 
@@ -380,6 +381,8 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (!res.ok) throw new Error("Falha ao carregar dados do projeto.");
       projectData = await res.json();
+      currentJobId = projectData.job_id || currentJobId;
+      currentRevision = projectData.decision_revision || 0;
       markersList = projectData.markers || [];
 
       calculateVirtualTimeline();
@@ -1637,11 +1640,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Send override to API (with optimistic local recalculation)
+  // Send override to API (with optimistic concurrency and revision tracking)
   async function sendOverride(payload) {
-    if (!payload.job_id && (currentJobId || (projectData && projectData.job_id))) {
-      payload.job_id = currentJobId || (projectData && projectData.job_id);
+    const activeJob = currentJobId || (projectData && projectData.job_id);
+    if (!activeJob) {
+      showToast("Nenhum job ativo selecionado.");
+      return;
     }
+    payload.job_id = activeJob;
+    payload.expected_revision = currentRevision;
 
     if (payload.segment_id && projectData && projectData.segments) {
       const seg = projectData.segments.find(s => s.id === payload.segment_id);
@@ -1660,8 +1667,16 @@ document.addEventListener("DOMContentLoaded", () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
+      if (res.status === 409) {
+        showToast("⚠️ Conflito de edição simultânea detectado! Recarregando projeto...");
+        await loadProject();
+        return;
+      }
       if (!res.ok) throw new Error("Erro ao salvar decisão.");
       const data = await res.json();
+      if (data.decision_revision !== undefined) {
+        currentRevision = data.decision_revision;
+      }
       if (projectData && data.render_status) {
         projectData.render_status = data.render_status;
         renderUI();
@@ -1682,15 +1697,18 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    const activeJob = currentJobId || (projectData && projectData.job_id);
+    if (!activeJob) {
+      alert("Nenhum job ativo selecionado para renderização.");
+      return;
+    }
+
     renderBtn.disabled = true;
     renderBtn.textContent = `⏳ Renderizando v${nextVer}...`;
     showToast(`Renderizando Rough Cut v${nextVer} via FFmpeg NVENC. Aguarde...`, 6000);
 
     try {
-      const renderPayload = {};
-      if (currentJobId || (projectData && projectData.job_id)) {
-        renderPayload.job_id = currentJobId || (projectData && projectData.job_id);
-      }
+      const renderPayload = { job_id: activeJob };
       const res = await fetch("/api/render", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
