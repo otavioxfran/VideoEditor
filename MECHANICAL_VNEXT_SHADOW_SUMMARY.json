@@ -1,0 +1,76 @@
+{
+  "engine": "MechanicalCutFinderVNext",
+  "version": "1.0.0",
+  "mode": "SHADOW_ONLY",
+  "total_jobs_evaluated": 5,
+  "total_segments_analyzed": 721,
+  "total_candidates_found": 55,
+  "cut_auto_count": 4,
+  "possible_cut_count": 5,
+  "semantic_review_count": 46,
+  "by_type": {
+    "FALSE_START": 41,
+    "SEMANTIC_REVIEW_REQUIRED": 8,
+    "PREFIX_RESTART": 5,
+    "NEAR_LITERAL_REPETITION": 1
+  },
+  "by_job": {
+    "2026-09-26_22-22-22_2026-09-30_235518": {
+      "total_segments_analyzed": 148,
+      "total_candidates": 16,
+      "cut_auto_count": 0,
+      "possible_cut_count": 2,
+      "semantic_review_count": 14,
+      "by_type": {
+        "FALSE_START": 14,
+        "SEMANTIC_REVIEW_REQUIRED": 2
+      }
+    },
+    "2026-09-26_22-44-37_2026-09-30_235230": {
+      "total_segments_analyzed": 63,
+      "total_candidates": 2,
+      "cut_auto_count": 0,
+      "possible_cut_count": 1,
+      "semantic_review_count": 1,
+      "by_type": {
+        "FALSE_START": 2
+      }
+    },
+    "2026-09-26_21-53-36_2026-09-30_235949": {
+      "total_segments_analyzed": 220,
+      "total_candidates": 17,
+      "cut_auto_count": 2,
+      "possible_cut_count": 1,
+      "semantic_review_count": 14,
+      "by_type": {
+        "SEMANTIC_REVIEW_REQUIRED": 5,
+        "FALSE_START": 10,
+        "PREFIX_RESTART": 2
+      }
+    },
+    "2026-09-26_23-13-07_2026-09-30_234813": {
+      "total_segments_analyzed": 111,
+      "total_candidates": 12,
+      "cut_auto_count": 1,
+      "possible_cut_count": 1,
+      "semantic_review_count": 10,
+      "by_type": {
+        "PREFIX_RESTART": 2,
+        "FALSE_START": 9,
+        "SEMANTIC_REVIEW_REQUIRED": 1
+      }
+    },
+    "2026-09-26_21-22-22_2026-10-01_000634": {
+      "total_segments_analyzed": 179,
+      "total_candidates": 8,
+      "cut_auto_count": 1,
+      "possible_cut_count": 0,
+      "semantic_review_count": 7,
+      "by_type": {
+        "FALSE_START": 6,
+        "PREFIX_RESTART": 1,
+        "NEAR_LITERAL_REPETITION": 1
+      }
+    }
+  }
+}
