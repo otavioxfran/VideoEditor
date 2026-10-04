@@ -1,0 +1,304 @@
+{
+  "manifest_name": "PHASE_1C1_CONTAMINATION_MANIFEST",
+  "generated_at": "2026-10-03T17:48:00.000000+00:00",
+  "diagnosis": "Phase 1C.1 generated research snapshots by authoring local text in Python (s1_text/s2_text/s3_text), hashing them, and labeling them as REAL external documents. Furthermore, scripts/run_risk_1c_real_shadow.py imported MockFactualProvider from tests/ in an empirical run.",
+  "files": [
+    {
+      "path": "jobs/2026-09-26_21-22-22_2026-10-01_000634/research/quarantine/phase_1c1_manual_fixture/sources.json",
+      "sha256": "ec0eb24f81f845a8d1453903dc07d43aa8dfe1f0f01e3f76952c1bcb28799195",
+      "size": 7816,
+      "mtime": 1791049190.0418432,
+      "classification": "MANUAL_FIXTURE",
+      "reason_contaminated": "Self-authored text snippet (s1_text/s2_text/s3_text) or derived chunk/index created in Python and treated as external document.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_21-22-22_2026-10-01_000634/research/quarantine/phase_1c1_manual_fixture/documents/bacen_fgc_estatuto_oficial.txt",
+      "sha256": "c68f73ba36cf53e941327da117356e00ff02f6f07b3dd9ff4e03f9c20285dd3d",
+      "size": 813,
+      "mtime": 1791048858.1301389,
+      "classification": "MANUAL_FIXTURE",
+      "reason_contaminated": "Self-authored text snippet (s1_text/s2_text/s3_text) or derived chunk/index created in Python and treated as external document.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_21-22-22_2026-10-01_000634/research/quarantine/phase_1c1_manual_fixture/documents/bacen_relatorio_estabilidade_sfn.txt",
+      "sha256": "1298820be42c33c6df23089c9a2075ea9527187f14272b13100aafae791e150e",
+      "size": 347,
+      "mtime": 1791048858.1301389,
+      "classification": "MANUAL_FIXTURE",
+      "reason_contaminated": "Self-authored text snippet (s1_text/s2_text/s3_text) or derived chunk/index created in Python and treated as external document.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_21-22-22_2026-10-01_000634/research/quarantine/phase_1c1_manual_fixture/documents/valor_economico_investigacao_master.txt",
+      "sha256": "2e7895b44f7777697e843ed8a81b669ab1ca9cba644c9c4ddf2c521b26bf6fe3",
+      "size": 839,
+      "mtime": 1791048858.1311388,
+      "classification": "MANUAL_FIXTURE",
+      "reason_contaminated": "Self-authored text snippet (s1_text/s2_text/s3_text) or derived chunk/index created in Python and treated as external document.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_21-22-22_2026-10-01_000634/research/quarantine/phase_1c1_manual_fixture/index/chunks.json",
+      "sha256": "7f42d500209909c894ece4be5045164beb049fceaead27709aa7318985c715f5",
+      "size": 4101,
+      "mtime": 1791049190.0430071,
+      "classification": "MANUAL_FIXTURE",
+      "reason_contaminated": "Self-authored text snippet (s1_text/s2_text/s3_text) or derived chunk/index created in Python and treated as external document.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/vorcaro_test_sample_2026-09-30_211927/analysis/claims.json",
+      "sha256": "8e0f49deaa92045efc748e7643f8a88198e6bfac61231bad993e3e0562a9a12b",
+      "size": 1963,
+      "mtime": 1791049189.6381288,
+      "classification": "SYNTHETIC",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/vorcaro_test_sample_2026-09-30_211927/analysis/grounding_results.json",
+      "sha256": "7c42663af72fcce9e00b0d1a319692efb82b4063c058e84b949c5b70aad8eea6",
+      "size": 950,
+      "mtime": 1791049189.7148817,
+      "classification": "SYNTHETIC",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/vorcaro_test_sample_2026-09-30_211927/analysis/risk_1c_real_shadow.json",
+      "sha256": "d173123c57cddf06c02da26f162226bfa28deca20b8a6381130d3f740cc3f9ad",
+      "size": 5142,
+      "mtime": 1791049189.7955008,
+      "classification": "SYNTHETIC",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/vorcaro_test_sample_2026-09-30_211927/artifact_registry.json",
+      "sha256": "8dfa685c3a6699fbd49f7c73a3a368bb5df405a00b2fa34845f337d634fc529b",
+      "size": 7171,
+      "mtime": 1791049189.8640444,
+      "classification": "SYNTHETIC",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_21-22-22_2026-10-01_000634/analysis/claims.json",
+      "sha256": "88fe951bca7a41d39b40854bc8c4263053a4fb3b25cb1bf379252d9dd0c64428",
+      "size": 30765,
+      "mtime": 1791049189.9756327,
+      "classification": "UNVERIFIED_PIPELINE_RUN",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_21-22-22_2026-10-01_000634/analysis/grounding_results.json",
+      "sha256": "695b579bd68c38d3312e23699f947201ee2ecf1b7a4c3fd991e0eb8930963615",
+      "size": 36376,
+      "mtime": 1791049190.1373763,
+      "classification": "MANUAL_FIXTURE",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_21-22-22_2026-10-01_000634/analysis/risk_1c_real_shadow.json",
+      "sha256": "cf9074675ee337a9cbe84ad67840e170150bf4d4e4a7099f00b6ee9928722f67",
+      "size": 158688,
+      "mtime": 1791049190.506989,
+      "classification": "UNVERIFIED_PIPELINE_RUN",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_21-22-22_2026-10-01_000634/artifact_registry.json",
+      "sha256": "a512f49573c6e70efb03ad31800ae0b107c7c5cb0250cead870338d71c713f71",
+      "size": 8459,
+      "mtime": 1791049223.9186623,
+      "classification": "UNVERIFIED_PIPELINE_RUN",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_21-53-36_2026-09-30_235949/analysis/claims.json",
+      "sha256": "df74f2f139ae3495af404299f44cd04d4e07fd24a0ee7e7a19dcac703e2042c0",
+      "size": 23330,
+      "mtime": 1791049190.6907232,
+      "classification": "UNVERIFIED_PIPELINE_RUN",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_21-53-36_2026-09-30_235949/analysis/grounding_results.json",
+      "sha256": "2aa73c2ea1bf145691c8c2f6be5adcf538ad6ec9f544a42b87b47426ac207ac8",
+      "size": 10597,
+      "mtime": 1791049190.7580414,
+      "classification": "UNVERIFIED_PIPELINE_RUN",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_21-53-36_2026-09-30_235949/analysis/risk_1c_real_shadow.json",
+      "sha256": "503c2851a42433c2eb081968e501078c9391748dd63134b511e3d8e430fd5ed5",
+      "size": 163328,
+      "mtime": 1791049191.1025407,
+      "classification": "UNVERIFIED_PIPELINE_RUN",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_21-53-36_2026-09-30_235949/artifact_registry.json",
+      "sha256": "e907154dad1859a410420a861cc4cc757d4294af1103c71878cdf911c3c39680",
+      "size": 8567,
+      "mtime": 1791049191.1704342,
+      "classification": "UNVERIFIED_PIPELINE_RUN",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_22-44-37_2026-09-30_235230/analysis/claims.json",
+      "sha256": "dfcc0b70bee36d54da753b459e56ff7ba1d6c562bbdc082f54731a217410526b",
+      "size": 7971,
+      "mtime": 1791049191.2874312,
+      "classification": "UNVERIFIED_PIPELINE_RUN",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_22-44-37_2026-09-30_235230/analysis/grounding_results.json",
+      "sha256": "c503a661ee88e89ea37a05c7a4772ab395f4265d582708cc31c32c95b4a706e9",
+      "size": 3918,
+      "mtime": 1791049191.3780985,
+      "classification": "UNVERIFIED_PIPELINE_RUN",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_22-44-37_2026-09-30_235230/analysis/risk_1c_real_shadow.json",
+      "sha256": "a7f0f39b156b90f92c770b703f7398017359f81e4fcb3fce7982ad0bd0fe040a",
+      "size": 51443,
+      "mtime": 1791049191.5786936,
+      "classification": "UNVERIFIED_PIPELINE_RUN",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_22-44-37_2026-09-30_235230/artifact_registry.json",
+      "sha256": "eb795446284afd34efac12af1214f4048a809b5c0cb8d1dc55f39f66ada13e37",
+      "size": 7739,
+      "mtime": 1791049191.6444373,
+      "classification": "UNVERIFIED_PIPELINE_RUN",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_22-22-22_2026-09-30_235518/analysis/claims.json",
+      "sha256": "28225e673583b29cb667fc6b13ad0ed901851e12528450a6f45434bfe9e26125",
+      "size": 26677,
+      "mtime": 1791049191.7471633,
+      "classification": "UNVERIFIED_PIPELINE_RUN",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_22-22-22_2026-09-30_235518/analysis/grounding_results.json",
+      "sha256": "34b5439f81309565db9e07a5b8b5fbb3ced23f69c4faf4071a35790a3d539ca5",
+      "size": 11339,
+      "mtime": 1791049191.8179927,
+      "classification": "UNVERIFIED_PIPELINE_RUN",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_22-22-22_2026-09-30_235518/analysis/risk_1c_real_shadow.json",
+      "sha256": "a603d7fe5585c87b6cdd755fb201d9b8e05904fdfd87c3d731cb6434a4472832",
+      "size": 115155,
+      "mtime": 1791049192.0815742,
+      "classification": "UNVERIFIED_PIPELINE_RUN",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_22-22-22_2026-09-30_235518/artifact_registry.json",
+      "sha256": "3d9aafdacf01ddb55089c4725050163c8a24b5a3578612889d9df3c6129c672d",
+      "size": 8567,
+      "mtime": 1791049192.143902,
+      "classification": "UNVERIFIED_PIPELINE_RUN",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_23-02-28_2026-09-30_222427/analysis/claims.json",
+      "sha256": "ededbe586275c755e063d2577ed55e6e865b39a38a2e78d310940d3bd24c1b8a",
+      "size": 3587,
+      "mtime": 1791049192.23205,
+      "classification": "UNVERIFIED_PIPELINE_RUN",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_23-02-28_2026-09-30_222427/analysis/grounding_results.json",
+      "sha256": "59ec8854944d10b8d0aadbb944d0613f897fecd2f21d245b303e49208a0ba6f9",
+      "size": 1692,
+      "mtime": 1791049192.3037193,
+      "classification": "UNVERIFIED_PIPELINE_RUN",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_23-02-28_2026-09-30_222427/analysis/risk_1c_real_shadow.json",
+      "sha256": "da19c0978238e6a33686a20b5c35b0d77bbc6185287f7336704b86db89363648",
+      "size": 26912,
+      "mtime": 1791049192.4428215,
+      "classification": "UNVERIFIED_PIPELINE_RUN",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "jobs/2026-09-26_23-02-28_2026-09-30_222427/artifact_registry.json",
+      "sha256": "dbe8ab64c728b8e2991ccaa88d759952e0f99734c979f60bfa9cbd954baffa3c",
+      "size": 8329,
+      "mtime": 1791049192.5115774,
+      "classification": "UNVERIFIED_PIPELINE_RUN",
+      "reason_contaminated": "Generated using MockFactualProvider from tests/ and unverified/self-authored evidence in Phase 1C.1.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "RISK_1C_INPUT_PROVENANCE.json",
+      "sha256": "bd035336499ccaa4bcc766ed69c15a7f7927ed4741a339cdf322563492158c7c",
+      "size": 105340,
+      "mtime": 1791049192.5281289,
+      "classification": "INVALIDATED_REPORT",
+      "reason_contaminated": "Reports empirical deltas derived from Phase 1C.1 self-authored evidence and test mock.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "RISK_1C_REAL_DELTAS.json",
+      "sha256": "66eb0f2d880fa9ebde292cee924dd71acbcf5ec2fb66152a030fdb67001b4104",
+      "size": 159979,
+      "mtime": 1791049192.5402453,
+      "classification": "INVALIDATED_REPORT",
+      "reason_contaminated": "Reports empirical deltas derived from Phase 1C.1 self-authored evidence and test mock.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "RISK_1C_REAL_SUMMARY.json",
+      "sha256": "49db1795bdf3349e65bd616bae2e5488ef8f9b7b007cf32e287be0739a2e1a12",
+      "size": 8383,
+      "mtime": 1791049192.541957,
+      "classification": "INVALIDATED_REPORT",
+      "reason_contaminated": "Reports empirical deltas derived from Phase 1C.1 self-authored evidence and test mock.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    },
+    {
+      "path": "FASE_1C1_PROVENANCE_REPORT.md",
+      "sha256": "5d7f7a8382d94ba92148dd9601fb7abe5d5b8594ac76d5b6c921cd5ae611f4a9",
+      "size": 17734,
+      "mtime": 1791049336.2786255,
+      "classification": "INVALIDATED_REPORT",
+      "reason_contaminated": "Reports empirical deltas derived from Phase 1C.1 self-authored evidence and test mock.",
+      "created_or_modified_by_phase": "FASE_1C.1"
+    }
+  ]
+}

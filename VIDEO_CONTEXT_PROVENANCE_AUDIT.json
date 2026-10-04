@@ -1,0 +1,147 @@
+{
+  "report_type": "VIDEO_CONTEXT_PROVENANCE_AUDIT",
+  "phase": "FASE_1D.1",
+  "generated_at": "2026-10-03T20:18:04.013893+00:00",
+  "total_jobs_audited": 6,
+  "zero_manual_text_enforced": true,
+  "jobs": [
+    {
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "description": "Banco Master / FGC (Amostra Forense 5 Segmentos)",
+      "is_fixture": true,
+      "pre_existing_audit": {
+        "existed": true,
+        "quarantined": true,
+        "sha256": "9738ae3761c7f07a3e9f72b7ee38fa03e53dcc1dfdbabdba34446966cedfef94",
+        "context_quality": "FALLBACK",
+        "provenance_valid": true,
+        "invalidation_reason": "VALID"
+      },
+      "canonical_regeneration": {
+        "generated_at": "2026-10-03T20:18:04.013893+00:00",
+        "context_quality": "FALLBACK",
+        "generation_mode": "DETERMINISTIC_FALLBACK",
+        "provider_available": false,
+        "transcript_hash": "5c13f2530709267679be7bf749845b93a194aaa0d38a98805ec8113865df4320",
+        "sha256": "5344a2019773b8cae1a3d3b5e686bfafc1145e8aec606c27a39add92297f89ec",
+        "provenance_valid": true,
+        "validation_status": "VALID"
+      }
+    },
+    {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "description": "Escândalo Banco Master / FGC (Vídeo Completo)",
+      "is_fixture": false,
+      "pre_existing_audit": {
+        "existed": true,
+        "quarantined": true,
+        "sha256": "a3394d21dd97e5f517233abefe9f2700d2bfc8337095e04d70b6d711f1b6c231",
+        "context_quality": "FALLBACK",
+        "provenance_valid": true,
+        "invalidation_reason": "VALID"
+      },
+      "canonical_regeneration": {
+        "generated_at": "2026-10-03T20:18:04.013893+00:00",
+        "context_quality": "FALLBACK",
+        "generation_mode": "DETERMINISTIC_FALLBACK",
+        "provider_available": false,
+        "transcript_hash": "b0ce9f1e71fef2f415ca743eb8c5d4423b70f0f6ece61c23f5e303e59b5c9e55",
+        "sha256": "eb714badd224f244b588b4dff1dd8f44666706e509528fe31be6c9ef8c12bf5e",
+        "provenance_valid": true,
+        "validation_status": "VALID"
+      }
+    },
+    {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "description": "Produtividade do Trabalho (Estagnação 40 anos)",
+      "is_fixture": false,
+      "pre_existing_audit": {
+        "existed": true,
+        "quarantined": true,
+        "sha256": "0305c267e379089c220d8dc462a34d7205fb681eb25fdb23925f5d69109d0cc8",
+        "context_quality": "FALLBACK",
+        "provenance_valid": true,
+        "invalidation_reason": "VALID"
+      },
+      "canonical_regeneration": {
+        "generated_at": "2026-10-03T20:18:04.013893+00:00",
+        "context_quality": "FALLBACK",
+        "generation_mode": "DETERMINISTIC_FALLBACK",
+        "provider_available": false,
+        "transcript_hash": "fb00f116d795c98fa1b3715e5faeddc688001fc27fe8981b13261d1248c0e17f",
+        "sha256": "68bd967072bcf17de17a1782abfbe9c964d1a913a8d0aea5b84e1aecd5b6bffc",
+        "provenance_valid": true,
+        "validation_status": "VALID"
+      }
+    },
+    {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "description": "Ficar Rico Devagar (Pressa dos 20 anos)",
+      "is_fixture": false,
+      "pre_existing_audit": {
+        "existed": true,
+        "quarantined": true,
+        "sha256": "d5ba7cded3ec719a7efe9ab743f9bfbc3871d53dd419aaa374f4aca24767f8d8",
+        "context_quality": "FALLBACK",
+        "provenance_valid": true,
+        "invalidation_reason": "VALID"
+      },
+      "canonical_regeneration": {
+        "generated_at": "2026-10-03T20:18:04.013893+00:00",
+        "context_quality": "FALLBACK",
+        "generation_mode": "DETERMINISTIC_FALLBACK",
+        "provider_available": false,
+        "transcript_hash": "e55b7c096f3f569b77e45d123fb5ec047b12517201c262ebe8ec6224415c5dac",
+        "sha256": "2fabeed40877f4a1f7cafcdb63a7bb6895ca6ebdc86613590863bace5e99b459",
+        "provenance_valid": true,
+        "validation_status": "VALID"
+      }
+    },
+    {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "description": "Bets e Casas de Apostas Online",
+      "is_fixture": false,
+      "pre_existing_audit": {
+        "existed": true,
+        "quarantined": true,
+        "sha256": "368f67cfbeaddbd73388fe90664095a8726d26a4d52188be9c95cdce7a95a7f3",
+        "context_quality": "FALLBACK",
+        "provenance_valid": true,
+        "invalidation_reason": "VALID"
+      },
+      "canonical_regeneration": {
+        "generated_at": "2026-10-03T20:18:04.013893+00:00",
+        "context_quality": "FALLBACK",
+        "generation_mode": "DETERMINISTIC_FALLBACK",
+        "provider_available": false,
+        "transcript_hash": "d6d73185f2bdbf9770d7f217d6035257e4471e028354e9aff7130e3533c9e568",
+        "sha256": "bc4a2114c0eceff59a1dcad36d5a71bc2625e06771d5aef88d127207b59700a9",
+        "provenance_valid": true,
+        "validation_status": "VALID"
+      }
+    },
+    {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "description": "Igreja Pentecostal e Marketing da Fé",
+      "is_fixture": false,
+      "pre_existing_audit": {
+        "existed": true,
+        "quarantined": true,
+        "sha256": "ce97458e26d6baffc7ed0eead27519830ab6820f6d758e825e1c4318f7f97282",
+        "context_quality": "FALLBACK",
+        "provenance_valid": true,
+        "invalidation_reason": "VALID"
+      },
+      "canonical_regeneration": {
+        "generated_at": "2026-10-03T20:18:04.013893+00:00",
+        "context_quality": "FALLBACK",
+        "generation_mode": "DETERMINISTIC_FALLBACK",
+        "provider_available": false,
+        "transcript_hash": "4a62760a3c20fca1baf7cddf8d5ada7b9269c69128394613bef58b118fe9ee6f",
+        "sha256": "4a21b739b985bd205b914c26d0063e15591ab60a7dab2b074230eb24bba8f455",
+        "provenance_valid": true,
+        "validation_status": "VALID"
+      }
+    }
+  ]
+}

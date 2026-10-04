@@ -1,0 +1,81 @@
+{
+  "audit_version": "1.0.0",
+  "component": "HttpResearchProvider",
+  "implementation_file": "video_editor/grounding/research_provider.py",
+  "audit_timestamp": "2026-10-03T12:15:00Z",
+  "security_status": "HARDENED_PRODUCTION_READY",
+  "guardrails": [
+    {
+      "guardrail_id": "SEC-SSRF-01",
+      "name": "Scheme Protocol Restriction",
+      "policy": "Only 'http' and 'https' protocols are permitted. 'file://', 'ftp://', 'gopher://', 'data:' are rejected immediately prior to network dispatch.",
+      "implementation": "video_editor.grounding.research_provider.validate_destination_url",
+      "test_coverage": "tests/test_grounding_retrieval.py::test_ssrf_blocked_schemes, tests/test_fase_1b_1.py::test_ssrf_guardrails_audit",
+      "status": "PASS"
+    },
+    {
+      "guardrail_id": "SEC-SSRF-02",
+      "name": "User Credential Embedding Rejection",
+      "policy": "URLs with embedded userinfo (e.g., http://user:pass@host/) are rejected to prevent credential leakage and spoofing.",
+      "implementation": "video_editor.grounding.research_provider.validate_destination_url (checks parsed.username and parsed.password)",
+      "test_coverage": "tests/test_grounding_retrieval.py::test_ssrf_blocked_credentials, tests/test_fase_1b_1.py::test_ssrf_guardrails_audit",
+      "status": "PASS"
+    },
+    {
+      "guardrail_id": "SEC-SSRF-03",
+      "name": "Loopback & Localhost Resolution Blocking",
+      "policy": "Resolves hostname via DNS and blocks 127.0.0.0/8, ::1, and localhost targets in production mode.",
+      "implementation": "video_editor.grounding.research_provider.validate_destination_url (socket.getaddrinfo + ip.is_loopback)",
+      "test_coverage": "tests/test_grounding_retrieval.py::test_ssrf_blocked_localhost, tests/test_grounding_retrieval.py::test_ssrf_blocked_loopback_ip",
+      "status": "PASS"
+    },
+    {
+      "guardrail_id": "SEC-SSRF-04",
+      "name": "Private IPv4 Subnet Blocking",
+      "policy": "Blocks RFC 1918 private subnets (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16).",
+      "implementation": "video_editor.grounding.research_provider.validate_destination_url (ip.is_private)",
+      "test_coverage": "tests/test_fase_1b_1.py::test_ssrf_guardrails_audit",
+      "status": "PASS"
+    },
+    {
+      "guardrail_id": "SEC-SSRF-05",
+      "name": "Cloud Metadata & Link-Local IP Blocking",
+      "policy": "Strictly blocks AWS/GCP/Azure metadata service (169.254.169.254) and IPv4/IPv6 link-local addresses (169.254.0.0/16, fe80::/10).",
+      "implementation": "video_editor.grounding.research_provider.validate_destination_url (ip.is_link_local or str(ip) == '169.254.169.254')",
+      "test_coverage": "tests/test_grounding_retrieval.py::test_ssrf_blocked_cloud_metadata, tests/test_fase_1b_1.py::test_ssrf_guardrails_audit",
+      "status": "PASS"
+    },
+    {
+      "guardrail_id": "SEC-SSRF-06",
+      "name": "Hop-by-Hop Redirect Validation Loop",
+      "policy": "Prevents SSRF redirection attacks (where an initial valid URL redirects to a private or metadata address). Automatically following redirects is disabled; each hop is validated before re-fetching (max 3 redirects).",
+      "implementation": "video_editor.grounding.research_provider.HttpResearchProvider.fetch (while redirect loop with validate_destination_url)",
+      "test_coverage": "tests/test_grounding_retrieval.py::test_fetch_redirect_followed_cleanly",
+      "status": "PASS"
+    },
+    {
+      "guardrail_id": "SEC-RES-01",
+      "name": "Maximum Response Byte Ceiling",
+      "policy": "Streaming response enforces an immutable 10MB (10 * 1024 * 1024 bytes) cutoff to prevent DoS via infinite or massive payloads.",
+      "implementation": "video_editor.grounding.research_provider.HttpResearchProvider.fetch (iter_bytes with OversizedResponseError at 10MB)",
+      "test_coverage": "tests/test_grounding_retrieval.py::test_oversized_response_aborted",
+      "status": "PASS"
+    },
+    {
+      "guardrail_id": "SEC-RES-02",
+      "name": "Strict Connection and Read Timeouts",
+      "policy": "Enforces 5.0s connection timeout and 10.0s read timeout on all outbound requests to prevent hung workers.",
+      "implementation": "video_editor.grounding.research_provider.HttpResearchProvider.fetch (httpx.Timeout(timeout=timeout, connect=5.0, read=10.0))",
+      "test_coverage": "tests/test_grounding_retrieval.py::test_fetch_http_200_html_with_snapshot",
+      "status": "PASS"
+    },
+    {
+      "guardrail_id": "SEC-PAR-01",
+      "name": "Document Safety & Corrupt Payload Handling",
+      "policy": "Safely catches parse errors or corrupt binaries (e.g. invalid PDF/HTML) without crash, returning clean empty chunks or SOURCE_PARSE_FAILED error state.",
+      "implementation": "video_editor.grounding.research_provider.parse_fetch_result_to_chunks (try/except wrapper returning empty chunks on corrupt bytes)",
+      "test_coverage": "tests/test_grounding_retrieval.py::test_corrupt_pdf_handled_gracefully",
+      "status": "PASS"
+    }
+  ]
+}

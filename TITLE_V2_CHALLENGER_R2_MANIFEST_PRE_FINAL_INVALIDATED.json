@@ -1,0 +1,39 @@
+{
+  "manifest_name": "TITLE_V2_CHALLENGER_R2_MANIFEST",
+  "generated_at": "2026-10-03T22:35:46.549112+00:00",
+  "version": "2.3.0",
+  "status": "CHALLENGER_ROUND_2",
+  "calibration_rules": {
+    "CALIB_01": "Abstract topic coverage requirement (HUMAN_CONFLICT, ordinary questions, behavioral stakes; no keyword bans)",
+    "CALIB_02": "Semantic features (human_tension, curiosity_gap, contradiction, specificity, spoken) and penalties (abstract, grandiosity, generic); zero cluster-label bonuses",
+    "CALIB_03": "Template fatigue diversity control (maximum 1 candidate per lexical template family in shortlist)",
+    "CALIB_04": "Factual and legal safety policy unchanged (SAFETY_POLICY preserved 100%)"
+  },
+  "modules": {
+    "video_editor/title/challenger/__init__.py": {
+      "path": "video_editor/title/challenger/__init__.py",
+      "sha256": "19e8c856e154d65570cf1ac13cfde525e8d02c17fd005a674959310b418b4ddc",
+      "size_bytes": 723
+    },
+    "video_editor/title/challenger/features.py": {
+      "path": "video_editor/title/challenger/features.py",
+      "sha256": "1df5c44c3337a619c835bb87435d2d6f3a4dec3bbd1e9313deea0a3026c1ccd6",
+      "size_bytes": 9901
+    },
+    "video_editor/title/challenger/clusterer.py": {
+      "path": "video_editor/title/challenger/clusterer.py",
+      "sha256": "aac7f4dcbe1a3079157982c6a5d3ec2ec4212d5728e271a7be36b332e5387246",
+      "size_bytes": 4631
+    },
+    "video_editor/title/challenger/generator.py": {
+      "path": "video_editor/title/challenger/generator.py",
+      "sha256": "8e9721c7101e01d828b08142ad39e11e0422b7ba5c655a5fe880f6fd5e7f588f",
+      "size_bytes": 16484
+    },
+    "video_editor/title/challenger/engine.py": {
+      "path": "video_editor/title/challenger/engine.py",
+      "sha256": "961e2e430893a5c4adc4845260f26b75090304b347bb07a4540e23402c473fa8",
+      "size_bytes": 4238
+    }
+  }
+}

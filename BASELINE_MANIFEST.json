@@ -6,622 +6,1616 @@
     "cli.py": {
       "size_bytes": 16710,
       "mtime": 1790865219.7300587,
-      "sha256": "b3c2afcbb75c567a9e303c12a23528481deecec254a7255188631fe6bf2880b1"
+      "sha256": "b3c2afcbb75c567a9e303c12a23528481deecec254a7255188631fe6bf2880b1",
+      "path": "cli.py",
+      "size": 16710
     },
     "config/__init__.py": {
       "size_bytes": 17,
       "mtime": 1790813020.1912425,
-      "sha256": "31b557cbc6c6bb4c8a7a1ce076067f99f5a5606bc875bd5d6362f2ef99dfb8f1"
+      "sha256": "31b557cbc6c6bb4c8a7a1ce076067f99f5a5606bc875bd5d6362f2ef99dfb8f1",
+      "path": "config/__init__.py",
+      "size": 17
     },
     "config/model_footprints.json": {
       "size_bytes": 151,
       "mtime": 1790867396.3755407,
-      "sha256": "729b4bfc8fe49af260ad37b5040bfbcbf4cbdbd476ed207e2abfdadeb51b9e32"
+      "sha256": "729b4bfc8fe49af260ad37b5040bfbcbf4cbdbd476ed207e2abfdadeb51b9e32",
+      "path": "config/model_footprints.json",
+      "size": 151
     },
     "config/rules/creative_pauses.json": {
       "size_bytes": 265,
       "mtime": 1790813014.1528323,
-      "sha256": "9bc4d4a6791ebb7e210b289bb022e67222931a675d7296a304c00628e0a127f8"
+      "sha256": "9bc4d4a6791ebb7e210b289bb022e67222931a675d7296a304c00628e0a127f8",
+      "path": "config/rules/creative_pauses.json",
+      "size": 265
     },
     "config/rules/legal_keywords.json": {
       "size_bytes": 914,
       "mtime": 1790813007.553176,
-      "sha256": "d3d044be26a0bec91d5c617e8a4811feb890bb78af61992a30e8d190bfbe05a8"
+      "sha256": "d3d044be26a0bec91d5c617e8a4811feb890bb78af61992a30e8d190bfbe05a8",
+      "path": "config/rules/legal_keywords.json",
+      "size": 914
     },
     "config/rules/privacy_patterns.json": {
       "size_bytes": 902,
       "mtime": 1790813378.5477881,
-      "sha256": "9648b8773d6501471ec92371966f5ebec814c182f87e4fd166dea50d5c81b8a9"
+      "sha256": "9648b8773d6501471ec92371966f5ebec814c182f87e4fd166dea50d5c81b8a9",
+      "path": "config/rules/privacy_patterns.json",
+      "size": 902
     },
     "config/rules/verbal_resets.json": {
       "size_bytes": 745,
       "mtime": 1790813383.2139041,
-      "sha256": "889a2109f14e4fa47db97c52d2be98ed79076a86450331ea17f685ba4a0b2fdc"
+      "sha256": "889a2109f14e4fa47db97c52d2be98ed79076a86450331ea17f685ba4a0b2fdc",
+      "path": "config/rules/verbal_resets.json",
+      "size": 745
     },
     "config/rules/yt_policy.json": {
       "size_bytes": 1103,
       "mtime": 1790813010.9842842,
-      "sha256": "4ea17337106fda8d87441087602474c60797957c9ff63f2be2f8357852bd448f"
+      "sha256": "4ea17337106fda8d87441087602474c60797957c9ff63f2be2f8357852bd448f",
+      "path": "config/rules/yt_policy.json",
+      "size": 1103
     },
     "config/settings.py": {
       "size_bytes": 2620,
       "mtime": 1790865826.8630047,
-      "sha256": "fe01b2b2f465246ce6d81bc1582c24d61496586c1a6d53800a708e104b8683de"
+      "sha256": "fe01b2b2f465246ce6d81bc1582c24d61496586c1a6d53800a708e104b8683de",
+      "path": "config/settings.py",
+      "size": 2620
     },
     "PERSONA.md": {
       "size_bytes": 2812,
       "mtime": 1790815236.1173196,
-      "sha256": "120208f6b35964e007d1cbcf81cf2254a5fc3e398cd064a5117d82ad223ea227"
+      "sha256": "120208f6b35964e007d1cbcf81cf2254a5fc3e398cd064a5117d82ad223ea227",
+      "path": "PERSONA.md",
+      "size": 2812
     },
     "README.md": {
       "size_bytes": 4250,
       "mtime": 1790813418.7424135,
-      "sha256": "6269214e8dddad189d8c8e4272d8a3f1bb93d4746ad55e273f0d5642a55854a3"
+      "sha256": "6269214e8dddad189d8c8e4272d8a3f1bb93d4746ad55e273f0d5642a55854a3",
+      "path": "README.md",
+      "size": 4250
     },
     "requirements.txt": {
       "size_bytes": 129,
       "mtime": 1790812993.9971411,
-      "sha256": "75b101f7b7b39a1418f37d59ba858036871ba06c1954656dd3d775610e371f8c"
+      "sha256": "75b101f7b7b39a1418f37d59ba858036871ba06c1954656dd3d775610e371f8c",
+      "path": "requirements.txt",
+      "size": 129
     },
     "scripts/apply_human_labels.py": {
       "size_bytes": 4532,
       "mtime": 1790965431.9826338,
-      "sha256": "99cb79b2ffddd5da32d2ced082cdabc8e8aa93f8fbe9a00aad9a981685c34f11"
+      "sha256": "99cb79b2ffddd5da32d2ced082cdabc8e8aa93f8fbe9a00aad9a981685c34f11",
+      "path": "scripts/apply_human_labels.py",
+      "size": 4532
     },
     "scripts/check_persona_job2.py": {
       "size_bytes": 846,
       "mtime": 1790967438.5168726,
-      "sha256": "3f143f964e49e05863d8d53e220115f8c16ec4c6b9717c0655472c7bd59cbc59"
+      "sha256": "3f143f964e49e05863d8d53e220115f8c16ec4c6b9717c0655472c7bd59cbc59",
+      "path": "scripts/check_persona_job2.py",
+      "size": 846
     },
     "scripts/compare_risk_engines_real_video.py": {
       "size_bytes": 7607,
       "mtime": 1790873458.3069363,
-      "sha256": "d7cbf147c814a97b7ea350e8b96a5238caccae087690d8ad140384d6c3099642"
+      "sha256": "d7cbf147c814a97b7ea350e8b96a5238caccae087690d8ad140384d6c3099642",
+      "path": "scripts/compare_risk_engines_real_video.py",
+      "size": 7607
     },
     "scripts/dump_first12.py": {
       "size_bytes": 1712,
       "mtime": 1790968427.7927759,
-      "sha256": "22276edbebe748c26432c2b062f6ac9d3025a7692258637dfe2e5221eacc8034"
+      "sha256": "22276edbebe748c26432c2b062f6ac9d3025a7692258637dfe2e5221eacc8034",
+      "path": "scripts/dump_first12.py",
+      "size": 1712
     },
     "scripts/dump_queue.py": {
       "size_bytes": 1726,
       "mtime": 1790968390.1813104,
-      "sha256": "c0739d02275e852df6e344d3bd86a13cfd8579cc90e0cba2c10ec6158d74f947"
+      "sha256": "c0739d02275e852df6e344d3bd86a13cfd8579cc90e0cba2c10ec6158d74f947",
+      "path": "scripts/dump_queue.py",
+      "size": 1726
     },
     "scripts/generate_human_review_sheet.py": {
       "size_bytes": 3269,
       "mtime": 1790965054.3792033,
-      "sha256": "1c01b09b360c2d7a55f8e970535c6e5720175e7347ac293503171b87fc1b1950"
+      "sha256": "1c01b09b360c2d7a55f8e970535c6e5720175e7347ac293503171b87fc1b1950",
+      "path": "scripts/generate_human_review_sheet.py",
+      "size": 3269
     },
     "scripts/inspect_job2.py": {
       "size_bytes": 1789,
       "mtime": 1790967429.1022065,
-      "sha256": "c8ebc207d0e80d237ed31360ad5169e80e5d7e63e24454d049e995bfefda1bf7"
+      "sha256": "c8ebc207d0e80d237ed31360ad5169e80e5d7e63e24454d049e995bfefda1bf7",
+      "path": "scripts/inspect_job2.py",
+      "size": 1789
     },
     "scripts/inspect_targets.py": {
       "size_bytes": 1766,
       "mtime": 1790967406.8052528,
-      "sha256": "d29c8528ef180b1207b1d6d9bd990d8d09c1690f70224e6cd7ff5f5748d84e8f"
+      "sha256": "d29c8528ef180b1207b1d6d9bd990d8d09c1690f70224e6cd7ff5f5748d84e8f",
+      "path": "scripts/inspect_targets.py",
+      "size": 1766
     },
     "scripts/inspect_trim_results.py": {
       "size_bytes": 1436,
       "mtime": 1790967392.9668622,
-      "sha256": "25c15ff81ed2896f96d1471a7e199c2e069e986093c9d39a413477d603836f8b"
+      "sha256": "25c15ff81ed2896f96d1471a7e199c2e069e986093c9d39a413477d603836f8b",
+      "path": "scripts/inspect_trim_results.py",
+      "size": 1436
     },
     "scripts/inspect_unit_spans.py": {
       "size_bytes": 1265,
       "mtime": 1790967952.1533787,
-      "sha256": "9e5b5aae18b9d718c075fce0cfbdec755da5d698eff9bc22f4a088bd4d78e435"
+      "sha256": "9e5b5aae18b9d718c075fce0cfbdec755da5d698eff9bc22f4a088bd4d78e435",
+      "path": "scripts/inspect_unit_spans.py",
+      "size": 1265
     },
     "scripts/run_creative_title_pipeline.py": {
       "size_bytes": 6882,
       "mtime": 1790872787.1806984,
-      "sha256": "356d887b68b2be76ec2e93f61d581a43d8d03941e9dbe530bb3b9c659dc40daa"
+      "sha256": "356d887b68b2be76ec2e93f61d581a43d8d03941e9dbe530bb3b9c659dc40daa",
+      "path": "scripts/run_creative_title_pipeline.py",
+      "size": 6882
     },
     "scripts/run_cross_video_validation.py": {
       "size_bytes": 12270,
       "mtime": 1790964265.0968897,
-      "sha256": "de21f8a0392b283d5a8e490a721892e0a743349fdb53574e0c55ebc49d07f41f"
+      "sha256": "de21f8a0392b283d5a8e490a721892e0a743349fdb53574e0c55ebc49d07f41f",
+      "path": "scripts/run_cross_video_validation.py",
+      "size": 12270
     },
     "scripts/run_grounding_pipeline.py": {
       "size_bytes": 6069,
       "mtime": 1790866849.5229123,
-      "sha256": "3d1bafae170357eb719cdbba552d8915f6d9eb3d5830e84d0ccb31ab0a39c432"
+      "sha256": "3d1bafae170357eb719cdbba552d8915f6d9eb3d5830e84d0ccb31ab0a39c432",
+      "path": "scripts/run_grounding_pipeline.py",
+      "size": 6069
     },
     "scripts/run_negative_risk_audit.py": {
       "size_bytes": 9673,
       "mtime": 1790963653.9462998,
-      "sha256": "056645109f428a643ad9a9569cd943372d7c4cba859bdd90a99e35976247aa48"
+      "sha256": "056645109f428a643ad9a9569cd943372d7c4cba859bdd90a99e35976247aa48",
+      "path": "scripts/run_negative_risk_audit.py",
+      "size": 9673
     },
     "scripts/test_thinking.py": {
       "size_bytes": 1232,
       "mtime": 1790873888.1998851,
-      "sha256": "71541b9d381c50eddee6771c1137080406f8174f336d16ee41d70a71d51ba292"
+      "sha256": "71541b9d381c50eddee6771c1137080406f8174f336d16ee41d70a71d51ba292",
+      "path": "scripts/test_thinking.py",
+      "size": 1232
     },
     "tests/test_api.py": {
       "size_bytes": 14068,
       "mtime": 1790970734.227119,
-      "sha256": "2c9e0e91a3c092f4549605536bd00677a8fd48f224010a0baf11ed7998dc2842"
+      "sha256": "2c9e0e91a3c092f4549605536bd00677a8fd48f224010a0baf11ed7998dc2842",
+      "path": "tests/test_api.py",
+      "size": 14068
     },
     "tests/test_brain.py": {
       "size_bytes": 9536,
       "mtime": 1790862640.1488702,
-      "sha256": "4856d722188063628a52e761a99ff1c4dfb8e7339c2f7aae10cd5cbbc6c33fe6"
+      "sha256": "4856d722188063628a52e761a99ff1c4dfb8e7339c2f7aae10cd5cbbc6c33fe6",
+      "path": "tests/test_brain.py",
+      "size": 9536
     },
     "tests/test_editorial_trim.py": {
       "size_bytes": 27625,
       "mtime": 1790970208.5433755,
-      "sha256": "a71342cc91a1cab1e940ee2b23386128b911ec1cbad6f382838172fcba9cc4fe"
+      "sha256": "a71342cc91a1cab1e940ee2b23386128b911ec1cbad6f382838172fcba9cc4fe",
+      "path": "tests/test_editorial_trim.py",
+      "size": 27625
     },
     "tests/test_evaluation.py": {
       "size_bytes": 3513,
       "mtime": 1790861455.0295937,
-      "sha256": "7cb0a51e337596264292d72da38d77c1d8d5a0cbe3aae71f092f9072dcf203b4"
+      "sha256": "7cb0a51e337596264292d72da38d77c1d8d5a0cbe3aae71f092f9072dcf203b4",
+      "path": "tests/test_evaluation.py",
+      "size": 3513
     },
     "tests/test_exporters.py": {
       "size_bytes": 1457,
       "mtime": 1790813138.809637,
-      "sha256": "ed7c69a1890f3987cd88f7ae9ac60511f5b4d08afda6111c78944ede04dfbaae"
+      "sha256": "ed7c69a1890f3987cd88f7ae9ac60511f5b4d08afda6111c78944ede04dfbaae",
+      "path": "tests/test_exporters.py",
+      "size": 1457
     },
     "tests/test_grounding.py": {
       "size_bytes": 8893,
       "mtime": 1790866431.6781561,
-      "sha256": "c313b1968ad4a26307ed88bb40a92af1aacae8620ce57d9d0de548681b7e5a6b"
+      "sha256": "c313b1968ad4a26307ed88bb40a92af1aacae8620ce57d9d0de548681b7e5a6b",
+      "path": "tests/test_grounding.py",
+      "size": 8893
     },
     "tests/test_llm_resource_manager.py": {
       "size_bytes": 6600,
       "mtime": 1790865946.630062,
-      "sha256": "ee4badb955ce857593cc68742e95d14c9107bdea7a39846683810f824a178f13"
+      "sha256": "ee4badb955ce857593cc68742e95d14c9107bdea7a39846683810f824a178f13",
+      "path": "tests/test_llm_resource_manager.py",
+      "size": 6600
     },
     "tests/test_mechanical.py": {
       "size_bytes": 15431,
       "mtime": 1790859462.3790436,
-      "sha256": "ad61a73f7ee04abd6c9f4b5e7953f8c79df53af423b3243a8848b293dfbc4cbc"
+      "sha256": "ad61a73f7ee04abd6c9f4b5e7953f8c79df53af423b3243a8848b293dfbc4cbc",
+      "path": "tests/test_mechanical.py",
+      "size": 15431
     },
     "tests/test_persona.py": {
       "size_bytes": 2391,
       "mtime": 1790815428.524695,
-      "sha256": "86631d0c7aadbf3ef005d244c96e842d945c77c7ae07363f0d884a415529600e"
+      "sha256": "86631d0c7aadbf3ef005d244c96e842d945c77c7ae07363f0d884a415529600e",
+      "path": "tests/test_persona.py",
+      "size": 2391
     },
     "tests/test_risk_analyzer.py": {
       "size_bytes": 3545,
       "mtime": 1790813098.9377139,
-      "sha256": "28fa00ddb368f3fc03025cee692cce7d8e38a7727db5876a68ef0cbdba1babe2"
+      "sha256": "28fa00ddb368f3fc03025cee692cce7d8e38a7727db5876a68ef0cbdba1babe2",
+      "path": "tests/test_risk_analyzer.py",
+      "size": 3545
     },
     "tests/test_risk_engine_v2.py": {
       "size_bytes": 20396,
       "mtime": 1790965406.9650638,
-      "sha256": "e350aea5634fd5166e12367c841d6d1eb9ef0c66af41d9846096fe4b535afcd9"
+      "sha256": "e350aea5634fd5166e12367c841d6d1eb9ef0c66af41d9846096fe4b535afcd9",
+      "path": "tests/test_risk_engine_v2.py",
+      "size": 20396
     },
     "tests/test_security_and_jobs.py": {
       "size_bytes": 9102,
       "mtime": 1790817523.422593,
-      "sha256": "dd684a0cfb604b2ec5b181b46abb73182e9b45a8ff3934218990f339e99e32ab"
+      "sha256": "dd684a0cfb604b2ec5b181b46abb73182e9b45a8ff3934218990f339e99e32ab",
+      "path": "tests/test_security_and_jobs.py",
+      "size": 9102
     },
     "tests/test_silence_compressor.py": {
       "size_bytes": 5060,
       "mtime": 1790822648.2827146,
-      "sha256": "9fb73d802707eda6573f8e54cac341f133ea4a49bb2e910195bb5ed7cf24251b"
+      "sha256": "9fb73d802707eda6573f8e54cac341f133ea4a49bb2e910195bb5ed7cf24251b",
+      "path": "tests/test_silence_compressor.py",
+      "size": 5060
     },
     "tests/test_studio.py": {
       "size_bytes": 2126,
       "mtime": 1790815031.08199,
-      "sha256": "4a7bb332465501fa814edb7d8fb81690983878f449e22a6538aa71bfc9d785c6"
+      "sha256": "4a7bb332465501fa814edb7d8fb81690983878f449e22a6538aa71bfc9d785c6",
+      "path": "tests/test_studio.py",
+      "size": 2126
     },
     "tests/test_title_engine.py": {
       "size_bytes": 20853,
       "mtime": 1790872756.4066625,
-      "sha256": "7da45d88ea460601091ed1feedce9e65927fd885ca9beb2f50e88ff4cd21834c"
+      "sha256": "7da45d88ea460601091ed1feedce9e65927fd885ca9beb2f50e88ff4cd21834c",
+      "path": "tests/test_title_engine.py",
+      "size": 20853
     },
     "ui/css/style.css": {
       "size_bytes": 29345,
       "mtime": 1790866688.5206153,
-      "sha256": "74a182838d092808b227b5b44b4c0cb97f408c870220363865419f7a68726d4e"
+      "sha256": "74a182838d092808b227b5b44b4c0cb97f408c870220363865419f7a68726d4e",
+      "path": "ui/css/style.css",
+      "size": 29345
     },
     "ui/js/app.js": {
       "size_bytes": 78808,
       "mtime": 1790995389.189875,
-      "sha256": "d0408a96f3bd34846e5e643581a01c4a137edd0bd829efb3e7b52ae44198a28a"
+      "sha256": "d0408a96f3bd34846e5e643581a01c4a137edd0bd829efb3e7b52ae44198a28a",
+      "path": "ui/js/app.js",
+      "size": 78808
     },
     "ui/js/studio.js": {
       "size_bytes": 23326,
       "mtime": 1790865175.540639,
-      "sha256": "7d880ee213aa450482411a1f9dd60be565d7f892bbf2325d5677f1b2349936f6"
+      "sha256": "7d880ee213aa450482411a1f9dd60be565d7f892bbf2325d5677f1b2349936f6",
+      "path": "ui/js/studio.js",
+      "size": 23326
     },
     "ui/review.html": {
       "size_bytes": 16778,
       "mtime": 1790968263.9015455,
-      "sha256": "39fbbf8952109a62ba1a51e1de588b73cad2951ee4689821f6cb36180119742c"
+      "sha256": "39fbbf8952109a62ba1a51e1de588b73cad2951ee4689821f6cb36180119742c",
+      "path": "ui/review.html",
+      "size": 16778
     },
     "ui/studio.html": {
       "size_bytes": 8965,
       "mtime": 1790865144.2854242,
-      "sha256": "8a146e01e9897d7504e10ab92e50f8bc86e4ec06c881ede453de5b2931ead412"
+      "sha256": "8a146e01e9897d7504e10ab92e50f8bc86e4ec06c881ede453de5b2931ead412",
+      "path": "ui/studio.html",
+      "size": 8965
     },
     "video_editor/__init__.py": {
       "size_bytes": 98,
       "mtime": 1790813022.2626984,
-      "sha256": "69dd5628f7f30b369c032ee5473b3221dcca8e080da11e907e932ff443622680"
+      "sha256": "69dd5628f7f30b369c032ee5473b3221dcca8e080da11e907e932ff443622680",
+      "path": "video_editor/__init__.py",
+      "size": 98
     },
     "video_editor/analyzer/__init__.py": {
       "size_bytes": 19,
       "mtime": 1790813053.28452,
-      "sha256": "62b4f03307849413c23a0f55d6d5305baeb9329fc1749e49182824714d7c3337"
+      "sha256": "62b4f03307849413c23a0f55d6d5305baeb9329fc1749e49182824714d7c3337",
+      "path": "video_editor/analyzer/__init__.py",
+      "size": 19
     },
     "video_editor/analyzer/base.py": {
       "size_bytes": 4518,
       "mtime": 1790963029.575408,
-      "sha256": "ba914ed6efbeaf6a2a70dcb7a16082680ed0592f421b8fb971aa1fb6eab18e51"
+      "sha256": "ba914ed6efbeaf6a2a70dcb7a16082680ed0592f421b8fb971aa1fb6eab18e51",
+      "path": "video_editor/analyzer/base.py",
+      "size": 4518
     },
     "video_editor/analyzer/llm_enricher.py": {
       "size_bytes": 2381,
       "mtime": 1790813081.9635377,
-      "sha256": "ceded170f81de248edfff74ae05e1a8f40fb59aa59bfbe86f55be678e3031e47"
+      "sha256": "ceded170f81de248edfff74ae05e1a8f40fb59aa59bfbe86f55be678e3031e47",
+      "path": "video_editor/analyzer/llm_enricher.py",
+      "size": 2381
     },
     "video_editor/analyzer/mechanical.py": {
       "size_bytes": 6199,
       "mtime": 1790825980.921017,
-      "sha256": "9cb9daad1efc723ecd62bc1d73af6add20cfb093fa1812da9f3c17d1dc217be0"
+      "sha256": "9cb9daad1efc723ecd62bc1d73af6add20cfb093fa1812da9f3c17d1dc217be0",
+      "path": "video_editor/analyzer/mechanical.py",
+      "size": 6199
     },
     "video_editor/analyzer/pipeline.py": {
       "size_bytes": 8283,
       "mtime": 1790873324.8186078,
-      "sha256": "9d6afb7061b4e0bd41a1f631bc5090b5288e394ed84c879aab801fc6fb4462df"
+      "sha256": "9d6afb7061b4e0bd41a1f631bc5090b5288e394ed84c879aab801fc6fb4462df",
+      "path": "video_editor/analyzer/pipeline.py",
+      "size": 8283
     },
     "video_editor/analyzer/retake_detector.py": {
       "size_bytes": 44873,
       "mtime": 1790859497.5031662,
-      "sha256": "b99fa54cdb9a0dd04fd1c7000da84234cb4267d823b4ca0ebbf0044a478c9698"
+      "sha256": "b99fa54cdb9a0dd04fd1c7000da84234cb4267d823b4ca0ebbf0044a478c9698",
+      "path": "video_editor/analyzer/retake_detector.py",
+      "size": 44873
     },
     "video_editor/analyzer/risk_analyzer.py": {
       "size_bytes": 10171,
       "mtime": 1790873297.2600923,
-      "sha256": "3412a54f512a76f2296c6ee8641d960d0caf76d5f4abbb71c7717d62d0c53b18"
+      "sha256": "3412a54f512a76f2296c6ee8641d960d0caf76d5f4abbb71c7717d62d0c53b18",
+      "path": "video_editor/analyzer/risk_analyzer.py",
+      "size": 10171
     },
     "video_editor/analyzer/silence_compressor.py": {
       "size_bytes": 14126,
       "mtime": 1790822065.1828053,
-      "sha256": "d980ba1f8703144a5c0c37301b34b80262ba216c1932dcf56442842930d3c2c3"
+      "sha256": "d980ba1f8703144a5c0c37301b34b80262ba216c1932dcf56442842930d3c2c3",
+      "path": "video_editor/analyzer/silence_compressor.py",
+      "size": 14126
     },
     "video_editor/brain/__init__.py": {
       "size_bytes": 755,
       "mtime": 1790861551.0250428,
-      "sha256": "9b44a51cbbd77edb4ca26f1eb693c8df9d9f0390bb19d7b2a42e1cc103dede5d"
+      "sha256": "9b44a51cbbd77edb4ca26f1eb693c8df9d9f0390bb19d7b2a42e1cc103dede5d",
+      "path": "video_editor/brain/__init__.py",
+      "size": 755
     },
     "video_editor/brain/cache.py": {
       "size_bytes": 2120,
       "mtime": 1790861527.6850386,
-      "sha256": "e292037e768e6198da0f1a8f465759902cb35e834487441eece1e3f5510311bf"
+      "sha256": "e292037e768e6198da0f1a8f465759902cb35e834487441eece1e3f5510311bf",
+      "path": "video_editor/brain/cache.py",
+      "size": 2120
     },
     "video_editor/brain/context_extractor.py": {
       "size_bytes": 17682,
       "mtime": 1790869850.7857997,
-      "sha256": "298cf4a603bc08fac05977520b3a418db32e3721d6fda2d8bdf7462a9b5db8bf"
+      "sha256": "298cf4a603bc08fac05977520b3a418db32e3721d6fda2d8bdf7462a9b5db8bf",
+      "path": "video_editor/brain/context_extractor.py",
+      "size": 17682
     },
     "video_editor/brain/filename_guard.py": {
       "size_bytes": 1758,
       "mtime": 1790862147.8722105,
-      "sha256": "bb5191030e643158ca35422c714f351f2a9da32895ae815e7d47ced046f25c40"
+      "sha256": "bb5191030e643158ca35422c714f351f2a9da32895ae815e7d47ced046f25c40",
+      "path": "video_editor/brain/filename_guard.py",
+      "size": 1758
     },
     "video_editor/brain/schema.py": {
       "size_bytes": 3329,
       "mtime": 1790867336.7849963,
-      "sha256": "33bcaf2e355ccf112c899b50278667ab25461dba79c81257f7069b9ca26e100e"
+      "sha256": "33bcaf2e355ccf112c899b50278667ab25461dba79c81257f7069b9ca26e100e",
+      "path": "video_editor/brain/schema.py",
+      "size": 3329
     },
     "video_editor/core/__init__.py": {
       "size_bytes": 39,
       "mtime": 1790813024.5140774,
-      "sha256": "58f03280a8642a1818d238c07f8cfe00ed686c570136ce7a85ba8991506d17fb"
+      "sha256": "58f03280a8642a1818d238c07f8cfe00ed686c570136ce7a85ba8991506d17fb",
+      "path": "video_editor/core/__init__.py",
+      "size": 39
     },
     "video_editor/core/audio_extractor.py": {
       "size_bytes": 3964,
       "mtime": 1790813729.6475604,
-      "sha256": "4a3ccf797cc13f7cb0d98974bd2d8a5aeff1d7271a389c9a96f57e72b63a9b03"
+      "sha256": "4a3ccf797cc13f7cb0d98974bd2d8a5aeff1d7271a389c9a96f57e72b63a9b03",
+      "path": "video_editor/core/audio_extractor.py",
+      "size": 3964
     },
     "video_editor/core/job_manager.py": {
       "size_bytes": 20679,
       "mtime": 1790824685.3023036,
-      "sha256": "53c81e5109d6ca4cf71400ce6b1d03b8a2e05e99ac8745cbc4cef32f12d6f5d4"
+      "sha256": "53c81e5109d6ca4cf71400ce6b1d03b8a2e05e99ac8745cbc4cef32f12d6f5d4",
+      "path": "video_editor/core/job_manager.py",
+      "size": 20679
     },
     "video_editor/core/llm/__init__.py": {
       "size_bytes": 641,
       "mtime": 1790864933.891716,
-      "sha256": "2278047f89e5698d2471615a05c16b0f36993fc3414fc0da1a7d32dfb2996db9"
+      "sha256": "2278047f89e5698d2471615a05c16b0f36993fc3414fc0da1a7d32dfb2996db9",
+      "path": "video_editor/core/llm/__init__.py",
+      "size": 641
     },
     "video_editor/core/llm/factory.py": {
       "size_bytes": 1643,
       "mtime": 1790862219.7056465,
-      "sha256": "0119bad4790d210a35d48f128e7eff1cdeb39fe0c17c4200237e61cfe7bc3335"
+      "sha256": "0119bad4790d210a35d48f128e7eff1cdeb39fe0c17c4200237e61cfe7bc3335",
+      "path": "video_editor/core/llm/factory.py",
+      "size": 1643
     },
     "video_editor/core/llm/gemini_provider.py": {
       "size_bytes": 3057,
       "mtime": 1790862205.627566,
-      "sha256": "dda650e16b3a2812638ce542ba451c8fda0dadeddbff153ec80e1726d35bc92e"
+      "sha256": "dda650e16b3a2812638ce542ba451c8fda0dadeddbff153ec80e1726d35bc92e",
+      "path": "video_editor/core/llm/gemini_provider.py",
+      "size": 3057
     },
     "video_editor/core/llm/local_provider.py": {
       "size_bytes": 11754,
       "mtime": 1790868808.6485877,
-      "sha256": "3bb975067232e29b69c7649a3498451131e9e42d17afe463d23ed5c9646926ba"
+      "sha256": "3bb975067232e29b69c7649a3498451131e9e42d17afe463d23ed5c9646926ba",
+      "path": "video_editor/core/llm/local_provider.py",
+      "size": 11754
     },
     "video_editor/core/llm/openai_provider.py": {
       "size_bytes": 3520,
       "mtime": 1790862210.5650887,
-      "sha256": "42b45f86e554acbf410356f392f5e39ac036f89710f5bd9acebcd2f71daf6173"
+      "sha256": "42b45f86e554acbf410356f392f5e39ac036f89710f5bd9acebcd2f71daf6173",
+      "path": "video_editor/core/llm/openai_provider.py",
+      "size": 3520
     },
     "video_editor/core/llm/provider.py": {
       "size_bytes": 1617,
       "mtime": 1790862157.9314592,
-      "sha256": "e0cbf7ac99cacbd6f2e2a5bce4c1661893040b693b53f032e0960384eca881ab"
+      "sha256": "e0cbf7ac99cacbd6f2e2a5bce4c1661893040b693b53f032e0960384eca881ab",
+      "path": "video_editor/core/llm/provider.py",
+      "size": 1617
     },
     "video_editor/core/llm/resource_manager.py": {
       "size_bytes": 24334,
       "mtime": 1790965328.7804165,
-      "sha256": "17f560844e691d4f54551adb38602b31f98f5d5194ecf3af013a6c22bad08caa"
+      "sha256": "17f560844e691d4f54551adb38602b31f98f5d5194ecf3af013a6c22bad08caa",
+      "path": "video_editor/core/llm/resource_manager.py",
+      "size": 24334
     },
     "video_editor/core/persona.py": {
       "size_bytes": 3938,
       "mtime": 1790815245.2668655,
-      "sha256": "cc6ee22cfbb10af7504cbc9f424ef0c21016dc601e06d5750868432c7e63088a"
+      "sha256": "cc6ee22cfbb10af7504cbc9f424ef0c21016dc601e06d5750868432c7e63088a",
+      "path": "video_editor/core/persona.py",
+      "size": 3938
     },
     "video_editor/core/security.py": {
       "size_bytes": 3656,
       "mtime": 1790817328.1985965,
-      "sha256": "b2d47008037a5e3ec7aee7a2e31f8c18cc07341b13f26b22c9730033408ec23b"
+      "sha256": "b2d47008037a5e3ec7aee7a2e31f8c18cc07341b13f26b22c9730033408ec23b",
+      "path": "video_editor/core/security.py",
+      "size": 3656
     },
     "video_editor/core/segmenter.py": {
       "size_bytes": 3861,
       "mtime": 1790813047.9973493,
-      "sha256": "cd6a8ab5a03061cd44d1b579e9186f37f7c7c21c722beeaa28ca2a7b4c45ac05"
+      "sha256": "cd6a8ab5a03061cd44d1b579e9186f37f7c7c21c722beeaa28ca2a7b4c45ac05",
+      "path": "video_editor/core/segmenter.py",
+      "size": 3861
     },
     "video_editor/core/title_generator.py": {
       "size_bytes": 11331,
       "mtime": 1790815316.7630167,
-      "sha256": "f07ad978a257b131009c9d17b6ae3894953ea1436a3db7e74502b22d4dfce8c5"
+      "sha256": "f07ad978a257b131009c9d17b6ae3894953ea1436a3db7e74502b22d4dfce8c5",
+      "path": "video_editor/core/title_generator.py",
+      "size": 11331
     },
     "video_editor/core/transcriber.py": {
       "size_bytes": 3522,
       "mtime": 1790813338.7129698,
-      "sha256": "84c324c50db8cf22a2e246d00f7a0d06348e5eb558db36ca606ccb60bfc67d81"
+      "sha256": "84c324c50db8cf22a2e246d00f7a0d06348e5eb558db36ca606ccb60bfc67d81",
+      "path": "video_editor/core/transcriber.py",
+      "size": 3522
     },
     "video_editor/core/vad.py": {
       "size_bytes": 2226,
       "mtime": 1790813038.1581564,
-      "sha256": "a00b809c3276cd5d83db611cdca4273c2c5de11e7b3993fa2bc8c2b0152a1aeb"
+      "sha256": "a00b809c3276cd5d83db611cdca4273c2c5de11e7b3993fa2bc8c2b0152a1aeb",
+      "path": "video_editor/core/vad.py",
+      "size": 2226
     },
     "video_editor/cut_engine/__init__.py": {
       "size_bytes": 27,
       "mtime": 1790813118.725535,
-      "sha256": "28fa5ca4f71f05e8d6b8305879ff4a0e54bab980632bcdbb2174d3bd1726feeb"
+      "sha256": "28fa5ca4f71f05e8d6b8305879ff4a0e54bab980632bcdbb2174d3bd1726feeb",
+      "path": "video_editor/cut_engine/__init__.py",
+      "size": 27
     },
     "video_editor/cut_engine/edl_exporter.py": {
       "size_bytes": 1937,
       "mtime": 1790813757.5030544,
-      "sha256": "a26c88f90bfc781692ce6ec3cd4834082935cf7ea128021e3ff0efde0586006e"
+      "sha256": "a26c88f90bfc781692ce6ec3cd4834082935cf7ea128021e3ff0efde0586006e",
+      "path": "video_editor/cut_engine/edl_exporter.py",
+      "size": 1937
     },
     "video_editor/cut_engine/ffmpeg_renderer.py": {
       "size_bytes": 5234,
       "mtime": 1790822121.6761086,
-      "sha256": "92433a1a759e70e61263055cd416b1ce92b9d09fe4ab76258d2a5c24881b5f18"
+      "sha256": "92433a1a759e70e61263055cd416b1ce92b9d09fe4ab76258d2a5c24881b5f18",
+      "path": "video_editor/cut_engine/ffmpeg_renderer.py",
+      "size": 5234
     },
     "video_editor/cut_engine/srt_generator.py": {
       "size_bytes": 2291,
       "mtime": 1790813751.7669604,
-      "sha256": "a9e2978213bb582f92e048923417b688822f6eb70d0d7ed3b5c14e8460d5e0eb"
+      "sha256": "a9e2978213bb582f92e048923417b688822f6eb70d0d7ed3b5c14e8460d5e0eb",
+      "path": "video_editor/cut_engine/srt_generator.py",
+      "size": 2291
     },
     "video_editor/evaluation/__init__.py": {
       "size_bytes": 505,
       "mtime": 1790861439.0831182,
-      "sha256": "0c18875470084dfad79560b7dd51846d5d3368304495ada513f65c2d7cd8c601"
+      "sha256": "0c18875470084dfad79560b7dd51846d5d3368304495ada513f65c2d7cd8c601",
+      "path": "video_editor/evaluation/__init__.py",
+      "size": 505
     },
     "video_editor/evaluation/gold_dataset.jsonl": {
       "size_bytes": 19619,
       "mtime": 1790861446.3011916,
-      "sha256": "f7fecc3a282770166246ae628a5905d1303fd5a9de425e3e6a00ba8821c37ff4"
+      "sha256": "f7fecc3a282770166246ae628a5905d1303fd5a9de425e3e6a00ba8821c37ff4",
+      "path": "video_editor/evaluation/gold_dataset.jsonl",
+      "size": 19619
     },
     "video_editor/evaluation/gold_dataset.py": {
       "size_bytes": 4999,
       "mtime": 1790861433.2684345,
-      "sha256": "0a4bd4971d8f7994834b76edc14b1ca0132fc76f79332b4849176b3cdf8c81a4"
+      "sha256": "0a4bd4971d8f7994834b76edc14b1ca0132fc76f79332b4849176b3cdf8c81a4",
+      "path": "video_editor/evaluation/gold_dataset.py",
+      "size": 4999
     },
     "video_editor/evaluation/metrics.py": {
       "size_bytes": 7743,
       "mtime": 1790964770.0511537,
-      "sha256": "ae079cd107171ba023950f17c5af8cfa0cdfe6c1f9a049df8e19df6e15c8cbf0"
+      "sha256": "ae079cd107171ba023950f17c5af8cfa0cdfe6c1f9a049df8e19df6e15c8cbf0",
+      "path": "video_editor/evaluation/metrics.py",
+      "size": 7743
     },
     "video_editor/evaluation/risk_gold_dataset.py": {
       "size_bytes": 713,
       "mtime": 1790964179.7461298,
-      "sha256": "8f0cc80d1214ecdca8bbb0166161ac87c73a0ef11e92950490d077c31d6f7d52"
+      "sha256": "8f0cc80d1214ecdca8bbb0166161ac87c73a0ef11e92950490d077c31d6f7d52",
+      "path": "video_editor/evaluation/risk_gold_dataset.py",
+      "size": 713
     },
     "video_editor/evaluation/risk_holdout_dataset.py": {
       "size_bytes": 15299,
       "mtime": 1790964794.1195583,
-      "sha256": "df5a0c8bf41aba9668f49089663cbbde17d6dc1836dfe7936e84e21f7c34970f"
+      "sha256": "df5a0c8bf41aba9668f49089663cbbde17d6dc1836dfe7936e84e21f7c34970f",
+      "path": "video_editor/evaluation/risk_holdout_dataset.py",
+      "size": 15299
     },
     "video_editor/evaluation/risk_regression_dataset.py": {
       "size_bytes": 13508,
       "mtime": 1790964174.294706,
-      "sha256": "9a527cf75af8bc0a9e307293435691d7c346e8995f3423da6ef13c0c4d4f7d78"
+      "sha256": "9a527cf75af8bc0a9e307293435691d7c346e8995f3423da6ef13c0c4d4f7d78",
+      "path": "video_editor/evaluation/risk_regression_dataset.py",
+      "size": 13508
     },
     "video_editor/evaluation/schema.py": {
       "size_bytes": 3229,
       "mtime": 1790964750.7666829,
-      "sha256": "d7cc67cc94c6412aa6bfe4d87dae953e9a0e75c35f7901cb8cab64978f16303c"
+      "sha256": "d7cc67cc94c6412aa6bfe4d87dae953e9a0e75c35f7901cb8cab64978f16303c",
+      "path": "video_editor/evaluation/schema.py",
+      "size": 3229
     },
     "video_editor/grounding/claim_ledger.py": {
       "size_bytes": 12259,
       "mtime": 1790867307.3648531,
-      "sha256": "e12ebb39085388928941ff255e107ae1a09b645f57ebe36e2e0c8129e54d653d"
+      "sha256": "e12ebb39085388928941ff255e107ae1a09b645f57ebe36e2e0c8129e54d653d",
+      "path": "video_editor/grounding/claim_ledger.py",
+      "size": 12259
     },
     "video_editor/grounding/judge.py": {
       "size_bytes": 11322,
       "mtime": 1790866454.3669083,
-      "sha256": "7a960fcd7e00d7c6446339ae8b0ddfca0b7b0bd16be45479487549eadb7ae2f1"
+      "sha256": "7a960fcd7e00d7c6446339ae8b0ddfca0b7b0bd16be45479487549eadb7ae2f1",
+      "path": "video_editor/grounding/judge.py",
+      "size": 11322
     },
     "video_editor/grounding/research_index.py": {
       "size_bytes": 13173,
       "mtime": 1790867233.919654,
-      "sha256": "e91d6bcdb8ad4b567c8b0b43f5ec5bd75c00e53044bfc93c7cff2c237e66a7e8"
+      "sha256": "e91d6bcdb8ad4b567c8b0b43f5ec5bd75c00e53044bfc93c7cff2c237e66a7e8",
+      "path": "video_editor/grounding/research_index.py",
+      "size": 13173
     },
     "video_editor/grounding/schema.py": {
       "size_bytes": 3831,
       "mtime": 1790867222.1678853,
-      "sha256": "64f9d6b4ab13de781ac741f447d4aa3ecc46778a412c24d74c95dfa843a585e6"
+      "sha256": "64f9d6b4ab13de781ac741f447d4aa3ecc46778a412c24d74c95dfa843a585e6",
+      "path": "video_editor/grounding/schema.py",
+      "size": 3831
     },
     "video_editor/risk/__init__.py": {
       "size_bytes": 358,
       "mtime": 1790963047.024994,
-      "sha256": "a3ad88df34797ae0d6c06c0dc681564ab8417272884e51c711359ee0a535b5b8"
+      "sha256": "a3ad88df34797ae0d6c06c0dc681564ab8417272884e51c711359ee0a535b5b8",
+      "path": "video_editor/risk/__init__.py",
+      "size": 358
     },
     "video_editor/risk/candidate_filter.py": {
       "size_bytes": 5613,
       "mtime": 1790964879.043676,
-      "sha256": "243b1859a8896c43f98b937f6b4a24a0db36dc47c43d4da210619e24e2fcd775"
+      "sha256": "243b1859a8896c43f98b937f6b4a24a0db36dc47c43d4da210619e24e2fcd775",
+      "path": "video_editor/risk/candidate_filter.py",
+      "size": 5613
     },
     "video_editor/risk/engine.py": {
       "size_bytes": 56515,
       "mtime": 1790965386.3509042,
-      "sha256": "fc56db74c14d17c4a33a2ac74e2bfdc36adff3ad8700224a83319ee113605a50"
+      "sha256": "fc56db74c14d17c4a33a2ac74e2bfdc36adff3ad8700224a83319ee113605a50",
+      "path": "video_editor/risk/engine.py",
+      "size": 56515
     },
     "video_editor/risk/schema.py": {
       "size_bytes": 3399,
       "mtime": 1790963039.2082849,
-      "sha256": "5893e03431228e252ee063bfc2eecd52a870df4bea6416b8eae7eada422a2d44"
+      "sha256": "5893e03431228e252ee063bfc2eecd52a870df4bea6416b8eae7eada422a2d44",
+      "path": "video_editor/risk/schema.py",
+      "size": 3399
     },
     "video_editor/server/app.py": {
       "size_bytes": 47742,
       "mtime": 1790970674.2965117,
-      "sha256": "f460035039d70f615e9a291ea0538e2fed751a871297e66218f9526c225e0616"
+      "sha256": "f460035039d70f615e9a291ea0538e2fed751a871297e66218f9526c225e0616",
+      "path": "video_editor/server/app.py",
+      "size": 47742
     },
     "video_editor/title/__init__.py": {
       "size_bytes": 574,
       "mtime": 1790861647.1680648,
-      "sha256": "c7141130b76437265634cc44800be230c138de2f53cf0861d399b62396551762"
+      "sha256": "c7141130b76437265634cc44800be230c138de2f53cf0861d399b62396551762",
+      "path": "video_editor/title/__init__.py",
+      "size": 574
     },
     "video_editor/title/cluster.py": {
       "size_bytes": 4530,
       "mtime": 1790872705.7544398,
-      "sha256": "f826ca5f69fea2e1d2a9ff7e200191f9772c248eb275bac6363d346869463160"
+      "sha256": "f826ca5f69fea2e1d2a9ff7e200191f9772c248eb275bac6363d346869463160",
+      "path": "video_editor/title/cluster.py",
+      "size": 4530
     },
     "video_editor/title/creative_generator.py": {
       "size_bytes": 7470,
       "mtime": 1790871786.2808046,
-      "sha256": "2e9b52174c9facdf2312881c40d50490f05ae522ba3acd495aa28de121509c23"
+      "sha256": "2e9b52174c9facdf2312881c40d50490f05ae522ba3acd495aa28de121509c23",
+      "path": "video_editor/title/creative_generator.py",
+      "size": 7470
     },
     "video_editor/title/creative_rewriter.py": {
       "size_bytes": 5439,
       "mtime": 1790872104.2716973,
-      "sha256": "fa5a9d8b02a8e6a55cd0500f02d272f7b6829fc6c8a6051f8e7375cf6f1bb01e"
+      "sha256": "fa5a9d8b02a8e6a55cd0500f02d272f7b6829fc6c8a6051f8e7375cf6f1bb01e",
+      "path": "video_editor/title/creative_rewriter.py",
+      "size": 5439
     },
     "video_editor/title/engine.py": {
       "size_bytes": 3217,
       "mtime": 1790863566.453864,
-      "sha256": "456a26d1840ce53147150b682cbf6798e82deaf9910553dc47a0e9864a2256ed"
+      "sha256": "456a26d1840ce53147150b682cbf6798e82deaf9910553dc47a0e9864a2256ed",
+      "path": "video_editor/title/engine.py",
+      "size": 3217
     },
     "video_editor/title/evaluator.py": {
       "size_bytes": 8929,
       "mtime": 1790871679.522489,
-      "sha256": "d5698cb4a6090e90026669b3b01f4d5878cadbbeb755dc98b122bf16f62de7d4"
+      "sha256": "d5698cb4a6090e90026669b3b01f4d5878cadbbeb755dc98b122bf16f62de7d4",
+      "path": "video_editor/title/evaluator.py",
+      "size": 8929
     },
     "video_editor/title/generator.py": {
       "size_bytes": 4751,
       "mtime": 1790872730.3162165,
-      "sha256": "312e6cee670d35e8e88a28ba40511a012568dfd7bee8b4029308afcad806e4fb"
+      "sha256": "312e6cee670d35e8e88a28ba40511a012568dfd7bee8b4029308afcad806e4fb",
+      "path": "video_editor/title/generator.py",
+      "size": 4751
     },
     "video_editor/title/implication_analyzer.py": {
       "size_bytes": 12310,
       "mtime": 1790872063.049774,
-      "sha256": "bf4bc7e80c03ff0c37303c6272887916fcdd8ed4c4b87619472c51e2b886e289"
+      "sha256": "bf4bc7e80c03ff0c37303c6272887916fcdd8ed4c4b87619472c51e2b886e289",
+      "path": "video_editor/title/implication_analyzer.py",
+      "size": 12310
     },
     "video_editor/title/pairwise_ranker.py": {
       "size_bytes": 16907,
       "mtime": 1790872817.243199,
-      "sha256": "a456c4036b71b63835506e89af480ae663ae06a2ede0455e97c1264913dde065"
+      "sha256": "a456c4036b71b63835506e89af480ae663ae06a2ede0455e97c1264913dde065",
+      "path": "video_editor/title/pairwise_ranker.py",
+      "size": 16907
     },
     "video_editor/title/safety_gate.py": {
       "size_bytes": 9297,
       "mtime": 1790872254.8133702,
-      "sha256": "fc6db5243089d657f2d92b4366cc0dbe8bad6c420fb418c38875738038bf91f8"
+      "sha256": "fc6db5243089d657f2d92b4366cc0dbe8bad6c420fb418c38875738038bf91f8",
+      "path": "video_editor/title/safety_gate.py",
+      "size": 9297
     },
     "video_editor/title/schema.py": {
       "size_bytes": 5120,
       "mtime": 1790872675.2830498,
-      "sha256": "fa24e2864efe875758c8aab573a6d6781dbdc506f4569285e1bd027edb139b27"
+      "sha256": "fa24e2864efe875758c8aab573a6d6781dbdc506f4569285e1bd027edb139b27",
+      "path": "video_editor/title/schema.py",
+      "size": 5120
     },
     "video_editor/trim/__init__.py": {
       "size_bytes": 694,
       "mtime": 1790965847.3083591,
-      "sha256": "8bc961f3b6a337cac426611526f91d8d460a401e662b6df1626e9f7154114b36"
+      "sha256": "8bc961f3b6a337cac426611526f91d8d460a401e662b6df1626e9f7154114b36",
+      "path": "video_editor/trim/__init__.py",
+      "size": 694
     },
     "video_editor/trim/damage_evaluator.py": {
       "size_bytes": 5468,
       "mtime": 1790967048.5967417,
-      "sha256": "65b8cfb101e753e7d1b2201ff6b332d9a6a898222b7f747ec6468f3320792529"
+      "sha256": "65b8cfb101e753e7d1b2201ff6b332d9a6a898222b7f747ec6468f3320792529",
+      "path": "video_editor/trim/damage_evaluator.py",
+      "size": 5468
     },
     "video_editor/trim/dependency_graph.py": {
       "size_bytes": 6941,
       "mtime": 1790967138.3066378,
-      "sha256": "28271f39e1d0680f7b1055e8de3db3cec756a0c30b2821f483fbbf111a1cb88a"
+      "sha256": "28271f39e1d0680f7b1055e8de3db3cec756a0c30b2821f483fbbf111a1cb88a",
+      "path": "video_editor/trim/dependency_graph.py",
+      "size": 6941
     },
     "video_editor/trim/dimensions_evaluator.py": {
       "size_bytes": 13030,
       "mtime": 1790966068.558136,
-      "sha256": "17df3dd9e973dbce68fcd74408047edbe360366e2b0062cbcaf4bcd6acb2520f"
+      "sha256": "17df3dd9e973dbce68fcd74408047edbe360366e2b0062cbcaf4bcd6acb2520f",
+      "path": "video_editor/trim/dimensions_evaluator.py",
+      "size": 13030
     },
     "video_editor/trim/engine.py": {
       "size_bytes": 19649,
       "mtime": 1790970006.688126,
-      "sha256": "272ebbcf3398688d6997a03487336e5f57012a19a44c62df44924ea08fbec565"
+      "sha256": "272ebbcf3398688d6997a03487336e5f57012a19a44c62df44924ea08fbec565",
+      "path": "video_editor/trim/engine.py",
+      "size": 19649
     },
     "video_editor/trim/evaluation_metrics.py": {
       "size_bytes": 7768,
       "mtime": 1790968918.7401664,
-      "sha256": "5a8dc35958f506c826c36c6385566452688cae0c2997352a6288854a448dead9"
+      "sha256": "5a8dc35958f506c826c36c6385566452688cae0c2997352a6288854a448dead9",
+      "path": "video_editor/trim/evaluation_metrics.py",
+      "size": 7768
     },
     "video_editor/trim/feedback_store.py": {
       "size_bytes": 4338,
       "mtime": 1790970637.102876,
-      "sha256": "98772cbe56bc6e0b48b1a47539f7f622496dcdad963390d5e0ce7c415fab93df"
+      "sha256": "98772cbe56bc6e0b48b1a47539f7f622496dcdad963390d5e0ce7c415fab93df",
+      "path": "video_editor/trim/feedback_store.py",
+      "size": 4338
     },
     "video_editor/trim/personality_guardian.py": {
       "size_bytes": 3172,
       "mtime": 1790966050.0020735,
-      "sha256": "e51e29b44601fbede70d19c8cd43e6b14e95c89ce372130e1f2cff66568e14da"
+      "sha256": "e51e29b44601fbede70d19c8cd43e6b14e95c89ce372130e1f2cff66568e14da",
+      "path": "video_editor/trim/personality_guardian.py",
+      "size": 3172
     },
     "video_editor/trim/preview_composer.py": {
       "size_bytes": 7549,
       "mtime": 1790968840.1571426,
-      "sha256": "b4d0d5bedb3f29f20412ed0935794eff435342a3e9aa483529a685a2c8a6750b"
+      "sha256": "b4d0d5bedb3f29f20412ed0935794eff435342a3e9aa483529a685a2c8a6750b",
+      "path": "video_editor/trim/preview_composer.py",
+      "size": 7549
     },
     "video_editor/trim/review_queue.py": {
       "size_bytes": 10369,
       "mtime": 1790970562.777326,
-      "sha256": "99d75ab26819bdebf3764fc01d8c785df5307275261d114cd3082f684f5cd679"
+      "sha256": "99d75ab26819bdebf3764fc01d8c785df5307275261d114cd3082f684f5cd679",
+      "path": "video_editor/trim/review_queue.py",
+      "size": 10369
     },
     "video_editor/trim/role_classifier.py": {
       "size_bytes": 11433,
       "mtime": 1790967038.6341908,
-      "sha256": "f4ead9e08a64698ce2aa241a5ec6a4f8e41f267681baed8781c620f5d3ccc01d"
+      "sha256": "f4ead9e08a64698ce2aa241a5ec6a4f8e41f267681baed8781c620f5d3ccc01d",
+      "path": "video_editor/trim/role_classifier.py",
+      "size": 11433
     },
     "video_editor/trim/schema.py": {
       "size_bytes": 9544,
       "mtime": 1790970094.856223,
-      "sha256": "ec213be4616121f353fc866451e38ad595ca138fc5d2b728050bf78927ed9922"
+      "sha256": "ec213be4616121f353fc866451e38ad595ca138fc5d2b728050bf78927ed9922",
+      "path": "video_editor/trim/schema.py",
+      "size": 9544
     },
     "video_editor/trim/segment_grouper.py": {
       "size_bytes": 6686,
       "mtime": 1790970022.9626787,
-      "sha256": "efce0cab3a3b5f0261012daf7137a5d5438d33d669d2ef629e52753fbdd6f1e5"
+      "sha256": "efce0cab3a3b5f0261012daf7137a5d5438d33d669d2ef629e52753fbdd6f1e5",
+      "path": "video_editor/trim/segment_grouper.py",
+      "size": 6686
     },
     "video_editor/trim/semantic_core_guard.py": {
       "size_bytes": 8409,
       "mtime": 1790970499.1391828,
-      "sha256": "121b7ff03a8bab5b6a6b74ff3f8cb90665e176c9a81abce4d6b0c07d69b708a3"
+      "sha256": "121b7ff03a8bab5b6a6b74ff3f8cb90665e176c9a81abce4d6b0c07d69b708a3",
+      "path": "video_editor/trim/semantic_core_guard.py",
+      "size": 8409
     },
     "video_editor/trim/subspan_analyzer.py": {
       "size_bytes": 15547,
       "mtime": 1790970512.3100069,
+      "sha256": "04923fbd030bc7d18c760b922a6541c8f646c019d34752db2fbaa2c531a86762",
+      "path": "video_editor/trim/subspan_analyzer.py",
+      "size": 15547
+    }
+  },
+  "items": [
+    {
+      "path": "cli.py",
+      "size": 16710,
+      "mtime": 1790865219.7300587,
+      "sha256": "b3c2afcbb75c567a9e303c12a23528481deecec254a7255188631fe6bf2880b1"
+    },
+    {
+      "path": "config/__init__.py",
+      "size": 17,
+      "mtime": 1790813020.1912425,
+      "sha256": "31b557cbc6c6bb4c8a7a1ce076067f99f5a5606bc875bd5d6362f2ef99dfb8f1"
+    },
+    {
+      "path": "config/model_footprints.json",
+      "size": 151,
+      "mtime": 1790867396.3755407,
+      "sha256": "729b4bfc8fe49af260ad37b5040bfbcbf4cbdbd476ed207e2abfdadeb51b9e32"
+    },
+    {
+      "path": "config/rules/creative_pauses.json",
+      "size": 265,
+      "mtime": 1790813014.1528323,
+      "sha256": "9bc4d4a6791ebb7e210b289bb022e67222931a675d7296a304c00628e0a127f8"
+    },
+    {
+      "path": "config/rules/legal_keywords.json",
+      "size": 914,
+      "mtime": 1790813007.553176,
+      "sha256": "d3d044be26a0bec91d5c617e8a4811feb890bb78af61992a30e8d190bfbe05a8"
+    },
+    {
+      "path": "config/rules/privacy_patterns.json",
+      "size": 902,
+      "mtime": 1790813378.5477881,
+      "sha256": "9648b8773d6501471ec92371966f5ebec814c182f87e4fd166dea50d5c81b8a9"
+    },
+    {
+      "path": "config/rules/verbal_resets.json",
+      "size": 745,
+      "mtime": 1790813383.2139041,
+      "sha256": "889a2109f14e4fa47db97c52d2be98ed79076a86450331ea17f685ba4a0b2fdc"
+    },
+    {
+      "path": "config/rules/yt_policy.json",
+      "size": 1103,
+      "mtime": 1790813010.9842842,
+      "sha256": "4ea17337106fda8d87441087602474c60797957c9ff63f2be2f8357852bd448f"
+    },
+    {
+      "path": "config/settings.py",
+      "size": 2620,
+      "mtime": 1790865826.8630047,
+      "sha256": "fe01b2b2f465246ce6d81bc1582c24d61496586c1a6d53800a708e104b8683de"
+    },
+    {
+      "path": "PERSONA.md",
+      "size": 2812,
+      "mtime": 1790815236.1173196,
+      "sha256": "120208f6b35964e007d1cbcf81cf2254a5fc3e398cd064a5117d82ad223ea227"
+    },
+    {
+      "path": "README.md",
+      "size": 4250,
+      "mtime": 1790813418.7424135,
+      "sha256": "6269214e8dddad189d8c8e4272d8a3f1bb93d4746ad55e273f0d5642a55854a3"
+    },
+    {
+      "path": "requirements.txt",
+      "size": 129,
+      "mtime": 1790812993.9971411,
+      "sha256": "75b101f7b7b39a1418f37d59ba858036871ba06c1954656dd3d775610e371f8c"
+    },
+    {
+      "path": "scripts/apply_human_labels.py",
+      "size": 4532,
+      "mtime": 1790965431.9826338,
+      "sha256": "99cb79b2ffddd5da32d2ced082cdabc8e8aa93f8fbe9a00aad9a981685c34f11"
+    },
+    {
+      "path": "scripts/check_persona_job2.py",
+      "size": 846,
+      "mtime": 1790967438.5168726,
+      "sha256": "3f143f964e49e05863d8d53e220115f8c16ec4c6b9717c0655472c7bd59cbc59"
+    },
+    {
+      "path": "scripts/compare_risk_engines_real_video.py",
+      "size": 7607,
+      "mtime": 1790873458.3069363,
+      "sha256": "d7cbf147c814a97b7ea350e8b96a5238caccae087690d8ad140384d6c3099642"
+    },
+    {
+      "path": "scripts/dump_first12.py",
+      "size": 1712,
+      "mtime": 1790968427.7927759,
+      "sha256": "22276edbebe748c26432c2b062f6ac9d3025a7692258637dfe2e5221eacc8034"
+    },
+    {
+      "path": "scripts/dump_queue.py",
+      "size": 1726,
+      "mtime": 1790968390.1813104,
+      "sha256": "c0739d02275e852df6e344d3bd86a13cfd8579cc90e0cba2c10ec6158d74f947"
+    },
+    {
+      "path": "scripts/generate_human_review_sheet.py",
+      "size": 3269,
+      "mtime": 1790965054.3792033,
+      "sha256": "1c01b09b360c2d7a55f8e970535c6e5720175e7347ac293503171b87fc1b1950"
+    },
+    {
+      "path": "scripts/inspect_job2.py",
+      "size": 1789,
+      "mtime": 1790967429.1022065,
+      "sha256": "c8ebc207d0e80d237ed31360ad5169e80e5d7e63e24454d049e995bfefda1bf7"
+    },
+    {
+      "path": "scripts/inspect_targets.py",
+      "size": 1766,
+      "mtime": 1790967406.8052528,
+      "sha256": "d29c8528ef180b1207b1d6d9bd990d8d09c1690f70224e6cd7ff5f5748d84e8f"
+    },
+    {
+      "path": "scripts/inspect_trim_results.py",
+      "size": 1436,
+      "mtime": 1790967392.9668622,
+      "sha256": "25c15ff81ed2896f96d1471a7e199c2e069e986093c9d39a413477d603836f8b"
+    },
+    {
+      "path": "scripts/inspect_unit_spans.py",
+      "size": 1265,
+      "mtime": 1790967952.1533787,
+      "sha256": "9e5b5aae18b9d718c075fce0cfbdec755da5d698eff9bc22f4a088bd4d78e435"
+    },
+    {
+      "path": "scripts/run_creative_title_pipeline.py",
+      "size": 6882,
+      "mtime": 1790872787.1806984,
+      "sha256": "356d887b68b2be76ec2e93f61d581a43d8d03941e9dbe530bb3b9c659dc40daa"
+    },
+    {
+      "path": "scripts/run_cross_video_validation.py",
+      "size": 12270,
+      "mtime": 1790964265.0968897,
+      "sha256": "de21f8a0392b283d5a8e490a721892e0a743349fdb53574e0c55ebc49d07f41f"
+    },
+    {
+      "path": "scripts/run_grounding_pipeline.py",
+      "size": 6069,
+      "mtime": 1790866849.5229123,
+      "sha256": "3d1bafae170357eb719cdbba552d8915f6d9eb3d5830e84d0ccb31ab0a39c432"
+    },
+    {
+      "path": "scripts/run_negative_risk_audit.py",
+      "size": 9673,
+      "mtime": 1790963653.9462998,
+      "sha256": "056645109f428a643ad9a9569cd943372d7c4cba859bdd90a99e35976247aa48"
+    },
+    {
+      "path": "scripts/test_thinking.py",
+      "size": 1232,
+      "mtime": 1790873888.1998851,
+      "sha256": "71541b9d381c50eddee6771c1137080406f8174f336d16ee41d70a71d51ba292"
+    },
+    {
+      "path": "tests/test_api.py",
+      "size": 14068,
+      "mtime": 1790970734.227119,
+      "sha256": "2c9e0e91a3c092f4549605536bd00677a8fd48f224010a0baf11ed7998dc2842"
+    },
+    {
+      "path": "tests/test_brain.py",
+      "size": 9536,
+      "mtime": 1790862640.1488702,
+      "sha256": "4856d722188063628a52e761a99ff1c4dfb8e7339c2f7aae10cd5cbbc6c33fe6"
+    },
+    {
+      "path": "tests/test_editorial_trim.py",
+      "size": 27625,
+      "mtime": 1790970208.5433755,
+      "sha256": "a71342cc91a1cab1e940ee2b23386128b911ec1cbad6f382838172fcba9cc4fe"
+    },
+    {
+      "path": "tests/test_evaluation.py",
+      "size": 3513,
+      "mtime": 1790861455.0295937,
+      "sha256": "7cb0a51e337596264292d72da38d77c1d8d5a0cbe3aae71f092f9072dcf203b4"
+    },
+    {
+      "path": "tests/test_exporters.py",
+      "size": 1457,
+      "mtime": 1790813138.809637,
+      "sha256": "ed7c69a1890f3987cd88f7ae9ac60511f5b4d08afda6111c78944ede04dfbaae"
+    },
+    {
+      "path": "tests/test_grounding.py",
+      "size": 8893,
+      "mtime": 1790866431.6781561,
+      "sha256": "c313b1968ad4a26307ed88bb40a92af1aacae8620ce57d9d0de548681b7e5a6b"
+    },
+    {
+      "path": "tests/test_llm_resource_manager.py",
+      "size": 6600,
+      "mtime": 1790865946.630062,
+      "sha256": "ee4badb955ce857593cc68742e95d14c9107bdea7a39846683810f824a178f13"
+    },
+    {
+      "path": "tests/test_mechanical.py",
+      "size": 15431,
+      "mtime": 1790859462.3790436,
+      "sha256": "ad61a73f7ee04abd6c9f4b5e7953f8c79df53af423b3243a8848b293dfbc4cbc"
+    },
+    {
+      "path": "tests/test_persona.py",
+      "size": 2391,
+      "mtime": 1790815428.524695,
+      "sha256": "86631d0c7aadbf3ef005d244c96e842d945c77c7ae07363f0d884a415529600e"
+    },
+    {
+      "path": "tests/test_risk_analyzer.py",
+      "size": 3545,
+      "mtime": 1790813098.9377139,
+      "sha256": "28fa00ddb368f3fc03025cee692cce7d8e38a7727db5876a68ef0cbdba1babe2"
+    },
+    {
+      "path": "tests/test_risk_engine_v2.py",
+      "size": 20396,
+      "mtime": 1790965406.9650638,
+      "sha256": "e350aea5634fd5166e12367c841d6d1eb9ef0c66af41d9846096fe4b535afcd9"
+    },
+    {
+      "path": "tests/test_security_and_jobs.py",
+      "size": 9102,
+      "mtime": 1790817523.422593,
+      "sha256": "dd684a0cfb604b2ec5b181b46abb73182e9b45a8ff3934218990f339e99e32ab"
+    },
+    {
+      "path": "tests/test_silence_compressor.py",
+      "size": 5060,
+      "mtime": 1790822648.2827146,
+      "sha256": "9fb73d802707eda6573f8e54cac341f133ea4a49bb2e910195bb5ed7cf24251b"
+    },
+    {
+      "path": "tests/test_studio.py",
+      "size": 2126,
+      "mtime": 1790815031.08199,
+      "sha256": "4a7bb332465501fa814edb7d8fb81690983878f449e22a6538aa71bfc9d785c6"
+    },
+    {
+      "path": "tests/test_title_engine.py",
+      "size": 20853,
+      "mtime": 1790872756.4066625,
+      "sha256": "7da45d88ea460601091ed1feedce9e65927fd885ca9beb2f50e88ff4cd21834c"
+    },
+    {
+      "path": "ui/css/style.css",
+      "size": 29345,
+      "mtime": 1790866688.5206153,
+      "sha256": "74a182838d092808b227b5b44b4c0cb97f408c870220363865419f7a68726d4e"
+    },
+    {
+      "path": "ui/js/app.js",
+      "size": 78808,
+      "mtime": 1790995389.189875,
+      "sha256": "d0408a96f3bd34846e5e643581a01c4a137edd0bd829efb3e7b52ae44198a28a"
+    },
+    {
+      "path": "ui/js/studio.js",
+      "size": 23326,
+      "mtime": 1790865175.540639,
+      "sha256": "7d880ee213aa450482411a1f9dd60be565d7f892bbf2325d5677f1b2349936f6"
+    },
+    {
+      "path": "ui/review.html",
+      "size": 16778,
+      "mtime": 1790968263.9015455,
+      "sha256": "39fbbf8952109a62ba1a51e1de588b73cad2951ee4689821f6cb36180119742c"
+    },
+    {
+      "path": "ui/studio.html",
+      "size": 8965,
+      "mtime": 1790865144.2854242,
+      "sha256": "8a146e01e9897d7504e10ab92e50f8bc86e4ec06c881ede453de5b2931ead412"
+    },
+    {
+      "path": "video_editor/__init__.py",
+      "size": 98,
+      "mtime": 1790813022.2626984,
+      "sha256": "69dd5628f7f30b369c032ee5473b3221dcca8e080da11e907e932ff443622680"
+    },
+    {
+      "path": "video_editor/analyzer/__init__.py",
+      "size": 19,
+      "mtime": 1790813053.28452,
+      "sha256": "62b4f03307849413c23a0f55d6d5305baeb9329fc1749e49182824714d7c3337"
+    },
+    {
+      "path": "video_editor/analyzer/base.py",
+      "size": 4518,
+      "mtime": 1790963029.575408,
+      "sha256": "ba914ed6efbeaf6a2a70dcb7a16082680ed0592f421b8fb971aa1fb6eab18e51"
+    },
+    {
+      "path": "video_editor/analyzer/llm_enricher.py",
+      "size": 2381,
+      "mtime": 1790813081.9635377,
+      "sha256": "ceded170f81de248edfff74ae05e1a8f40fb59aa59bfbe86f55be678e3031e47"
+    },
+    {
+      "path": "video_editor/analyzer/mechanical.py",
+      "size": 6199,
+      "mtime": 1790825980.921017,
+      "sha256": "9cb9daad1efc723ecd62bc1d73af6add20cfb093fa1812da9f3c17d1dc217be0"
+    },
+    {
+      "path": "video_editor/analyzer/pipeline.py",
+      "size": 8283,
+      "mtime": 1790873324.8186078,
+      "sha256": "9d6afb7061b4e0bd41a1f631bc5090b5288e394ed84c879aab801fc6fb4462df"
+    },
+    {
+      "path": "video_editor/analyzer/retake_detector.py",
+      "size": 44873,
+      "mtime": 1790859497.5031662,
+      "sha256": "b99fa54cdb9a0dd04fd1c7000da84234cb4267d823b4ca0ebbf0044a478c9698"
+    },
+    {
+      "path": "video_editor/analyzer/risk_analyzer.py",
+      "size": 10171,
+      "mtime": 1790873297.2600923,
+      "sha256": "3412a54f512a76f2296c6ee8641d960d0caf76d5f4abbb71c7717d62d0c53b18"
+    },
+    {
+      "path": "video_editor/analyzer/silence_compressor.py",
+      "size": 14126,
+      "mtime": 1790822065.1828053,
+      "sha256": "d980ba1f8703144a5c0c37301b34b80262ba216c1932dcf56442842930d3c2c3"
+    },
+    {
+      "path": "video_editor/brain/__init__.py",
+      "size": 755,
+      "mtime": 1790861551.0250428,
+      "sha256": "9b44a51cbbd77edb4ca26f1eb693c8df9d9f0390bb19d7b2a42e1cc103dede5d"
+    },
+    {
+      "path": "video_editor/brain/cache.py",
+      "size": 2120,
+      "mtime": 1790861527.6850386,
+      "sha256": "e292037e768e6198da0f1a8f465759902cb35e834487441eece1e3f5510311bf"
+    },
+    {
+      "path": "video_editor/brain/context_extractor.py",
+      "size": 17682,
+      "mtime": 1790869850.7857997,
+      "sha256": "298cf4a603bc08fac05977520b3a418db32e3721d6fda2d8bdf7462a9b5db8bf"
+    },
+    {
+      "path": "video_editor/brain/filename_guard.py",
+      "size": 1758,
+      "mtime": 1790862147.8722105,
+      "sha256": "bb5191030e643158ca35422c714f351f2a9da32895ae815e7d47ced046f25c40"
+    },
+    {
+      "path": "video_editor/brain/schema.py",
+      "size": 3329,
+      "mtime": 1790867336.7849963,
+      "sha256": "33bcaf2e355ccf112c899b50278667ab25461dba79c81257f7069b9ca26e100e"
+    },
+    {
+      "path": "video_editor/core/__init__.py",
+      "size": 39,
+      "mtime": 1790813024.5140774,
+      "sha256": "58f03280a8642a1818d238c07f8cfe00ed686c570136ce7a85ba8991506d17fb"
+    },
+    {
+      "path": "video_editor/core/audio_extractor.py",
+      "size": 3964,
+      "mtime": 1790813729.6475604,
+      "sha256": "4a3ccf797cc13f7cb0d98974bd2d8a5aeff1d7271a389c9a96f57e72b63a9b03"
+    },
+    {
+      "path": "video_editor/core/job_manager.py",
+      "size": 20679,
+      "mtime": 1790824685.3023036,
+      "sha256": "53c81e5109d6ca4cf71400ce6b1d03b8a2e05e99ac8745cbc4cef32f12d6f5d4"
+    },
+    {
+      "path": "video_editor/core/llm/__init__.py",
+      "size": 641,
+      "mtime": 1790864933.891716,
+      "sha256": "2278047f89e5698d2471615a05c16b0f36993fc3414fc0da1a7d32dfb2996db9"
+    },
+    {
+      "path": "video_editor/core/llm/factory.py",
+      "size": 1643,
+      "mtime": 1790862219.7056465,
+      "sha256": "0119bad4790d210a35d48f128e7eff1cdeb39fe0c17c4200237e61cfe7bc3335"
+    },
+    {
+      "path": "video_editor/core/llm/gemini_provider.py",
+      "size": 3057,
+      "mtime": 1790862205.627566,
+      "sha256": "dda650e16b3a2812638ce542ba451c8fda0dadeddbff153ec80e1726d35bc92e"
+    },
+    {
+      "path": "video_editor/core/llm/local_provider.py",
+      "size": 11754,
+      "mtime": 1790868808.6485877,
+      "sha256": "3bb975067232e29b69c7649a3498451131e9e42d17afe463d23ed5c9646926ba"
+    },
+    {
+      "path": "video_editor/core/llm/openai_provider.py",
+      "size": 3520,
+      "mtime": 1790862210.5650887,
+      "sha256": "42b45f86e554acbf410356f392f5e39ac036f89710f5bd9acebcd2f71daf6173"
+    },
+    {
+      "path": "video_editor/core/llm/provider.py",
+      "size": 1617,
+      "mtime": 1790862157.9314592,
+      "sha256": "e0cbf7ac99cacbd6f2e2a5bce4c1661893040b693b53f032e0960384eca881ab"
+    },
+    {
+      "path": "video_editor/core/llm/resource_manager.py",
+      "size": 24334,
+      "mtime": 1790965328.7804165,
+      "sha256": "17f560844e691d4f54551adb38602b31f98f5d5194ecf3af013a6c22bad08caa"
+    },
+    {
+      "path": "video_editor/core/persona.py",
+      "size": 3938,
+      "mtime": 1790815245.2668655,
+      "sha256": "cc6ee22cfbb10af7504cbc9f424ef0c21016dc601e06d5750868432c7e63088a"
+    },
+    {
+      "path": "video_editor/core/security.py",
+      "size": 3656,
+      "mtime": 1790817328.1985965,
+      "sha256": "b2d47008037a5e3ec7aee7a2e31f8c18cc07341b13f26b22c9730033408ec23b"
+    },
+    {
+      "path": "video_editor/core/segmenter.py",
+      "size": 3861,
+      "mtime": 1790813047.9973493,
+      "sha256": "cd6a8ab5a03061cd44d1b579e9186f37f7c7c21c722beeaa28ca2a7b4c45ac05"
+    },
+    {
+      "path": "video_editor/core/title_generator.py",
+      "size": 11331,
+      "mtime": 1790815316.7630167,
+      "sha256": "f07ad978a257b131009c9d17b6ae3894953ea1436a3db7e74502b22d4dfce8c5"
+    },
+    {
+      "path": "video_editor/core/transcriber.py",
+      "size": 3522,
+      "mtime": 1790813338.7129698,
+      "sha256": "84c324c50db8cf22a2e246d00f7a0d06348e5eb558db36ca606ccb60bfc67d81"
+    },
+    {
+      "path": "video_editor/core/vad.py",
+      "size": 2226,
+      "mtime": 1790813038.1581564,
+      "sha256": "a00b809c3276cd5d83db611cdca4273c2c5de11e7b3993fa2bc8c2b0152a1aeb"
+    },
+    {
+      "path": "video_editor/cut_engine/__init__.py",
+      "size": 27,
+      "mtime": 1790813118.725535,
+      "sha256": "28fa5ca4f71f05e8d6b8305879ff4a0e54bab980632bcdbb2174d3bd1726feeb"
+    },
+    {
+      "path": "video_editor/cut_engine/edl_exporter.py",
+      "size": 1937,
+      "mtime": 1790813757.5030544,
+      "sha256": "a26c88f90bfc781692ce6ec3cd4834082935cf7ea128021e3ff0efde0586006e"
+    },
+    {
+      "path": "video_editor/cut_engine/ffmpeg_renderer.py",
+      "size": 5234,
+      "mtime": 1790822121.6761086,
+      "sha256": "92433a1a759e70e61263055cd416b1ce92b9d09fe4ab76258d2a5c24881b5f18"
+    },
+    {
+      "path": "video_editor/cut_engine/srt_generator.py",
+      "size": 2291,
+      "mtime": 1790813751.7669604,
+      "sha256": "a9e2978213bb582f92e048923417b688822f6eb70d0d7ed3b5c14e8460d5e0eb"
+    },
+    {
+      "path": "video_editor/evaluation/__init__.py",
+      "size": 505,
+      "mtime": 1790861439.0831182,
+      "sha256": "0c18875470084dfad79560b7dd51846d5d3368304495ada513f65c2d7cd8c601"
+    },
+    {
+      "path": "video_editor/evaluation/gold_dataset.jsonl",
+      "size": 19619,
+      "mtime": 1790861446.3011916,
+      "sha256": "f7fecc3a282770166246ae628a5905d1303fd5a9de425e3e6a00ba8821c37ff4"
+    },
+    {
+      "path": "video_editor/evaluation/gold_dataset.py",
+      "size": 4999,
+      "mtime": 1790861433.2684345,
+      "sha256": "0a4bd4971d8f7994834b76edc14b1ca0132fc76f79332b4849176b3cdf8c81a4"
+    },
+    {
+      "path": "video_editor/evaluation/metrics.py",
+      "size": 7743,
+      "mtime": 1790964770.0511537,
+      "sha256": "ae079cd107171ba023950f17c5af8cfa0cdfe6c1f9a049df8e19df6e15c8cbf0"
+    },
+    {
+      "path": "video_editor/evaluation/risk_gold_dataset.py",
+      "size": 713,
+      "mtime": 1790964179.7461298,
+      "sha256": "8f0cc80d1214ecdca8bbb0166161ac87c73a0ef11e92950490d077c31d6f7d52"
+    },
+    {
+      "path": "video_editor/evaluation/risk_holdout_dataset.py",
+      "size": 15299,
+      "mtime": 1790964794.1195583,
+      "sha256": "df5a0c8bf41aba9668f49089663cbbde17d6dc1836dfe7936e84e21f7c34970f"
+    },
+    {
+      "path": "video_editor/evaluation/risk_regression_dataset.py",
+      "size": 13508,
+      "mtime": 1790964174.294706,
+      "sha256": "9a527cf75af8bc0a9e307293435691d7c346e8995f3423da6ef13c0c4d4f7d78"
+    },
+    {
+      "path": "video_editor/evaluation/schema.py",
+      "size": 3229,
+      "mtime": 1790964750.7666829,
+      "sha256": "d7cc67cc94c6412aa6bfe4d87dae953e9a0e75c35f7901cb8cab64978f16303c"
+    },
+    {
+      "path": "video_editor/grounding/claim_ledger.py",
+      "size": 12259,
+      "mtime": 1790867307.3648531,
+      "sha256": "e12ebb39085388928941ff255e107ae1a09b645f57ebe36e2e0c8129e54d653d"
+    },
+    {
+      "path": "video_editor/grounding/judge.py",
+      "size": 11322,
+      "mtime": 1790866454.3669083,
+      "sha256": "7a960fcd7e00d7c6446339ae8b0ddfca0b7b0bd16be45479487549eadb7ae2f1"
+    },
+    {
+      "path": "video_editor/grounding/research_index.py",
+      "size": 13173,
+      "mtime": 1790867233.919654,
+      "sha256": "e91d6bcdb8ad4b567c8b0b43f5ec5bd75c00e53044bfc93c7cff2c237e66a7e8"
+    },
+    {
+      "path": "video_editor/grounding/schema.py",
+      "size": 3831,
+      "mtime": 1790867222.1678853,
+      "sha256": "64f9d6b4ab13de781ac741f447d4aa3ecc46778a412c24d74c95dfa843a585e6"
+    },
+    {
+      "path": "video_editor/risk/__init__.py",
+      "size": 358,
+      "mtime": 1790963047.024994,
+      "sha256": "a3ad88df34797ae0d6c06c0dc681564ab8417272884e51c711359ee0a535b5b8"
+    },
+    {
+      "path": "video_editor/risk/candidate_filter.py",
+      "size": 5613,
+      "mtime": 1790964879.043676,
+      "sha256": "243b1859a8896c43f98b937f6b4a24a0db36dc47c43d4da210619e24e2fcd775"
+    },
+    {
+      "path": "video_editor/risk/engine.py",
+      "size": 56515,
+      "mtime": 1790965386.3509042,
+      "sha256": "fc56db74c14d17c4a33a2ac74e2bfdc36adff3ad8700224a83319ee113605a50"
+    },
+    {
+      "path": "video_editor/risk/schema.py",
+      "size": 3399,
+      "mtime": 1790963039.2082849,
+      "sha256": "5893e03431228e252ee063bfc2eecd52a870df4bea6416b8eae7eada422a2d44"
+    },
+    {
+      "path": "video_editor/server/app.py",
+      "size": 47742,
+      "mtime": 1790970674.2965117,
+      "sha256": "f460035039d70f615e9a291ea0538e2fed751a871297e66218f9526c225e0616"
+    },
+    {
+      "path": "video_editor/title/__init__.py",
+      "size": 574,
+      "mtime": 1790861647.1680648,
+      "sha256": "c7141130b76437265634cc44800be230c138de2f53cf0861d399b62396551762"
+    },
+    {
+      "path": "video_editor/title/cluster.py",
+      "size": 4530,
+      "mtime": 1790872705.7544398,
+      "sha256": "f826ca5f69fea2e1d2a9ff7e200191f9772c248eb275bac6363d346869463160"
+    },
+    {
+      "path": "video_editor/title/creative_generator.py",
+      "size": 7470,
+      "mtime": 1790871786.2808046,
+      "sha256": "2e9b52174c9facdf2312881c40d50490f05ae522ba3acd495aa28de121509c23"
+    },
+    {
+      "path": "video_editor/title/creative_rewriter.py",
+      "size": 5439,
+      "mtime": 1790872104.2716973,
+      "sha256": "fa5a9d8b02a8e6a55cd0500f02d272f7b6829fc6c8a6051f8e7375cf6f1bb01e"
+    },
+    {
+      "path": "video_editor/title/engine.py",
+      "size": 3217,
+      "mtime": 1790863566.453864,
+      "sha256": "456a26d1840ce53147150b682cbf6798e82deaf9910553dc47a0e9864a2256ed"
+    },
+    {
+      "path": "video_editor/title/evaluator.py",
+      "size": 8929,
+      "mtime": 1790871679.522489,
+      "sha256": "d5698cb4a6090e90026669b3b01f4d5878cadbbeb755dc98b122bf16f62de7d4"
+    },
+    {
+      "path": "video_editor/title/generator.py",
+      "size": 4751,
+      "mtime": 1790872730.3162165,
+      "sha256": "312e6cee670d35e8e88a28ba40511a012568dfd7bee8b4029308afcad806e4fb"
+    },
+    {
+      "path": "video_editor/title/implication_analyzer.py",
+      "size": 12310,
+      "mtime": 1790872063.049774,
+      "sha256": "bf4bc7e80c03ff0c37303c6272887916fcdd8ed4c4b87619472c51e2b886e289"
+    },
+    {
+      "path": "video_editor/title/pairwise_ranker.py",
+      "size": 16907,
+      "mtime": 1790872817.243199,
+      "sha256": "a456c4036b71b63835506e89af480ae663ae06a2ede0455e97c1264913dde065"
+    },
+    {
+      "path": "video_editor/title/safety_gate.py",
+      "size": 9297,
+      "mtime": 1790872254.8133702,
+      "sha256": "fc6db5243089d657f2d92b4366cc0dbe8bad6c420fb418c38875738038bf91f8"
+    },
+    {
+      "path": "video_editor/title/schema.py",
+      "size": 5120,
+      "mtime": 1790872675.2830498,
+      "sha256": "fa24e2864efe875758c8aab573a6d6781dbdc506f4569285e1bd027edb139b27"
+    },
+    {
+      "path": "video_editor/trim/__init__.py",
+      "size": 694,
+      "mtime": 1790965847.3083591,
+      "sha256": "8bc961f3b6a337cac426611526f91d8d460a401e662b6df1626e9f7154114b36"
+    },
+    {
+      "path": "video_editor/trim/damage_evaluator.py",
+      "size": 5468,
+      "mtime": 1790967048.5967417,
+      "sha256": "65b8cfb101e753e7d1b2201ff6b332d9a6a898222b7f747ec6468f3320792529"
+    },
+    {
+      "path": "video_editor/trim/dependency_graph.py",
+      "size": 6941,
+      "mtime": 1790967138.3066378,
+      "sha256": "28271f39e1d0680f7b1055e8de3db3cec756a0c30b2821f483fbbf111a1cb88a"
+    },
+    {
+      "path": "video_editor/trim/dimensions_evaluator.py",
+      "size": 13030,
+      "mtime": 1790966068.558136,
+      "sha256": "17df3dd9e973dbce68fcd74408047edbe360366e2b0062cbcaf4bcd6acb2520f"
+    },
+    {
+      "path": "video_editor/trim/engine.py",
+      "size": 19649,
+      "mtime": 1790970006.688126,
+      "sha256": "272ebbcf3398688d6997a03487336e5f57012a19a44c62df44924ea08fbec565"
+    },
+    {
+      "path": "video_editor/trim/evaluation_metrics.py",
+      "size": 7768,
+      "mtime": 1790968918.7401664,
+      "sha256": "5a8dc35958f506c826c36c6385566452688cae0c2997352a6288854a448dead9"
+    },
+    {
+      "path": "video_editor/trim/feedback_store.py",
+      "size": 4338,
+      "mtime": 1790970637.102876,
+      "sha256": "98772cbe56bc6e0b48b1a47539f7f622496dcdad963390d5e0ce7c415fab93df"
+    },
+    {
+      "path": "video_editor/trim/personality_guardian.py",
+      "size": 3172,
+      "mtime": 1790966050.0020735,
+      "sha256": "e51e29b44601fbede70d19c8cd43e6b14e95c89ce372130e1f2cff66568e14da"
+    },
+    {
+      "path": "video_editor/trim/preview_composer.py",
+      "size": 7549,
+      "mtime": 1790968840.1571426,
+      "sha256": "b4d0d5bedb3f29f20412ed0935794eff435342a3e9aa483529a685a2c8a6750b"
+    },
+    {
+      "path": "video_editor/trim/review_queue.py",
+      "size": 10369,
+      "mtime": 1790970562.777326,
+      "sha256": "99d75ab26819bdebf3764fc01d8c785df5307275261d114cd3082f684f5cd679"
+    },
+    {
+      "path": "video_editor/trim/role_classifier.py",
+      "size": 11433,
+      "mtime": 1790967038.6341908,
+      "sha256": "f4ead9e08a64698ce2aa241a5ec6a4f8e41f267681baed8781c620f5d3ccc01d"
+    },
+    {
+      "path": "video_editor/trim/schema.py",
+      "size": 9544,
+      "mtime": 1790970094.856223,
+      "sha256": "ec213be4616121f353fc866451e38ad595ca138fc5d2b728050bf78927ed9922"
+    },
+    {
+      "path": "video_editor/trim/segment_grouper.py",
+      "size": 6686,
+      "mtime": 1790970022.9626787,
+      "sha256": "efce0cab3a3b5f0261012daf7137a5d5438d33d669d2ef629e52753fbdd6f1e5"
+    },
+    {
+      "path": "video_editor/trim/semantic_core_guard.py",
+      "size": 8409,
+      "mtime": 1790970499.1391828,
+      "sha256": "121b7ff03a8bab5b6a6b74ff3f8cb90665e176c9a81abce4d6b0c07d69b708a3"
+    },
+    {
+      "path": "video_editor/trim/subspan_analyzer.py",
+      "size": 15547,
+      "mtime": 1790970512.3100069,
       "sha256": "04923fbd030bc7d18c760b922a6541c8f646c019d34752db2fbaa2c531a86762"
     }
-  }
+  ]
 }

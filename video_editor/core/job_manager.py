@@ -10,7 +10,7 @@ from typing import List, Dict, Any, Optional
 from dataclasses import dataclass
 
 from config.settings import SOURCE_VIDEOS_DIR, JOBS_DIR, ALLOWED_VIDEO_EXTENSIONS
-from video_editor.core.security import assert_safe_write_path
+from video_editor.core.security import assert_safe_write_path, assert_safe_job_id
 
 logger = logging.getLogger(__name__)
 
@@ -52,9 +52,9 @@ class JobManager:
     Treats D:\Videos as strictly READ-ONLY.
     """
 
-    def __init__(self, source_dir: Path = SOURCE_VIDEOS_DIR, jobs_dir: Path = JOBS_DIR):
-        self.source_dir = Path(source_dir).resolve()
-        self.jobs_dir = Path(jobs_dir).resolve()
+    def __init__(self, source_dir: Optional[Path] = None, jobs_dir: Optional[Path] = None):
+        self.source_dir = Path(source_dir or SOURCE_VIDEOS_DIR).resolve()
+        self.jobs_dir = Path(jobs_dir or JOBS_DIR).resolve()
 
     def list_source_videos(self) -> List[Dict[str, Any]]:
         r"""
@@ -421,9 +421,11 @@ class JobManager:
         Loads an existing Job workspace by its job_id.
         Resolves input_video whether it was created under SAFE_COPY or FAST_READONLY.
         """
-        job_dir = (self.jobs_dir / job_id).resolve()
+        safe_id = assert_safe_job_id(job_id, jobs_dir=self.jobs_dir)
+        job_dir = (self.jobs_dir / safe_id).resolve()
+        assert_safe_write_path(job_dir, "acesso ao workspace do job")
         if not job_dir.exists():
-            raise FileNotFoundError(f"Job '{job_id}' não encontrado em {self.jobs_dir}")
+            raise FileNotFoundError(f"Job '{safe_id}' não encontrado em {self.jobs_dir}")
 
         source_info_path = job_dir / "source_info.json"
         mode = "FAST_READONLY"

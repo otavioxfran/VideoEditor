@@ -66,6 +66,12 @@ class Flag(BaseModel):
     entity_confidence: float = 1.0
     claim_mapping_confidence: float = 1.0
     grounding_confidence: float = 1.0
+    grounding_artifact_id: Optional[str] = None
+    grounding_verdict: Optional[str] = None
+    adjudication_mode: Optional[str] = None
+    evidence_chunk_ids: List[str] = Field(default_factory=list)
+    provenance_valid: bool = True
+    factual_context_mode: Optional[str] = None
 
 class Segment(BaseModel):
     id: int

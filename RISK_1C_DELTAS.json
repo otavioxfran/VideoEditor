@@ -1,0 +1,1215 @@
+{
+  "generated_at": "2026-10-03T17:11:26.532792+00:00",
+  "total_deltas": 38,
+  "deltas": [
+    {
+      "segment_id": 4,
+      "text": "Segundo a Puerto Rico, a empresa e investigada por Suspendedor Fráuday.",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_001",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: N/A] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Acusação atribuída a terceiros sem documento regulatório ou judicial de comprovação de materialidade delitiva.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "job_description": "Banco Master / FGC (Amostra Forense 5 Segmentos)"
+    },
+    {
+      "segment_id": 18,
+      "text": "E ele tinha os 0 ,60 % dos ativos do sistema financeiro nacional Ou seja, quase nada, basicamente",
+      "baseline": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": null,
+        "reasons": [
+          "[TIPO: STATISTICAL_CLAIM] [ALVO: Banco Master] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: UNVERIFIED] [REVISÃO: FACT_CHECK] - MOTIVO: Dado estatístico ou numérico ('60 %') requer checagem de fonte antes da veiculação."
+        ]
+      },
+      "grounded": {
+        "flags": [],
+        "levels": {},
+        "claim_link": "claim_1",
+        "grounding_verdict": "SUPPORTED",
+        "adjudication_mode": null,
+        "reasons": []
+      },
+      "delta": [
+        "FLAG_REMOVED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "LIKELY_IMPROVEMENT",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "job_description": "Escândalo Banco Master / FGC (Vídeo Completo 179 Segmentos)"
+    },
+    {
+      "segment_id": 24,
+      "text": "Tipo, ele não era um Santander, um Bradesco Só tinha o quê?",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [],
+        "levels": {},
+        "claim_link": "claim_2",
+        "grounding_verdict": "SUPPORTED",
+        "adjudication_mode": null,
+        "reasons": []
+      },
+      "delta": [
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "job_description": "Escândalo Banco Master / FGC (Vídeo Completo 179 Segmentos)"
+    },
+    {
+      "segment_id": 25,
+      "text": "0 ,60 % dos ativos do sistema, tá ligado?",
+      "baseline": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": null,
+        "reasons": [
+          "[TIPO: STATISTICAL_CLAIM] [ALVO: Público Geral] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: UNVERIFIED] [REVISÃO: FACT_CHECK] - MOTIVO: Dado estatístico ou numérico ('60 %') requer checagem de fonte antes da veiculação."
+        ]
+      },
+      "grounded": {
+        "flags": [],
+        "levels": {},
+        "claim_link": "claim_2",
+        "grounding_verdict": "SUPPORTED",
+        "adjudication_mode": null,
+        "reasons": []
+      },
+      "delta": [
+        "FLAG_REMOVED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "LIKELY_IMPROVEMENT",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "job_description": "Escândalo Banco Master / FGC (Vídeo Completo 179 Segmentos)"
+    },
+    {
+      "segment_id": 26,
+      "text": "Mesmo um porcento, mano",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [],
+        "levels": {},
+        "claim_link": "claim_2",
+        "grounding_verdict": "SUPPORTED",
+        "adjudication_mode": null,
+        "reasons": []
+      },
+      "delta": [
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "job_description": "Escândalo Banco Master / FGC (Vídeo Completo 179 Segmentos)"
+    },
+    {
+      "segment_id": 69,
+      "text": "Como ele começou a captar muito dinheiro Ele pagava os antigos investidores com o dinheiro dos novos Ou seja, basicamente um esquema Ponzi",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_3",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: ALLEGATION] [ALVO: investidores] [ASSERTION: ALLEGED] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Cobertura de imprensa reporta que terceiros traçam paralelos, mas instituição nega veementemente sem trânsito em julgado.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "job_description": "Escândalo Banco Master / FGC (Vídeo Completo 179 Segmentos)"
+    },
+    {
+      "segment_id": 72,
+      "text": "E aí vai entrar o FGC, que eu falei no começo do vídeo aí Que a Hortes estimulou que 40 bilhões, isso aqui eu to lendo, não vou saber de cabeça 40 bilhões de ressarcimentos para cerca de 800 mil investidores relacionados à quebra E aí",
+      "baseline": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "LOW"
+        },
+        "claim_link": null,
+        "reasons": [
+          "[TIPO: STATISTICAL_CLAIM] [ALVO: FGC] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: UNVERIFIED] [REVISÃO: FACT_CHECK] - MOTIVO: Dado estatístico ou numérico ('40 bilhões') requer checagem de fonte antes da veiculação."
+        ]
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_4",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: STATISTICAL_CLAIM] [ALVO: FGC] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Divergência entre estimativas de mercado e ressarcimentos oficiais do FGC.."
+        ]
+      },
+      "delta": [
+        "LEVEL_UP",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "job_description": "Escândalo Banco Master / FGC (Vídeo Completo 179 Segmentos)"
+    },
+    {
+      "segment_id": 115,
+      "text": "Banco do Brasil, 2025 Ele exclui cerca de, deixa eu olhar aqui, 23 bilhões de ativos considerados por mais arriscadas Incluindo exposições ligadas a precatórios É fundos com participações empresariais que são chamados de bêntures Ou",
+      "baseline": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "LOW"
+        },
+        "claim_link": null,
+        "reasons": [
+          "[TIPO: STATISTICAL_CLAIM] [ALVO: Banco Do Brasil] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: UNVERIFIED] [REVISÃO: FACT_CHECK] - MOTIVO: Dado estatístico ou numérico ('23 bilhões') requer checagem de fonte antes da veiculação."
+        ]
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_5",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: STATISTICAL_CLAIM] [ALVO: Banco Do Brasil] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Alegação sobre 23 bilhões de ativos arriscados não corroborada por documentos oficiais.."
+        ]
+      },
+      "delta": [
+        "LEVEL_UP",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "job_description": "Escândalo Banco Master / FGC (Vídeo Completo 179 Segmentos)"
+    },
+    {
+      "segment_id": 13,
+      "text": "Ou seja, o Brasil, ele não cresce há 40 anos.",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_001",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: N/A] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação estatística sem documento indexado no repositório de pesquisa.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "job_description": "Produtividade do Trabalho no Brasil (220 Segmentos)"
+    },
+    {
+      "segment_id": 14,
+      "text": "Produtividade do Brasil tá estagnada há 40 anos, é isso que você ouviu.",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_002",
+        "grounding_verdict": "PARTIAL",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: você] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: PARTIAL] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual com respaldo parcial: A fonte oficial (FGV/IBRE) valida o objeto e a série temporal histórica iniciada em 1981, mas a taxa percentual específica requer verificação em tabelas setoriais.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "job_description": "Produtividade do Trabalho no Brasil (220 Segmentos)"
+    },
+    {
+      "segment_id": 17,
+      "text": "Ela tem 45 anos, ela vai fazer 46.",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_003",
+        "grounding_verdict": "PARTIAL",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: N/A] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: PARTIAL] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual com respaldo parcial: A fonte oficial (FGV/IBRE) valida o objeto e a série temporal histórica iniciada em 1981, mas a taxa percentual específica requer verificação em tabelas setoriais.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "job_description": "Produtividade do Trabalho no Brasil (220 Segmentos)"
+    },
+    {
+      "segment_id": 25,
+      "text": "Em 1980, tinha subido para 20%.",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_004",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: N/A] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação estatística sem documento indexado no repositório de pesquisa.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "job_description": "Produtividade do Trabalho no Brasil (220 Segmentos)"
+    },
+    {
+      "segment_id": 27,
+      "text": "Em 2011, voltou para 18%.",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_005",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: N/A] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação estatística sem documento indexado no repositório de pesquisa.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "job_description": "Produtividade do Trabalho no Brasil (220 Segmentos)"
+    },
+    {
+      "segment_id": 28,
+      "text": "Ou seja, a gente perdeu 30 anos de convergência, de produtividade.",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_006",
+        "grounding_verdict": "PARTIAL",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: N/A] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: PARTIAL] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual com respaldo parcial: A fonte oficial (FGV/IBRE) valida o objeto e a série temporal histórica iniciada em 1981, mas a taxa percentual específica requer verificação em tabelas setoriais.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "job_description": "Produtividade do Trabalho no Brasil (220 Segmentos)"
+    },
+    {
+      "segment_id": 36,
+      "text": "E eu quero entender uma coisa, como que é um país que cresceu 5 % ao ano, durante 35 anos?",
+      "baseline": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": null,
+        "reasons": [
+          "[TIPO: STATISTICAL_CLAIM] [ALVO: Público Geral] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: UNVERIFIED] [REVISÃO: FACT_CHECK] - MOTIVO: Dado estatístico ou numérico ('5 %') requer checagem de fonte antes da veiculação."
+        ]
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_007",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: STATISTICAL_CLAIM] [ALVO: N/A] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação estatística sem documento indexado no repositório de pesquisa.."
+        ]
+      },
+      "delta": [
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "job_description": "Produtividade do Trabalho no Brasil (220 Segmentos)"
+    },
+    {
+      "segment_id": 44,
+      "text": "Em 2011 caiu para 18%.",
+      "baseline": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": null,
+        "reasons": [
+          "[TIPO: STATISTICAL_CLAIM] [ALVO: Público Geral] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: UNVERIFIED] [REVISÃO: FACT_CHECK] - MOTIVO: Dado estatístico ou numérico ('18%') requer checagem de fonte antes da veiculação."
+        ]
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_008",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: STATISTICAL_CLAIM] [ALVO: N/A] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação estatística sem documento indexado no repositório de pesquisa.."
+        ]
+      },
+      "delta": [
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "job_description": "Produtividade do Trabalho no Brasil (220 Segmentos)"
+    },
+    {
+      "segment_id": 153,
+      "text": "Ou seja, cerca de 5 % a 25 % de ganho de produtividade, segundo a CDE.",
+      "baseline": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": null,
+        "reasons": [
+          "[TIPO: STATISTICAL_CLAIM] [ALVO: Público Geral] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: UNVERIFIED] [REVISÃO: FACT_CHECK] - MOTIVO: Dado estatístico ou numérico ('5 %') requer checagem de fonte antes da veiculação."
+        ]
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_009",
+        "grounding_verdict": "PARTIAL",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: STATISTICAL_CLAIM] [ALVO: N/A] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: PARTIAL] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual com respaldo parcial: A fonte oficial (FGV/IBRE) valida o objeto e a série temporal histórica iniciada em 1981, mas a taxa percentual específica requer verificação em tabelas setoriais.."
+        ]
+      },
+      "delta": [
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "job_description": "Produtividade do Trabalho no Brasil (220 Segmentos)"
+    },
+    {
+      "segment_id": 4,
+      "text": "é por isso que existe crime né mano, crime",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_001",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: N/A] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "job_description": "Bets e Apostas Online (63 Segmentos)"
+    },
+    {
+      "segment_id": 13,
+      "text": "experiência incrível, começa aqui, é pra você estar invertido né convide amigos e ganhe 60 reais, ó, ainda assim tem um esquema código de diário fixo, entrar agora, vamos ver",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_002",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: você] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "job_description": "Bets e Apostas Online (63 Segmentos)"
+    },
+    {
+      "segment_id": 27,
+      "text": "e a natel, sanomigandris book era um 25 mil tigrinhos né, ano passado,",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_003",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: N/A] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "job_description": "Bets e Apostas Online (63 Segmentos)"
+    },
+    {
+      "segment_id": 31,
+      "text": "né, então tem aquela segurança jurídica né, de ter uma licença que o governo exige né, que o sanomigandre era 20 milhões, era 40 milhões não lembra agora,",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_004",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: EXAMPLE] [ALVO: Governo] [ASSERTION: HYPOTHETICAL] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "job_description": "Bets e Apostas Online (63 Segmentos)"
+    },
+    {
+      "segment_id": 45,
+      "text": "então por exemplo, você tem 25 mil sites",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_005",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: EXAMPLE] [ALVO: você] [ASSERTION: HYPOTHETICAL] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "job_description": "Bets e Apostas Online (63 Segmentos)"
+    },
+    {
+      "segment_id": 1,
+      "text": "Ninguém mais quer ficar rico devagar mano, você tem 20 anos, você tem que estar rico, bonito, alto, rico, alto, alto, alto, quer os homens altos",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_001",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: você] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "job_description": "Ficar Rico Devagar (148 Segmentos)"
+    },
+    {
+      "segment_id": 2,
+      "text": "Ninguém mais quer ficar rico devagar mano, você tem 20 anos, porra, você tem que estar multimilionário irmão, você tem que ser bonito, você tem que ser alto Você tem que ter a pele perfeita, você tem que ter um cabelo bom e você tem que viver a vida dos sonhos e postar no Instagram",
+      "baseline": {
+        "flags": [
+          "MONETIZATION_REVIEW"
+        ],
+        "levels": {
+          "MONETIZATION_REVIEW": "HIGH"
+        },
+        "claim_link": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: você] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: N/A] [REVISÃO: MONETIZATION_REVIEW] - MOTIVO: Palavrão ou linguagem pesada detectada: 'porra' (Nos primeiros 30 segundos, o que afeta severamente a monetização no YouTube!)."
+        ]
+      },
+      "grounded": {
+        "flags": [
+          "MONETIZATION_REVIEW",
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "MONETIZATION_REVIEW": "HIGH",
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_002",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: você] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [ADJUDICATION: DETERMINISTIC_HEURISTIC] [REVISÃO: MONETIZATION_REVIEW] - MOTIVO: Palavrão ou linguagem pesada detectada: 'porra' (Nos primeiros 30 segundos, o que afeta severamente a monetização no YouTube!).",
+          "[TIPO: OTHER] [ALVO: você] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "job_description": "Ficar Rico Devagar (148 Segmentos)"
+    },
+    {
+      "segment_id": 3,
+      "text": "Mas calma, você só tem 18 anos, calma, calma",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_003",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: você] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "job_description": "Ficar Rico Devagar (148 Segmentos)"
+    },
+    {
+      "segment_id": 5,
+      "text": "Ninguém mais quer ficar rico devagar irmãos, tem 20 anos, você tem que ser alto, você tem que ser bonito Acima da média, multimilionário",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_004",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: você] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "job_description": "Ficar Rico Devagar (148 Segmentos)"
+    },
+    {
+      "segment_id": 15,
+      "text": "Ele tinha um plano de futebol, eu vou ficar rico com os 55 anos, entendeu?",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_005",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: N/A] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "job_description": "Ficar Rico Devagar (148 Segmentos)"
+    },
+    {
+      "segment_id": 22,
+      "text": "Você não vê o cara construindo uma empresa por 12 anos, porque ele herdou do pai dele E aí ele fica larpando na internet, postando notificaçãozinha da Altemify aqui no celular Deitiva assim, nossa, como eu saí do zero a 100 mil reais por mês, tá ligado?",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_006",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: JOKE_SATIRE] [ALVO: você] [ASSERTION: JOKE] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "job_description": "Ficar Rico Devagar (148 Segmentos)"
+    },
+    {
+      "segment_id": 39,
+      "text": "É por exemplo, você tem, sei lá, 24 anos, tipo, eu tenho 20, tá ligado?",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_007",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: EXAMPLE] [ALVO: você] [ASSERTION: HYPOTHETICAL] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "job_description": "Ficar Rico Devagar (148 Segmentos)"
+    },
+    {
+      "segment_id": 42,
+      "text": "Aí você fica assim, ah, nossa, eu estou 18 anos, eu nem tenho uma Lamborghini, mano, nem tenho uma Lamborgha, João",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_008",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: você] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "job_description": "Ficar Rico Devagar (148 Segmentos)"
+    },
+    {
+      "segment_id": 52,
+      "text": "5 minutos depois, pode virar 400 reais Aí você pensa assim, pô, dá pra eu dar o sold out ali, né?",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_009",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: EXAMPLE] [ALVO: você] [ASSERTION: HYPOTHETICAL] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "job_description": "Ficar Rico Devagar (148 Segmentos)"
+    },
+    {
+      "segment_id": 55,
+      "text": "E aí, o mesmo cérebro que não aceita esperar 20 anos pra enriquecer, ele aceita perder dinheiro em 20 segundos Porque ele tenta pular essas etapas, entendeu?",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_010",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: N/A] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "job_description": "Ficar Rico Devagar (148 Segmentos)"
+    },
+    {
+      "segment_id": 58,
+      "text": "Tipo assim, tem os moleques de 22 anos que, porra, geralmente ficaram milionários, tá ligado?",
+      "baseline": {
+        "flags": [
+          "MONETIZATION_REVIEW"
+        ],
+        "levels": {
+          "MONETIZATION_REVIEW": "MEDIUM"
+        },
+        "claim_link": null,
+        "reasons": [
+          "[TIPO: EXAMPLE] [ALVO: N/A] [ASSERTION: HYPOTHETICAL] [GROUNDING: N/A] [REVISÃO: MONETIZATION_REVIEW] - MOTIVO: Palavrão ou linguagem pesada detectada: 'porra'."
+        ]
+      },
+      "grounded": {
+        "flags": [
+          "MONETIZATION_REVIEW",
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "MONETIZATION_REVIEW": "MEDIUM",
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_011",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: EXAMPLE] [ALVO: N/A] [ASSERTION: HYPOTHETICAL] [GROUNDING: NOT_ENOUGH_EVIDENCE] [ADJUDICATION: DETERMINISTIC_HEURISTIC] [REVISÃO: MONETIZATION_REVIEW] - MOTIVO: Palavrão ou linguagem pesada detectada: 'porra'.",
+          "[TIPO: EXAMPLE] [ALVO: N/A] [ASSERTION: HYPOTHETICAL] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "job_description": "Ficar Rico Devagar (148 Segmentos)"
+    },
+    {
+      "segment_id": 68,
+      "text": "E tem muito caso bizarro, tipo assim, moleque de 16 anos fazendo umas paradas muito loucas, mano, muito loucas Que hoje em dia ele vem de mentoria por 15 mil",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_012",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: JOKE_SATIRE] [ALVO: N/A] [ASSERTION: JOKE] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "job_description": "Ficar Rico Devagar (148 Segmentos)"
+    },
+    {
+      "segment_id": 71,
+      "text": "Mas, né, aquilo, né cara, 16 anos tava rodando uns bagulhos meio loucos ali, né?",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_013",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: N/A] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "job_description": "Ficar Rico Devagar (148 Segmentos)"
+    },
+    {
+      "segment_id": 93,
+      "text": "Nem lembro quanto foi, 200 reais",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_014",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: N/A] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "job_description": "Ficar Rico Devagar (148 Segmentos)"
+    },
+    {
+      "segment_id": 19,
+      "text": "tem várias tem uma igreja aqui ó igreja batista da logoinha taxa de 80 reais para quem ia se batizar e a justificativa era cober o custo de uma camiseta especial e uma pulseira para cerimônia após muitas críticas alguns voltaram atrás e cancelaram a taxa",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_001",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: OTHER] [ALVO: N/A] [ASSERTION: ASSERTED_AS_FACT] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "job_description": "Igreja e Sociedade (37 Segmentos)"
+    },
+    {
+      "segment_id": 24,
+      "text": "você não vai na igreja porque você tem fome porque você vai para pertencer é isso que o mercado não consegue fazer ou seja no bank tem sei lá 90 milhões de clientes nenhum desses clientes é irmão entendeu e",
+      "baseline": {
+        "flags": [],
+        "levels": {},
+        "claim_link": null,
+        "reasons": []
+      },
+      "grounded": {
+        "flags": [
+          "FACT_CHECK"
+        ],
+        "levels": {
+          "FACT_CHECK": "MEDIUM"
+        },
+        "claim_link": "claim_002",
+        "grounding_verdict": "NOT_ENOUGH_EVIDENCE",
+        "adjudication_mode": null,
+        "reasons": [
+          "[TIPO: EXAMPLE] [ALVO: você] [ASSERTION: HYPOTHETICAL] [GROUNDING: NOT_ENOUGH_EVIDENCE] [REVISÃO: FACT_CHECK] - MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: Afirmação factual sem evidência suficiente indexada no job.."
+        ]
+      },
+      "delta": [
+        "FLAG_ADDED",
+        "CLAIM_LINK_CHANGED"
+      ],
+      "delta_classification": "AMBIGUOUS",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "job_description": "Igreja e Sociedade (37 Segmentos)"
+    }
+  ]
+}

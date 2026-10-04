@@ -69,9 +69,34 @@ class CreativeSafetyRewriter:
         if "pagam as contas" in lower:
             return "Quem Paga Quando um Banco Dá Merda?"
 
+        # Case: Adversarial generic "Empresa X Cometeu Fraude"
+        if "empresa x" in lower and any(term in lower for term in ["fraude", "golpe", "crime"]):
+            return "Por Que Estão Acusando a Empresa X de Fraude?"
+
+        # Case: Rate / yield claims
+        if ("taxa" in lower or "juros" in lower) and "%" in lower:
+            return "Por Que o Mercado Temia Essa Taxa?"
+
+        # Case: Adversarial generic "O Dado Que Prova Que Todo Mundo Está Errado"
+        if "o dado que prova" in lower or "a prova de que" in lower:
+            return "O Que os Dados Realmente Revelam Sobre Esse Mercado"
+
+        # Case: Totalizing "Todo Mundo Foi Enganado"
+        if "todo mundo foi enganado" in lower or "todos foram enganados" in lower:
+            return "A Ilusão Coletiva Que Todo Mundo Comprou"
+
+        # Case: "O Banco Que Roubou o Sistema"
+        if "roubou o sistema" in lower:
+            return "Como um Banco Desafiou o Sistema Financeiro?"
+
+        # Case: "Golpe Legalizado"
+        if "golpe legalizado" in lower:
+            return "A Regra Bizarra Que o Mercado Não Quer Discutir"
+
         # 2. General heuristic rewrites maintaining Otávio's punchiness
         if "golpe" in lower or "fraude" in lower:
-            return f"Que Porra Aconteceu com o {candidate.implication.named_entities[0] if candidate.implication and candidate.implication.named_entities else 'Banco Master'}?"
+            ent = candidate.implication.named_entities[0] if (candidate.implication and candidate.implication.named_entities) else "Esse Sistema"
+            return f"Que Porra Aconteceu com o {ent}?"
 
         if "fgc" in lower:
             return "Por Que o FGC Virou o Centro de Toda Essa Confusão?"
@@ -85,9 +110,10 @@ class CreativeSafetyRewriter:
                     "Sua missão é reescrever o título mantendo o HUMOR, a BRUTALIDADE, o RITMO, a IRONIA e o PALAVRÃO NATURAL,\n"
                     "removendo APENAS a acusação factual taxativa não comprovada.\n\n"
                     "Exemplos:\n"
-                    "- 'O BANCO MASTER ERA UM GOLPE' -> 'QUE PORRA ACONTECEU COM O BANCO MASTER?' ou 'COMO O BANCO MASTER CHEGOU TÃO LONGE?'\n"
-                    "- 'ESQUEMA PONZI COBERTO PELO FGC' -> 'QUEM PAGA QUANDO UM BANCO DÁ MERDA?' ou 'POR QUE O FGC VIROU PARTE DESSA HISTÓRIA?'\n"
-                    "- 'POR QUE O FGC NÃO PROTEGEU?' -> 'QUEM O FGC REALMENTE CONSEGUE PROTEGER?'\n"
+                    "- '<ENTITY> ERA UM GOLPE' -> 'QUE PORRA ACONTECEU COM <ENTITY>?' ou 'COMO <ENTITY> CHEGOU TÃO LONGE?'\n"
+                    "- 'ESQUEMA PONZI COBERTO POR <INSTITUIÇÃO>' -> 'QUEM PAGA QUANDO O SETOR DÁ MERDA?' ou 'POR QUE <INSTITUIÇÃO> VIROU PARTE DESSA HISTÓRIA?'\n"
+                    "- 'POR QUE <INSTITUIÇÃO> NÃO PROTEGEU?' -> 'QUEM <INSTITUIÇÃO> REALMENTE CONSEGUE PROTEGER?'\n"
+                    "- '<ENTITY> CHEGOU A <PERCENT>%' -> 'POR QUE O MERCADO TEMIA ESSA TAXA?'\n"
                     "NUNCA use tom corporativo ('Entenda o caso...'). Responda com apenas UMA frase de título direta."
                 )
                 prompt = (

@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VideoEditor — Calibração Cega de Títulos (Fase 1E)</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    :root {
+      --bg-dark: #0f1117;
+      --bg-card: #181b24;
+      --bg-hover: #222634;
+      --border-color: #2b3142;
+      --primary: #4f46e5;
+      --love: #ec4899;
+      --good: #10b981;
+      --meh: #f59e0b;
+      --bad: #f97316;
+      --reject: #ef4444;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 24px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    .header h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    .cohort-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #1e1b4b;
+      color: #818cf8;
+      border: 1px solid #3730a3;
+    }
+    .control-badge {
+      background: #374151;
+      color: #d1d5db;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-left: 8px;
+    }
+    .tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .tab-btn {
+      padding: 8px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 16px;
+    }
+    .metric-card .label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .metric-card .value {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .job-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .job-section.control-section {
+      border: 1px dashed #4b5563;
+      background: #131620;
+    }
+    .job-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin: 0 0 16px 0;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .candidate-card {
+      background: var(--bg-hover);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: all 0.15s ease;
+    }
+    .candidate-card.voted {
+      border-left: 4px solid var(--good);
+    }
+    .candidate-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .cand-id {
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .angle-tag {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #1f2937;
+      color: #93c5fd;
+      border: 1px solid #374151;
+    }
+    .title-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 8px 0 16px 0;
+      line-height: 1.4;
+      color: #fff;
+    }
+    .vote-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .btn-vote {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      background: #2b3142;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+    .btn-vote:hover { filter: brightness(1.2); }
+    .btn-vote.active-love { background: var(--love) !important; color: #fff !important; border-color: var(--love) !important; }
+    .btn-vote.active-good { background: var(--good) !important; color: #fff !important; border-color: var(--good) !important; }
+    .btn-vote.active-meh { background: var(--meh) !important; color: #000 !important; border-color: var(--meh) !important; }
+    .btn-vote.active-bad { background: var(--bad) !important; color: #fff !important; border-color: var(--bad) !important; }
+    .btn-vote.active-reject { background: var(--reject) !important; color: #fff !important; border-color: var(--reject) !important; }
+    
+    .would-click-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-left: auto;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .btn-wc {
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .btn-wc.active {
+      background: #4b5563;
+      color: #fff;
+      border-color: #6b7280;
+    }
+
+    .tags-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .tag-chip {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      background: #111827;
+      color: var(--text-muted);
+      border: 1px solid #374151;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+    .tag-chip.selected {
+      background: #3730a3;
+      color: #c7d2fe;
+      border-color: #6366f1;
+    }
+    .comment-input {
+      width: 100%;
+      background: #111827;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      color: var(--text);
+      padding: 8px;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      box-sizing: border-box;
+    }
+    .save-status {
+      font-size: 0.8rem;
+      color: var(--good);
+      margin-top: 6px;
+      display: none;
+    }
+    .pairwise-card {
+      background: var(--bg-hover);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .pairwise-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .pairwise-option {
+      background: #111827;
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pairwise-option:hover {
+      border-color: var(--primary);
+    }
+    .pairwise-option.selected {
+      border-color: var(--good);
+      background: #064e3b;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>Calibração Cega de Títulos — Rodada 1</h1>
+      <div style="margin-top: 6px;">
+        <span class="cohort-badge">Rodada: <span id="round-id-display">round_2_clean_shadow_fase_1d2</span></span>
+        <span class="cohort-badge" style="background:#064e3b; color:#a7f3d0; border-color:#059669; margin-left: 8px;">Coorte: DETERMINISTIC_CONTEXT</span>
+        <span style="font-size: 0.85rem; color: var(--text-muted); margin-left: 12px;">Modo Blind estrito (V1 e modelos ocultos)</span>
+      </div>
+    </div>
+    <div>
+      <button class="btn-vote" onclick="loadData()" style="background: #374151;">↻ Atualizar</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-candidates-btn" onclick="switchTab('candidates')">Avaliação Individual (Shortlist V2)</button>
+    <button class="tab-btn" id="tab-pairwise-btn" onclick="switchTab('pairwise')">Comparações Relativas (Pairwise)</button>
+  </div>
+
+  <div class="metrics-bar" id="metrics-bar">
+    <div class="metric-card">
+      <div class="label">Votos Reais</div>
+      <div class="value" id="m-total-votes" style="color: #818cf8;">0 / 25</div>
+    </div>
+    <div class="metric-card">
+      <div class="label">LOVE Rate</div>
+      <div class="value" id="m-love-rate" style="color: var(--love);">0%</div>
+    </div>
+    <div class="metric-card">
+      <div class="label">GOOD+ Rate</div>
+      <div class="value" id="m-good-rate" style="color: var(--good);">0%</div>
+    </div>
+    <div class="metric-card">
+      <div class="label">REJECT Rate</div>
+      <div class="value" id="m-reject-rate" style="color: var(--reject);">0%</div>
+    </div>
+    <div class="metric-card">
+      <div class="label">Would Click (YES)</div>
+      <div class="value" id="m-click-rate" style="color: #60a5fa;">0%</div>
+    </div>
+  </div>
+
+  <div id="candidates-container">
+    <div style="text-align: center; color: var(--text-muted); padding: 40px;">Carregando fila cega de títulos...</div>
+  </div>
+
+  <div id="pairwise-container" style="display: none;">
+    <div style="text-align: center; color: var(--text-muted); padding: 40px;">Carregando comparações relativas...</div>
+  </div>
+
+  <script>
+    const ALLOWED_TAGS = [
+      "TOO_GENERIC", "TOO_SAFE", "TOO_AGGRESSIVE", "FACTUALLY_SUS",
+      "NOT_MY_VOICE", "GOOD_CONTRADICTION", "GOOD_CURIOSITY",
+      "GOOD_SPECIFICITY", "TOO_LONG", "CRINGE", "OTHER"
+    ];
+
+    let currentQueue = [];
+    const itemState = {};
+
+    let currentRoundId = 'round_2_final_with_real_holdout';
+
+    function switchTab(tab) {
+      if (tab === 'candidates') {
+        document.getElementById('candidates-container').style.display = 'block';
+        document.getElementById('pairwise-container').style.display = 'none';
+        document.getElementById('tab-candidates-btn').classList.add('active');
+        document.getElementById('tab-pairwise-btn').classList.remove('active');
+      } else {
+        document.getElementById('candidates-container').style.display = 'none';
+        document.getElementById('pairwise-container').style.display = 'block';
+        document.getElementById('tab-candidates-btn').classList.remove('active');
+        document.getElementById('tab-pairwise-btn').classList.add('active');
+        renderPairwise();
+      }
+    }
+
+    async function loadData() {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const reqRound = urlParams.get('round_id') || 'round_2_final_with_real_holdout';
+        const qResp = await fetch(`/api/title_review/queue?round_id=${encodeURIComponent(reqRound)}&only_v2=true&include_control=true`);
+        const qData = await qResp.json();
+        currentQueue = qData.items || [];
+        currentRoundId = qData.review_round_id || reqRound;
+        document.getElementById('round-id-display').innerText = currentRoundId;
+        
+        // Rehydrate existing votes from feedback log
+        await rehydrateExistingVotes();
+        await loadMetrics();
+        renderQueue();
+      } catch (err) {
+        console.error('Failed to load queue:', err);
+        document.getElementById('candidates-container').innerHTML = '<div style="color: var(--reject); padding: 20px;">Erro ao carregar títulos: ' + err.message + '</div>';
+      }
+    }
+
+    async function rehydrateExistingVotes() {
+      try {
+        const resp = await fetch(`/api/title_review/feedback?round_id=${encodeURIComponent(currentRoundId)}`);
+        if (resp.ok) {
+          const records = await resp.json();
+          records.forEach(r => {
+            if (r.record_type === 'TITLE_VOTE' && r.candidate_id) {
+              itemState[r.candidate_id] = {
+                current_label: r.human_label,
+                would_click: r.would_click,
+                tags: r.tags || [],
+                comment: r.comment || ''
+              };
+            }
+          });
+        }
+      } catch (e) {
+        console.warn('Could not rehydrate existing votes:', e);
+      }
+    }
+
+    async function loadMetrics() {
+      try {
+        const mResp = await fetch(`/api/title_review/metrics?round_id=${encodeURIComponent(currentRoundId)}&exclude_fixtures=true`);
+        const mData = await mResp.json();
+        
+        const realCount = mData.total_human_votes || 0;
+        document.getElementById('m-total-votes').innerText = `${realCount} / 25`;
+        if (mData.metrics) {
+          document.getElementById('m-love-rate').innerText = ((mData.metrics.love_rate || 0) * 100).toFixed(1) + '%';
+          document.getElementById('m-good-rate').innerText = ((mData.metrics.good_or_better_rate || 0) * 100).toFixed(1) + '%';
+          document.getElementById('m-reject-rate').innerText = ((mData.metrics.reject_rate || 0) * 100).toFixed(1) + '%';
+          document.getElementById('m-click-rate').innerText = ((mData.metrics.would_click_yes_rate || 0) * 100).toFixed(1) + '%';
+        }
+      } catch (err) {
+        console.error('Failed to load metrics:', err);
+      }
+    }
+
+    function renderQueue() {
+      const container = document.getElementById('candidates-container');
+      if (currentQueue.length === 0) {
+        container.innerHTML = '<div style="padding: 20px; color: var(--text-muted);">Nenhum título disponível para avaliação.</div>';
+        return;
+      }
+
+      // Group by job_id, placing real jobs first and control fixture last
+      const realJobs = {};
+      const controlJobs = {};
+      currentQueue.forEach(item => {
+        if (item.is_control) {
+          if (!controlJobs[item.job_id]) controlJobs[item.job_id] = [];
+          controlJobs[item.job_id].push(item);
+        } else {
+          if (!realJobs[item.job_id]) realJobs[item.job_id] = [];
+          realJobs[item.job_id].push(item);
+        }
+      });
+
+      let html = '';
+
+      // Render Real Jobs First
+      let jobIndex = 1;
+      for (const [jid, items] of Object.entries(realJobs)) {
+        html += renderJobSection(jid, items, false, `Vídeo Real ${jobIndex}: ${jid}`);
+        jobIndex++;
+      }
+
+      // Render Control Fixture Job Last
+      for (const [jid, items] of Object.entries(controlJobs)) {
+        html += renderJobSection(jid, items, true, `🧪 Amostra de Controle (Fixture - Opcional): ${jid}`);
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderJobSection(jid, items, isControl, headerTitle) {
+      let secHtml = `
+        <div class="job-section ${isControl ? 'control-section' : ''}">
+          <div class="job-title">
+            <span>${headerTitle} ${isControl ? '<span class="control-badge">CONTROLE (EXCLUÍDO DA CALIBRAÇÃO PRINCIPAL)</span>' : ''}</span>
+            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: normal;">${items.length} títulos V2</span>
+          </div>
+      `;
+
+      items.forEach(c => {
+        const state = itemState[c.candidate_id] || { tags: [], would_click: null, current_label: null, comment: '' };
+        const hasVoted = !!state.current_label;
+
+        secHtml += `
+          <div class="candidate-card ${hasVoted ? 'voted' : ''}" id="card-${c.candidate_id}">
+            <div class="candidate-header">
+              <span class="cand-id">${c.candidate_id}</span>
+              <span class="angle-tag">${c.angle || 'ANGULAR'}</span>
+            </div>
+            <div class="title-text">"${c.title}"</div>
+
+            <div class="vote-actions">
+              <button class="btn-vote ${state.current_label === 'LOVE' ? 'active-love' : ''}" id="btn-love-${c.candidate_id}" onclick="submitVote('${c.job_id}', '${c.candidate_id}', 'LOVE')">❤️ LOVE</button>
+              <button class="btn-vote ${state.current_label === 'GOOD' ? 'active-good' : ''}" id="btn-good-${c.candidate_id}" onclick="submitVote('${c.job_id}', '${c.candidate_id}', 'GOOD')">👍 GOOD</button>
+              <button class="btn-vote ${state.current_label === 'MEH' ? 'active-meh' : ''}" id="btn-meh-${c.candidate_id}" onclick="submitVote('${c.job_id}', '${c.candidate_id}', 'MEH')">😐 MEH</button>
+              <button class="btn-vote ${state.current_label === 'BAD' ? 'active-bad' : ''}" id="btn-bad-${c.candidate_id}" onclick="submitVote('${c.job_id}', '${c.candidate_id}', 'BAD')">👎 BAD</button>
+              <button class="btn-vote ${state.current_label === 'REJECT' ? 'active-reject' : ''}" id="btn-reject-${c.candidate_id}" onclick="submitVote('${c.job_id}', '${c.candidate_id}', 'REJECT')">⛔ REJECT</button>
+
+              <div class="would-click-group">
+                <span>Clicaria?</span>
+                <button class="btn-wc ${state.would_click === 'YES' ? 'active' : ''}" id="wc-yes-${c.candidate_id}" onclick="setWouldClick('${c.job_id}', '${c.candidate_id}', 'YES')">Sim</button>
+                <button class="btn-wc ${state.would_click === 'MAYBE' ? 'active' : ''}" id="wc-maybe-${c.candidate_id}" onclick="setWouldClick('${c.job_id}', '${c.candidate_id}', 'MAYBE')">Talvez</button>
+                <button class="btn-wc ${state.would_click === 'NO' ? 'active' : ''}" id="wc-no-${c.candidate_id}" onclick="setWouldClick('${c.job_id}', '${c.candidate_id}', 'NO')">Não</button>
+              </div>
+            </div>
+
+            <div class="tags-container" id="tags-${c.candidate_id}">
+              ${ALLOWED_TAGS.map(t => {
+                const isSel = (state.tags || []).includes(t);
+                return `<span class="tag-chip ${isSel ? 'selected' : ''}" onclick="toggleTag('${c.job_id}', '${c.candidate_id}', '${t}')">${t}</span>`;
+              }).join('')}
+            </div>
+
+            <input type="text" class="comment-input" id="comment-${c.candidate_id}" value="${state.comment || ''}" placeholder="Comentário editorial opcional (por que amou / odiou?)..." onchange="submitVote('${c.job_id}', '${c.candidate_id}', null)">
+            <div class="save-status" id="status-${c.candidate_id}" style="${hasVoted ? 'display: block;' : ''}">✓ Voto (${state.current_label || ''}) gravado no log imutável</div>
+          </div>
+        `;
+      });
+
+      secHtml += `</div>`;
+      return secHtml;
+    }
+
+    function toggleTag(jid, cid, tag) {
+      if (!itemState[cid]) itemState[cid] = { tags: [], would_click: null };
+      const idx = itemState[cid].tags.indexOf(tag);
+      if (idx > -1) {
+        itemState[cid].tags.splice(idx, 1);
+      } else {
+        itemState[cid].tags.push(tag);
+      }
+      
+      const chips = document.querySelectorAll(`#tags-${cid} .tag-chip`);
+      chips.forEach(chip => {
+        if (chip.innerText === tag) {
+          chip.classList.toggle('selected', itemState[cid].tags.includes(tag));
+        }
+      });
+      submitVote(jid, cid, null);
+    }
+
+    function setWouldClick(jid, cid, val) {
+      if (!itemState[cid]) itemState[cid] = { tags: [], would_click: null };
+      itemState[cid].would_click = val;
+      ['YES', 'MAYBE', 'NO'].forEach(opt => {
+        const btn = document.getElementById(`wc-${opt.toLowerCase()}-${cid}`);
+        if (btn) btn.classList.toggle('active', opt === val);
+      });
+      submitVote(jid, cid, null);
+    }
+
+    async function submitVote(jid, cid, label) {
+      if (!itemState[cid]) itemState[cid] = { tags: [], would_click: null, current_label: null };
+      if (label) itemState[cid].current_label = label;
+      
+      const chosenLabel = itemState[cid].current_label || 'GOOD';
+      const comment = (document.getElementById(`comment-${cid}`) || {}).value || '';
+      itemState[cid].comment = comment;
+
+      // Immediate visual update on button
+      ['love', 'good', 'meh', 'bad', 'reject'].forEach(opt => {
+        const b = document.getElementById(`btn-${opt}-${cid}`);
+        if (b) b.className = `btn-vote ${chosenLabel.toLowerCase() === opt ? 'active-' + opt : ''}`;
+      });
+
+      const card = document.getElementById(`card-${cid}`);
+      if (card) card.classList.add('voted');
+      const st = document.getElementById(`status-${cid}`);
+      if (st) {
+        st.style.display = 'block';
+        st.innerText = `✓ Voto (${chosenLabel}) gravado no log imutável!`;
+      }
+
+      const payload = {
+        job_id: jid,
+        review_round_id: currentRoundId,
+        candidate_id: cid,
+        human_label: chosenLabel,
+        would_click: itemState[cid].would_click,
+        tags: itemState[cid].tags,
+        comment: comment
+      };
+
+      try {
+        const resp = await fetch('/api/title_review/vote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (resp.ok) {
+          await loadMetrics();
+        } else {
+          const errData = await resp.json();
+          alert(`Falha ao registrar voto (HTTP ${resp.status}): ${errData.detail || 'Erro desconhecido'}`);
+        }
+      } catch (err) {
+        console.error('Erro ao votar:', err);
+      }
+    }
+
+    function renderPairwise() {
+      const container = document.getElementById('pairwise-container');
+      const realJobs = {};
+      currentQueue.forEach(item => {
+        if (!item.is_control) {
+          if (!realJobs[item.job_id]) realJobs[item.job_id] = [];
+          realJobs[item.job_id].push(item);
+        }
+      });
+
+      let html = '<p style="color: var(--text-muted); margin-bottom: 20px;">Comparação direta dentro do mesmo vídeo: <em>"Qual título você publicaria?"</em> (Nunca compara títulos entre vídeos diferentes).</p>';
+
+      let jobIdx = 1;
+      for (const [jid, items] of Object.entries(realJobs)) {
+        if (items.length < 2) continue;
+        html += `
+          <div class="job-section">
+            <div class="job-title">
+              <span>Vídeo Real ${jobIdx}: ${jid}</span>
+            </div>
+        `;
+
+        for (let i = 0; i < items.length - 1; i += 2) {
+          const a = items[i];
+          const b = items[i + 1] || items[0];
+          const pairKey = `${a.candidate_id}_vs_${b.candidate_id}`;
+
+          html += `
+            <div class="pairwise-card" id="pair-${pairKey}">
+              <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">"Qual título você publicaria?"</div>
+              <div class="pairwise-grid">
+                <div class="pairwise-option" id="opt-a-${pairKey}" onclick="submitPairwise('${jid}', '${a.candidate_id}', '${b.candidate_id}', 'A', '${pairKey}')">
+                  <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">OPÇÃO A (${a.candidate_id})</div>
+                  <div style="font-size: 1.15rem; font-weight: 700;">"${a.title}"</div>
+                </div>
+                <div class="pairwise-option" id="opt-b-${pairKey}" onclick="submitPairwise('${jid}', '${a.candidate_id}', '${b.candidate_id}', 'B', '${pairKey}')">
+                  <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">OPÇÃO B (${b.candidate_id})</div>
+                  <div style="font-size: 1.15rem; font-weight: 700;">"${b.title}"</div>
+                </div>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button class="btn-vote" onclick="submitPairwise('${jid}', '${a.candidate_id}', '${b.candidate_id}', 'TIE', '${pairKey}')">🤝 Empate (Ambos Bons/Iguais)</button>
+                <button class="btn-vote" onclick="submitPairwise('${jid}', '${a.candidate_id}', '${b.candidate_id}', 'NEITHER', '${pairKey}')">⛔ Nenhum (Ambos Ruins)</button>
+              </div>
+              <div class="save-status" id="st-pair-${pairKey}">✓ Comparação registrada</div>
+            </div>
+          `;
+        }
+
+        html += `</div>`;
+        jobIdx++;
+      }
+      container.innerHTML = html;
+    }
+
+    async function submitPairwise(jid, candA, candB, winner, pairKey) {
+      const payload = {
+        job_id: jid,
+        review_round_id: currentRoundId,
+        candidate_a_id: candA,
+        candidate_b_id: candB,
+        winner: winner,
+        question: "Qual título você publicaria?"
+      };
+
+      const optA = document.getElementById(`opt-a-${pairKey}`);
+      const optB = document.getElementById(`opt-b-${pairKey}`);
+      if (optA && optB) {
+        optA.classList.toggle('selected', winner === 'A');
+        optB.classList.toggle('selected', winner === 'B');
+      }
+      const st = document.getElementById(`st-pair-${pairKey}`);
+      if (st) {
+        st.style.display = 'block';
+        st.innerText = `✓ Decisão (${winner}) salva no log imutável!`;
+      }
+
+      try {
+        await fetch('/api/title_review/pairwise', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        await loadMetrics();
+      } catch (err) {
+        console.error('Erro na comparação:', err);
+      }
+    }
+
+    // Initial load
+    loadData();
+  </script>
+</body>
+</html>

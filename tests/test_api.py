@@ -83,12 +83,28 @@ def client(tmp_path):
     with open(decisions_file, "w", encoding="utf-8") as f:
         json.dump(dummy_doc, f)
 
+    jobs_dir = tmp_path / "jobs"
+    job_dir = jobs_dir / "job_api_test"
+    (job_dir / "analysis").mkdir(parents=True, exist_ok=True)
+    (job_dir / "input_original.mp4").write_bytes(b"sample")
+    with open(job_dir / "analysis" / "decisions.json", "w", encoding="utf-8") as f:
+        json.dump(dummy_doc, f)
+
+    import video_editor.server.app
+    import video_editor.core.job_manager
+    import video_editor.core.security
+    mp = pytest.MonkeyPatch()
+    mp.setattr(video_editor.server.app, "JOBS_DIR", jobs_dir)
+    mp.setattr(video_editor.core.job_manager, "JOBS_DIR", jobs_dir)
+    mp.setattr(video_editor.core.security, "JOBS_DIR", jobs_dir)
+
     STATE["project_dir"] = tmp_path
     STATE["video_path"] = tmp_path / "sample.mp4"
     STATE["decisions_path"] = decisions_file
     STATE["decisions"] = dummy_doc
 
-    return TestClient(app)
+    yield TestClient(app)
+    mp.undo()
 
 def test_api_get_project(client):
     res = client.get("/api/project")
@@ -99,7 +115,7 @@ def test_api_get_project(client):
 
 def test_api_override_segment_restore_cut(client):
     # Restore segment 1 from CUT_AUTO to KEEP
-    payload = {"segment_id": 1, "action": "KEEP"}
+    payload = {"job_id": "job_api_test", "segment_id": 1, "action": "KEEP"}
     res = client.post("/api/project/override", json=payload)
     assert res.status_code == 200
     summary = res.json()["summary"]
@@ -109,7 +125,7 @@ def test_api_override_segment_restore_cut(client):
 
 def test_api_override_flag_cut(client):
     # Cut segment 2 via flag decision
-    payload = {"flag_id": "FLAG_002_1", "action": "CUT"}
+    payload = {"job_id": "job_api_test", "flag_id": "FLAG_002_1", "action": "CUT"}
     res = client.post("/api/project/override", json=payload)
     assert res.status_code == 200
     summary = res.json()["summary"]

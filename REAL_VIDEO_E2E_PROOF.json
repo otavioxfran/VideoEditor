@@ -1,0 +1,68 @@
+{
+  "proof_type": "REAL_VIDEO_E2E",
+  "timestamp": "2026-10-03T15:34:52.397922+00:00",
+  "origin": {
+    "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+    "transcript_file": "jobs\\2026-09-26_21-53-36_2026-09-30_235949\\transcript\\transcript.json",
+    "segment_ids": [
+      17
+    ],
+    "timestamp_range": "117.0s - 125.1s",
+    "exact_support_span": "E aqui eu vou ler, ou seja, desde 1981, a produtividade do trabalho cresce 0,27% ao ano em média,"
+  },
+  "claim": {
+    "claim_id": "claim_004",
+    "text": "E aqui eu vou ler, ou seja, desde 1981, a produtividade do trabalho cresce 0,27% ao ano em média,",
+    "normalized_claim": "Afirmação com métrica: 0,27% ('E aqui eu vou ler, ou seja, desde 1981, a produtividade do trabalho cr')",
+    "claim_type": "STATISTICAL",
+    "polarity": "AFFIRMATIVE",
+    "quantities": [
+      "0,27%"
+    ],
+    "entities": []
+  },
+  "search_provenance": {
+    "search_id": "search_1791041681_fd4a5437",
+    "search_query": "produtividade do trabalho brasil cresce 0,27% ao ano desde 1981",
+    "search_timestamp": "2026-10-03T15:34:41.720577+00:00",
+    "retrieval_provider": "duckduckgo_html",
+    "selected_result": {
+      "rank": 1,
+      "title": "Produtividade do trabalho no Brasil: uma análise dos resultados ...",
+      "url": "https://blogdoibre.fgv.br/posts/produtividade-do-trabalho-no-brasil-uma-analise-dos-resultados-setoriais-no-periodo-1995-2024",
+      "snippet": "Com fim do bônus demográfico, única forma de aumentar a renda per capita e gerar crescimento sustentável no Brasil nas próximas décadas será pela elevação da produtividade. Discussões sobre o tema são cada vez mais importantes."
+    }
+  },
+  "source_snapshot": {
+    "source_id": "url_produtividade_do_trabalho_no_b_0c88462b",
+    "requested_url": "https://blogdoibre.fgv.br/posts/produtividade-do-trabalho-no-brasil-uma-analise-dos-resultados-setoriais-no-periodo-1995-2024",
+    "final_url": "https://blogdoibre.fgv.br/posts/produtividade-do-trabalho-no-brasil-uma-analise-dos-resultados-setoriais-no-periodo-1995-2024",
+    "http_status": 200,
+    "content_type": "text/html",
+    "raw_size_bytes": 164436,
+    "snapshot_sha256": "ab5b52059a744a35d70a950c36aef0a4965a3430e426da192c065d1269faa4bb",
+    "total_chunks_extracted": 44
+  },
+  "retrieved_evidence_chunks": [
+    {
+      "chunk_id": "url_produtividade_do_trabalho_no_b_0c88462b_ch_4",
+      "start_offset": 732,
+      "end_offset": 1118,
+      "parser_name": "BeautifulSoup4/html.parser",
+      "parser_version": "bs4-4.15.0",
+      "parsed_text_sha256": "847fd1e727f3ddc3826bff4fa96ae24fea7e4022b30267be04ca0932045890fe",
+      "text_sample": "Além de indicadores de produtividade agregada calculados desde 1981, o Observatório da Produtividade Regis Bonelli disponibiliza indicadores de produtividade para os 12 setores das Contas Nacionais desde 1995. O Gráfico 1 mostra a evolução da produti"
+    }
+  ],
+  "grounding_judgment": {
+    "verdict": "PARTIAL",
+    "confidence": 0.75,
+    "explanation": "Corroboração parcial do contexto sem evidência conclusiva para todos os pontos da afirmação.",
+    "supporting_source_ids": [
+      "url_produtividade_do_trabalho_no_b_0c88462b"
+    ],
+    "evidence_chunk_ids": [
+      "url_produtividade_do_trabalho_no_b_0c88462b_ch_4"
+    ]
+  }
+}

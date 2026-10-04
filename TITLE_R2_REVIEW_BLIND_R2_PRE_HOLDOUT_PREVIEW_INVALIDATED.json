@@ -1,0 +1,186 @@
+{
+  "report_type": "TITLE_R2_REVIEW_BLIND",
+  "phase": "FASE_1E.2",
+  "review_round_id": "round_3_challenger_fase_1e2",
+  "review_cohort": "DETERMINISTIC_CONTEXT",
+  "generated_at": "2026-10-03T22:36:18.589898+00:00",
+  "instructions": "Fila cega Challenger para Round 2. Não expõe engine, scores, ranks, features nem manifestos.",
+  "total_candidates": 25,
+  "blind_review_queue": [
+    {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "candidate_id": "cand_0101",
+      "title": "Quem Paga Quando Banco Master Para de Funcionar?",
+      "angle": "HUMAN_CONFLICT",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "candidate_id": "cand_0102",
+      "title": "A Merda de Banco Master Sem Enrolação",
+      "angle": "OBSERVAÇÃO_DEADPAN",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "candidate_id": "cand_0103",
+      "title": "Por Que é Tão Difícil Resolver Banco Master?",
+      "angle": "PERGUNTA_PROVOCADORA",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "candidate_id": "cand_0104",
+      "title": "Como Banco Master Chegou a Esse Ponto?",
+      "angle": "PERGUNTA_PROVOCADORA",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "candidate_id": "cand_0105",
+      "title": "Por Que Todo Mundo Finge Que Entende Banco Master?",
+      "angle": "HUMAN_CONFLICT",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "candidate_id": "cand_0106",
+      "title": "Todo Mundo Quer o Resultado de Produtividade, Mas Ninguém Quer o Custo",
+      "angle": "CONTRADIÇÃO",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "candidate_id": "cand_0107",
+      "title": "Quem Paga Quando Produtividade Para de Funcionar?",
+      "angle": "HUMAN_CONFLICT",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "candidate_id": "cand_0108",
+      "title": "O Que Acontece Se Ninguém Parar Produtividade?",
+      "angle": "PERGUNTA_PROVOCADORA",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "candidate_id": "cand_0109",
+      "title": "A Merda de Produtividade Sem Enrolação",
+      "angle": "OBSERVAÇÃO_DEADPAN",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "candidate_id": "cand_0110",
+      "title": "Alguém Realmente Ganha Com Produtividade?",
+      "angle": "PERGUNTA_PROVOCADORA",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "candidate_id": "cand_0111",
+      "title": "Quem Paga Quando Enriquecimento Rápido Para de Funcionar?",
+      "angle": "HUMAN_CONFLICT",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "candidate_id": "cand_0112",
+      "title": "Por Que Todo Mundo Finge Que Entende Enriquecimento Rápido?",
+      "angle": "HUMAN_CONFLICT",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "candidate_id": "cand_0113",
+      "title": "A Merda de Enriquecimento Rápido Sem Enrolação",
+      "angle": "OBSERVAÇÃO_DEADPAN",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "candidate_id": "cand_0114",
+      "title": "Todo Mundo Quer o Resultado de Enriquecimento Rápido, Mas Ninguém Quer o Custo",
+      "angle": "CONTRADIÇÃO",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "candidate_id": "cand_0115",
+      "title": "Trabalhar Mais Pra Ganhar Menos Com Enriquecimento Rápido",
+      "angle": "CONTRADIÇÃO",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "candidate_id": "cand_0116",
+      "title": "Todo Mundo Quer o Resultado de Apostas, Mas Ninguém Quer o Custo",
+      "angle": "CONTRADIÇÃO",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "candidate_id": "cand_0117",
+      "title": "Quem Paga Quando Apostas Para de Funcionar?",
+      "angle": "HUMAN_CONFLICT",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "candidate_id": "cand_0118",
+      "title": "Por Que Todo Mundo Finge Que Entende Apostas?",
+      "angle": "HUMAN_CONFLICT",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "candidate_id": "cand_0119",
+      "title": "A Merda de Apostas Sem Enrolação",
+      "angle": "OBSERVAÇÃO_DEADPAN",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "candidate_id": "cand_0120",
+      "title": "O Que Acontece Se Ninguém Parar Apostas?",
+      "angle": "PERGUNTA_PROVOCADORA",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "candidate_id": "cand_0121",
+      "title": "Todo Mundo Quer o Resultado de Comunicação, Mas Ninguém Quer o Custo",
+      "angle": "CONTRADIÇÃO",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "candidate_id": "cand_0122",
+      "title": "Quem Paga Quando Comunicação Para de Funcionar?",
+      "angle": "HUMAN_CONFLICT",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "candidate_id": "cand_0123",
+      "title": "Por Que Todo Mundo Finge Que Entende Comunicação?",
+      "angle": "HUMAN_CONFLICT",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "candidate_id": "cand_0124",
+      "title": "A Merda de Comunicação Sem Enrolação",
+      "angle": "OBSERVAÇÃO_DEADPAN",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    },
+    {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "candidate_id": "cand_0125",
+      "title": "O Que Acontece Se Ninguém Parar Comunicação?",
+      "angle": "PERGUNTA_PROVOCADORA",
+      "review_round_id": "round_3_challenger_fase_1e2"
+    }
+  ]
+}

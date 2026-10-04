@@ -43,6 +43,7 @@ class AmbiguityStatus(str, Enum):
     NEEDS_CONTEXT = "NEEDS_CONTEXT"
     ENTITY_AMBIGUOUS = "ENTITY_AMBIGUOUS"
     CLAIM_MAPPING_AMBIGUOUS = "CLAIM_MAPPING_AMBIGUOUS"
+    AMBIGUOUS_CLAIM_LINK = "AMBIGUOUS_CLAIM_LINK"
 
 class TargetInfo(BaseModel):
     """Identifies the entity or person targeted by an utterance with coreference resolution."""

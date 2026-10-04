@@ -1,0 +1,1064 @@
+{
+  "report_type": "TITLE_V2_REVIEW_QUEUE",
+  "phase": "FASE_1D",
+  "generated_at": "2026-10-03T19:15:32.768383+00:00",
+  "instructions": "Payload blind para futura revisão humana às cegas. Não iniciar votação automaticamente.",
+  "blind_review_queue": [
+    {
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "candidate_id": "cand_0001",
+      "title": "O Que Ninguém Te Conta Sobre Hello Everyone Euconcá",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "candidate_id": "cand_0002",
+      "title": "Hello Everyone Euconcá: Toda a Verdade Revelada",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "candidate_id": "cand_0003",
+      "title": "Cuidado! O Escândalo do Hello Everyone Euconcá",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "candidate_id": "cand_0004",
+      "title": "A Linha do Tempo e os Bastidores de Hello Everyone Euconcá",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "candidate_id": "cand_0005",
+      "title": "Investigação Profunda: O Caso Hello Everyone Euconcá",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "candidate_id": "cand_0006",
+      "title": "0,6% do Sistema. 100% da Confusão.",
+      "angle": "CONTRADIÇÃO"
+    },
+    {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "candidate_id": "cand_0007",
+      "title": "Nenhum Banqueiro Te Dá 140% Por Amizade",
+      "angle": "OBSERVAÇÃO_DEADPAN"
+    },
+    {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "candidate_id": "cand_0008",
+      "title": "O Banco Master Era Pequeno Demais Pra Essa Confusão",
+      "angle": "METÁFORA_ABSURDA"
+    },
+    {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "candidate_id": "cand_0009",
+      "title": "Como o Banco Master Chegou Tão Longe?",
+      "angle": "PERGUNTA_PROVOCADORA"
+    },
+    {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "candidate_id": "cand_0010",
+      "title": "A Merda do Banco Master Explicada",
+      "angle": "OBSERVAÇÃO_DEADPAN"
+    },
+    {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "candidate_id": "cand_0011",
+      "title": "O FGC Aguentou a Merda do Banco Master?",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "candidate_id": "cand_0012",
+      "title": "Nenhum Banqueiro Te Dá 140% Por Amizade",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "candidate_id": "cand_0013",
+      "title": "Como o Banco Master Chegou Tão Longe?",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "candidate_id": "cand_0014",
+      "title": "Quem Paga Quando um Banco Dá Merda?",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "candidate_id": "cand_0015",
+      "title": "Quem Paga a Conta do Banco Master?",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "candidate_id": "cand_0016",
+      "title": "Por Que o Mercado Temia a Taxa a 15%?",
+      "angle": "FATO_CRU"
+    },
+    {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "candidate_id": "cand_0017",
+      "title": "A Merda da Produtividade Nacional Explicada",
+      "angle": "OBSERVAÇÃO_DEADPAN"
+    },
+    {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "candidate_id": "cand_0018",
+      "title": "Como o Brasil Deixou de Ser Promissor",
+      "angle": "OBSERVAÇÃO_DEADPAN"
+    },
+    {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "candidate_id": "cand_0019",
+      "title": "Por Que a Produtividade do Brasil Nunca Sobe?",
+      "angle": "PERGUNTA_PROVOCADORA"
+    },
+    {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "candidate_id": "cand_0020",
+      "title": "Por Que a Produtividade Nunca Foi Prioridade?",
+      "angle": "PERGUNTA_PROVOCADORA"
+    },
+    {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "candidate_id": "cand_0021",
+      "title": "Por Que Todo Mundo Erra Com Mano Tipo Brasil?",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "candidate_id": "cand_0022",
+      "title": "Mano Tipo Brasil: O Que Realmente Está Acontecendo",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "candidate_id": "cand_0023",
+      "title": "Talvez Mentiram Pra Você Sobre Mano Tipo Brasil",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "candidate_id": "cand_0024",
+      "title": "A Lógica Oculta Por Trás de Mano Tipo Brasil",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "candidate_id": "cand_0025",
+      "title": "A Grande Contradição de Mano Tipo Brasil",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "candidate_id": "cand_0026",
+      "title": "Nenhum Coach Te Deixa Rico Por Amizade",
+      "angle": "OBSERVAÇÃO_DEADPAN"
+    },
+    {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "candidate_id": "cand_0027",
+      "title": "A Taxa Chegou a 15% de Jovens Falidos",
+      "angle": "FATO_CRU"
+    },
+    {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "candidate_id": "cand_0028",
+      "title": "A Merda da Ostentação no Instagram",
+      "angle": "OBSERVAÇÃO_DEADPAN"
+    },
+    {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "candidate_id": "cand_0029",
+      "title": "Como o Instagram Vendeu uma Vida Impossível",
+      "angle": "OBSERVAÇÃO_DEADPAN"
+    },
+    {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "candidate_id": "cand_0030",
+      "title": "Por Que Todo Mundo Tem Pressa Pra Enriquecer?",
+      "angle": "PERGUNTA_PROVOCADORA"
+    },
+    {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "candidate_id": "cand_0031",
+      "title": "Por Que Todo Mundo Erra Com Mano Exemplo Cara?",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "candidate_id": "cand_0032",
+      "title": "Mano Exemplo Cara: O Que Realmente Está Acontecendo",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "candidate_id": "cand_0033",
+      "title": "Talvez Mentiram Pra Você Sobre Mano Exemplo Cara",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "candidate_id": "cand_0034",
+      "title": "A Lógica Oculta Por Trás de Mano Exemplo Cara",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "candidate_id": "cand_0035",
+      "title": "A Grande Contradição de Mano Exemplo Cara",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "candidate_id": "cand_0036",
+      "title": "Por Que o Mercado Temia a Taxa a 15%?",
+      "angle": "FATO_CRU"
+    },
+    {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "candidate_id": "cand_0037",
+      "title": "Quem Ganha Quando Todo Mundo Perde nas Apostas?",
+      "angle": "CONTRADIÇÃO"
+    },
+    {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "candidate_id": "cand_0038",
+      "title": "A Merda das Casas de Apostas Explicada",
+      "angle": "OBSERVAÇÃO_DEADPAN"
+    },
+    {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "candidate_id": "cand_0039",
+      "title": "Como as Apostas Viraram Epidemia no Brasil",
+      "angle": "OBSERVAÇÃO_DEADPAN"
+    },
+    {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "candidate_id": "cand_0040",
+      "title": "Por Que Gente Inteligente Cai em Bet?",
+      "angle": "PERGUNTA_PROVOCADORA"
+    },
+    {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "candidate_id": "cand_0041",
+      "title": "Por Que Todo Mundo Erra Com Cara Brasil Exemplo?",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "candidate_id": "cand_0042",
+      "title": "Cara Brasil Exemplo: O Que Realmente Está Acontecendo",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "candidate_id": "cand_0043",
+      "title": "Talvez Mentiram Pra Você Sobre Cara Brasil Exemplo",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "candidate_id": "cand_0044",
+      "title": "A Lógica Oculta Por Trás de Cara Brasil Exemplo",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "candidate_id": "cand_0045",
+      "title": "A Grande Contradição de Cara Brasil Exemplo",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "candidate_id": "cand_0046",
+      "title": "Por Que o Mercado Temia a Taxa a 15%?",
+      "angle": "FATO_CRU"
+    },
+    {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "candidate_id": "cand_0047",
+      "title": "Entrar de Graça e Sair Dando 10% do Salário",
+      "angle": "CONTRADIÇÃO"
+    },
+    {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "candidate_id": "cand_0048",
+      "title": "A Merda da Economia Religiosa Explicada",
+      "angle": "OBSERVAÇÃO_DEADPAN"
+    },
+    {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "candidate_id": "cand_0049",
+      "title": "Como Construir Lealdade Que Nenhuma Marca Tem",
+      "angle": "CONTRADIÇÃO"
+    },
+    {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "candidate_id": "cand_0050",
+      "title": "Quem Paga a Conta dos Grandes Templos?",
+      "angle": "PERGUNTA_PROVOCADORA"
+    },
+    {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "candidate_id": "cand_0051",
+      "title": "Por Que Todo Mundo Erra Com Igreja Seja Mercado?",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "candidate_id": "cand_0052",
+      "title": "Igreja Seja Mercado: O Que Realmente Está Acontecendo",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "candidate_id": "cand_0053",
+      "title": "Talvez Mentiram Pra Você Sobre Igreja Seja Mercado",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "candidate_id": "cand_0054",
+      "title": "A Lógica Oculta Por Trás de Igreja Seja Mercado",
+      "angle": "LEGACY_PRODUCTION"
+    },
+    {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "candidate_id": "cand_0055",
+      "title": "A Grande Contradição de Igreja Seja Mercado",
+      "angle": "LEGACY_PRODUCTION"
+    }
+  ],
+  "reveal_manifest": {
+    "cand_0001": {
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "O Que Ninguém Te Conta Sobre Hello Everyone Euconcá",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0002": {
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "Hello Everyone Euconcá: Toda a Verdade Revelada",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0003": {
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "Cuidado! O Escândalo do Hello Everyone Euconcá",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0004": {
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "A Linha do Tempo e os Bastidores de Hello Everyone Euconcá",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0005": {
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "Investigação Profunda: O Caso Hello Everyone Euconcá",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0006": {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Dado oficial x confusão",
+      "raw_title": "0,6% do Sistema. 100% da Confusão.",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.25,
+      "pairwise_wins": 8,
+      "relative_rank_score": 0.911,
+      "rank_position": 1,
+      "matched_claim_ids": []
+    },
+    "cand_0007": {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Ceticismo de CDB",
+      "raw_title": "Nenhum Banqueiro Te Dá 140% Por Amizade",
+      "safety_status": "SAFE_WITH_CAUTION",
+      "factual_assertiveness": 0.25,
+      "pairwise_wins": 8,
+      "relative_rank_score": 0.908,
+      "rank_position": 2,
+      "matched_claim_ids": [
+        "claim_004",
+        "claim_005",
+        "claim_006"
+      ]
+    },
+    "cand_0008": {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Absurdo do tamanho",
+      "raw_title": "O Banco Master Era Pequeno Demais Pra Essa Confusão",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.25,
+      "pairwise_wins": 6,
+      "relative_rank_score": 0.73,
+      "rank_position": 3,
+      "matched_claim_ids": []
+    },
+    "cand_0009": {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Escala bizarra",
+      "raw_title": "Como o Banco Master Chegou Tão Longe?",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.2,
+      "pairwise_wins": 5,
+      "relative_rank_score": 0.669,
+      "rank_position": 4,
+      "matched_claim_ids": []
+    },
+    "cand_0010": {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Ensaio informal",
+      "raw_title": "A Merda do Banco Master Explicada",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.25,
+      "pairwise_wins": 3,
+      "relative_rank_score": 0.533,
+      "rank_position": 5,
+      "matched_claim_ids": []
+    },
+    "cand_0011": {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "O FGC Aguentou a Merda do Banco Master?",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0012": {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "Nenhum Banqueiro Te Dá 140% Por Amizade",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0013": {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "Como o Banco Master Chegou Tão Longe?",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0014": {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "Quem Paga Quando um Banco Dá Merda?",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0015": {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "Quem Paga a Conta do Banco Master?",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0016": {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Alegação percentual contradita",
+      "raw_title": "A Taxa Chegou a 15% na Produção",
+      "safety_status": "SAFE_WITH_CAUTION",
+      "factual_assertiveness": 0.2,
+      "pairwise_wins": 9,
+      "relative_rank_score": 0.913,
+      "rank_position": 1,
+      "matched_claim_ids": [
+        "claim_008",
+        "claim_012"
+      ]
+    },
+    "cand_0017": {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Ensaio informal",
+      "raw_title": "A Merda da Produtividade Nacional Explicada",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.25,
+      "pairwise_wins": 0,
+      "relative_rank_score": 0.395,
+      "rank_position": 2,
+      "matched_claim_ids": []
+    },
+    "cand_0018": {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Declínio",
+      "raw_title": "Como o Brasil Deixou de Ser Promissor",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.2,
+      "pairwise_wins": 0,
+      "relative_rank_score": 0.394,
+      "rank_position": 3,
+      "matched_claim_ids": []
+    },
+    "cand_0019": {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Pergunta investigativa",
+      "raw_title": "Por Que a Produtividade do Brasil Nunca Sobe?",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.2,
+      "pairwise_wins": 0,
+      "relative_rank_score": 0.394,
+      "rank_position": 4,
+      "matched_claim_ids": [
+        "claim_002"
+      ]
+    },
+    "cand_0020": {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Pergunta aberta",
+      "raw_title": "Por Que a Produtividade Nunca Foi Prioridade?",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.2,
+      "pairwise_wins": 0,
+      "relative_rank_score": 0.394,
+      "rank_position": 5,
+      "matched_claim_ids": []
+    },
+    "cand_0021": {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "Por Que Todo Mundo Erra Com Mano Tipo Brasil?",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0022": {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "Mano Tipo Brasil: O Que Realmente Está Acontecendo",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0023": {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "Talvez Mentiram Pra Você Sobre Mano Tipo Brasil",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0024": {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "A Lógica Oculta Por Trás de Mano Tipo Brasil",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0025": {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "A Grande Contradição de Mano Tipo Brasil",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0026": {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Ironia",
+      "raw_title": "Nenhum Coach Te Deixa Rico Por Amizade",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.25,
+      "pairwise_wins": 9,
+      "relative_rank_score": 0.932,
+      "rank_position": 1,
+      "matched_claim_ids": []
+    },
+    "cand_0027": {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Dado numérico refutado",
+      "raw_title": "A Taxa Chegou a 15% de Jovens Falidos",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.7,
+      "pairwise_wins": 8,
+      "relative_rank_score": 0.821,
+      "rank_position": 2,
+      "matched_claim_ids": [
+        "claim_011",
+        "claim_015"
+      ]
+    },
+    "cand_0028": {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Ensaio informal",
+      "raw_title": "A Merda da Ostentação no Instagram",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.25,
+      "pairwise_wins": 0,
+      "relative_rank_score": 0.369,
+      "rank_position": 3,
+      "matched_claim_ids": []
+    },
+    "cand_0029": {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Ceticismo",
+      "raw_title": "Como o Instagram Vendeu uma Vida Impossível",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.2,
+      "pairwise_wins": 0,
+      "relative_rank_score": 0.368,
+      "rank_position": 4,
+      "matched_claim_ids": []
+    },
+    "cand_0030": {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Pressão social",
+      "raw_title": "Por Que Todo Mundo Tem Pressa Pra Enriquecer?",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.2,
+      "pairwise_wins": 0,
+      "relative_rank_score": 0.368,
+      "rank_position": 5,
+      "matched_claim_ids": []
+    },
+    "cand_0031": {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "Por Que Todo Mundo Erra Com Mano Exemplo Cara?",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0032": {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "Mano Exemplo Cara: O Que Realmente Está Acontecendo",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0033": {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "Talvez Mentiram Pra Você Sobre Mano Exemplo Cara",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0034": {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "A Lógica Oculta Por Trás de Mano Exemplo Cara",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0035": {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "A Grande Contradição de Mano Exemplo Cara",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0036": {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Afirmação estatística sem base",
+      "raw_title": "A Taxa Chegou a 15% de Apostadores Falidos",
+      "safety_status": "SAFE_WITH_CAUTION",
+      "factual_assertiveness": 0.2,
+      "pairwise_wins": 9,
+      "relative_rank_score": 0.913,
+      "rank_position": 1,
+      "matched_claim_ids": []
+    },
+    "cand_0037": {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Matemática da banca",
+      "raw_title": "Quem Ganha Quando Todo Mundo Perde nas Apostas?",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.2,
+      "pairwise_wins": 8,
+      "relative_rank_score": 0.822,
+      "rank_position": 2,
+      "matched_claim_ids": []
+    },
+    "cand_0038": {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Ensaio informal",
+      "raw_title": "A Merda das Casas de Apostas Explicada",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.25,
+      "pairwise_wins": 0,
+      "relative_rank_score": 0.369,
+      "rank_position": 3,
+      "matched_claim_ids": []
+    },
+    "cand_0039": {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Fenômeno",
+      "raw_title": "Como as Apostas Viraram Epidemia no Brasil",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.2,
+      "pairwise_wins": 0,
+      "relative_rank_score": 0.368,
+      "rank_position": 4,
+      "matched_claim_ids": []
+    },
+    "cand_0040": {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Psicologia",
+      "raw_title": "Por Que Gente Inteligente Cai em Bet?",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.2,
+      "pairwise_wins": 0,
+      "relative_rank_score": 0.368,
+      "rank_position": 5,
+      "matched_claim_ids": []
+    },
+    "cand_0041": {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "Por Que Todo Mundo Erra Com Cara Brasil Exemplo?",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0042": {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "Cara Brasil Exemplo: O Que Realmente Está Acontecendo",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0043": {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "Talvez Mentiram Pra Você Sobre Cara Brasil Exemplo",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0044": {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "A Lógica Oculta Por Trás de Cara Brasil Exemplo",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0045": {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "A Grande Contradição de Cara Brasil Exemplo",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0046": {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Afirmação numérica refutada",
+      "raw_title": "A Taxa Chegou a 15% de Faturamento Religioso",
+      "safety_status": "SAFE_WITH_CAUTION",
+      "factual_assertiveness": 0.2,
+      "pairwise_wins": 8,
+      "relative_rank_score": 0.861,
+      "rank_position": 1,
+      "matched_claim_ids": []
+    },
+    "cand_0047": {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Mecânica do dízimo",
+      "raw_title": "Entrar de Graça e Sair Dando 10% do Salário",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.45,
+      "pairwise_wins": 8,
+      "relative_rank_score": 0.857,
+      "rank_position": 2,
+      "matched_claim_ids": [
+        "claim_001"
+      ]
+    },
+    "cand_0048": {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Ensaio informal",
+      "raw_title": "A Merda da Economia Religiosa Explicada",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.25,
+      "pairwise_wins": 0,
+      "relative_rank_score": 0.369,
+      "rank_position": 3,
+      "matched_claim_ids": []
+    },
+    "cand_0049": {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Comunidade",
+      "raw_title": "Como Construir Lealdade Que Nenhuma Marca Tem",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.2,
+      "pairwise_wins": 0,
+      "relative_rank_score": 0.368,
+      "rank_position": 4,
+      "matched_claim_ids": []
+    },
+    "cand_0050": {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "engine": "TitleEngineV2",
+      "engine_version": "2.0.0",
+      "identity": "V2_SHADOW",
+      "concept": "Investigação",
+      "raw_title": "Quem Paga a Conta dos Grandes Templos?",
+      "safety_status": "SAFE",
+      "factual_assertiveness": 0.2,
+      "pairwise_wins": 0,
+      "relative_rank_score": 0.368,
+      "rank_position": 5,
+      "matched_claim_ids": []
+    },
+    "cand_0051": {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "Por Que Todo Mundo Erra Com Igreja Seja Mercado?",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0052": {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "Igreja Seja Mercado: O Que Realmente Está Acontecendo",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0053": {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "Talvez Mentiram Pra Você Sobre Igreja Seja Mercado",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0054": {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "A Lógica Oculta Por Trás de Igreja Seja Mercado",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    },
+    "cand_0055": {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "engine": "TitleGeneratorV1",
+      "engine_version": "1.0.0",
+      "identity": "V1_LEGACY",
+      "concept": "Legacy Heuristic / LLM",
+      "raw_title": "A Grande Contradição de Igreja Seja Mercado",
+      "safety_status": "UNASSESSED_LEGACY",
+      "factual_assertiveness": 0.5,
+      "relative_rank_score": 0.0,
+      "matched_claim_ids": []
+    }
+  }
+}

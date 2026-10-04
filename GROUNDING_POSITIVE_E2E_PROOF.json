@@ -1,0 +1,60 @@
+{
+  "proof_type": "INFRASTRUCTURE_E2E",
+  "timestamp": "2026-10-03T15:17:06.212488+00:00",
+  "claim": {
+    "id": "claim_pos_001",
+    "text": "O Fundo Garantidor de Créditos é uma associação civil sem fins lucrativos de direito privado que administra mecanismo de proteção.",
+    "normalized_claim": "Fundo Garantidor de Créditos é associação civil sem fins lucrativos de direito privado que administra mecanismo de proteção",
+    "entities": [
+      "Fundo Garantidor de Créditos",
+      "FGC"
+    ],
+    "support_span": "O Fundo Garantidor de Créditos é uma associação civil sem fins lucrativos de direito privado."
+  },
+  "search_provenance": {
+    "search_id": "search_1791040620_be1efb5f",
+    "search_query": "Fundo Garantidor de Créditos associação civil sem fins lucrativos",
+    "search_timestamp": "2026-10-03T15:17:00.323628+00:00",
+    "retrieval_provider": "duckduckgo_html",
+    "total_results": 3,
+    "selected_result": {
+      "rank": 1,
+      "title": "Fundo Garantidor de Créditos - Wikipédia, a enciclopédia livre",
+      "url": "https://pt.wikipedia.org/wiki/Fundo_Garantidor_de_Cr%C3%A9ditos",
+      "snippet": "Fundo Garantidor de Créditos (FGC) constitui-se em uma associação civil sem fins lucrativos, com personalidade jurídica de direito privado do Brasil, que administra um mecanismo de proteção aos correntistas, poupadores e investidores, permitindo recuperar, até um limite máximo determinado, os depósitos ou créditos mantidos em ..."
+    }
+  },
+  "source_snapshot": {
+    "source_id": "url_fundo_garantidor_de_cr_ditos_w_666bdcf7",
+    "requested_url": "https://pt.wikipedia.org/wiki/Fundo_Garantidor_de_Cr%C3%A9ditos",
+    "final_url": "https://pt.wikipedia.org/wiki/Fundo_Garantidor_de_Cr%C3%A9ditos",
+    "http_status": 200,
+    "content_type": "text/html",
+    "raw_size_bytes": 227789,
+    "snapshot_sha256": "3a85bd0432c3de275d1d1213a5f8a6ee589cac1df5849d0a75584b1d1487f958",
+    "total_chunks_extracted": 101
+  },
+  "retrieved_evidence_chunks": [
+    {
+      "chunk_id": "url_fundo_garantidor_de_cr_ditos_w_666bdcf7_ch_1",
+      "start_offset": 0,
+      "end_offset": 395,
+      "parser_name": "BeautifulSoup4/html.parser",
+      "parser_version": "bs4-4.15.0",
+      "parsed_text_sha256": "cc4eb3ed1426031a60ceb54e82e88a16844e32a03d099dd06ae793b9b3ddf0d4",
+      "text_sample": "Fundo Garantidor de Créditos (FGC) constitui-se em uma  associação civil sem fins lucrativos, com personalidade jurídica de direito privado do Brasil, que administra um mecanismo de proteção aos correntistas, poupadores e investidores, permitindo rec"
+    }
+  ],
+  "grounding_judgment": {
+    "verdict": "SUPPORTED",
+    "confidence": 0.9,
+    "explanation": "Evidência documental com alta sobreposição (100%) corrobora a afirmação.",
+    "supporting_source_ids": [
+      "url_fundo_garantidor_de_cr_ditos_w_666bdcf7"
+    ],
+    "supporting_chunk_ids": [
+      "url_fundo_garantidor_de_cr_ditos_w_666bdcf7_ch_1"
+    ],
+    "contradicting_source_ids": []
+  }
+}

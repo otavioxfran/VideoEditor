@@ -1,0 +1,28 @@
+{
+  "manifest_name": "TITLE_R2_HOLDOUT_MANIFEST",
+  "generated_at": "2026-10-03T22:29:45.000000+00:00",
+  "status": "NO_ELIGIBLE_REAL_HOLDOUT",
+  "selection_policy": "Holdouts must be real jobs not in Round 1, not fixtures, with valid transcript and minimum upstream artifacts (video_context, claims, grounding_results). Selection must occur before generation without observing title quality.",
+  "audited_jobs": {
+    "2026-09-26_23-02-28_2026-09-30_214648": {
+      "is_fixture": false,
+      "in_round_1": false,
+      "has_transcript": true,
+      "has_video_context": false,
+      "has_claims": false,
+      "has_grounding_results": false,
+      "verdict": "NOT_ELIGIBLE_MISSING_UPSTREAM_ARTIFACTS"
+    },
+    "2026-09-26_23-13-07_2026-09-30_234813": {
+      "is_fixture": false,
+      "in_round_1": false,
+      "has_transcript": true,
+      "has_video_context": false,
+      "has_claims": false,
+      "has_grounding_results": false,
+      "verdict": "NOT_ELIGIBLE_MISSING_UPSTREAM_ARTIFACTS"
+    }
+  },
+  "selected_holdout_jobs": [],
+  "rationale": "Only two non-Round-1 real job directories exist in jobs/. Both lack analysis/video_context.json, analysis/claims.json, and analysis/grounding_results.json. Per Section 12 directives, reporting NO_ELIGIBLE_REAL_HOLDOUT with zero synthesized jobs."
+}

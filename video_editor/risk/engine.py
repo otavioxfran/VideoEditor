@@ -1,5 +1,7 @@
 import re
+import json
 import logging
+from pathlib import Path
 from typing import List, Dict, Any, Optional, Tuple
 from config.settings import load_rule_file
 from video_editor.analyzer.base import SegmentCategory, RiskLevel, Flag
@@ -9,7 +11,8 @@ from video_editor.risk.schema import (
 from video_editor.risk.candidate_filter import RiskCandidateFilter
 from video_editor.title.implication_analyzer import FactualImplicationAnalyzer
 from video_editor.brain.schema import VideoContextDoc
-from video_editor.grounding.schema import ClaimItem, VerificationStatus
+from video_editor.grounding.schema import ClaimItem, VerificationStatus, GroundingVerdict
+from video_editor.risk.factual_adapter import RiskFactualContextAdapter, RiskFactualContext
 
 logger = logging.getLogger(__name__)
 
@@ -706,14 +709,17 @@ class RiskEngineV2:
     def assess_segment(
         self,
         segment: Dict[str, Any],
-        context_window: Dict[str, Any],
+        context_window: Optional[Dict[str, Any]] = None,
         video_context: Optional[VideoContextDoc] = None,
-        claims: Optional[List[ClaimItem]] = None
+        claims: Optional[List[ClaimItem]] = None,
+        factual_adapter: Optional[RiskFactualContextAdapter] = None
     ) -> ContextualRiskAssessment:
         """
         Performs full contextual risk assessment on a candidate segment.
         Reuses FactualImplicationAnalyzer and ClaimLedger without isolated keyword triggers.
+        Supports shadow execution with RiskFactualContextAdapter for factual grounding integration.
         """
+        context_window = context_window or {}
         text = segment.get("transcript", "")
         start_time = segment.get("start_time", 0.0)
         end_time = segment.get("end_time", 0.0)
@@ -723,12 +729,39 @@ class RiskEngineV2:
         target = self.resolve_coreference(text, context_window, video_context=video_context)
 
         # 2. Map to ClaimLedger using Target to verify entity compatibility
-        claim, claim_mapping_conf, mapping_ambiguity = self.map_claim(
-            segment, context_window=context_window, target=target, claims=claims
-        )
-        grounding_status = claim.verification_status.value if claim else None
-        grounding_notes = claim.grounding_notes if claim else None
-        claim_id = claim.id if claim else None
+        factual_context: Optional[RiskFactualContext] = None
+        adjudication_mode: Optional[str] = None
+        evidence_chunk_ids: List[str] = []
+        provenance_valid: bool = True
+        factual_context_mode: Optional[str] = None
+        is_stale: bool = False
+
+        if factual_adapter is not None:
+            factual_context, claim_mapping_conf, mapping_ambiguity = factual_adapter.link_segment(
+                segment, context_window=context_window, target=target
+            )
+            claim = None
+            if factual_context:
+                claim_id = factual_context.claim_id
+                grounding_status = factual_context.grounding_verdict.value if factual_context.grounding_verdict else None
+                grounding_notes = factual_context.reasoning_summary
+                adjudication_mode = factual_context.adjudication_mode
+                evidence_chunk_ids = factual_context.evidence_chunk_ids
+                provenance_valid = factual_context.provenance_valid
+                factual_context_mode = factual_context.factual_context_mode
+                is_stale = factual_context.is_stale
+            else:
+                claim_id = None
+                grounding_status = None
+                grounding_notes = None
+                factual_context_mode = "UNAVAILABLE"
+        else:
+            claim, claim_mapping_conf, mapping_ambiguity = self.map_claim(
+                segment, context_window=context_window, target=target, claims=claims
+            )
+            grounding_status = claim.verification_status.value if claim else None
+            grounding_notes = claim.grounding_notes if claim else None
+            claim_id = claim.id if claim else None
 
         # 3. Identify discourse function
         discourse = self.classify_discourse(text, context_window, claim=claim)
@@ -740,6 +773,8 @@ class RiskEngineV2:
         amb_status = AmbiguityStatus.CLEAR
         if target.antecedent_confidence < 0.70:
             amb_status = AmbiguityStatus.ENTITY_AMBIGUOUS
+        elif mapping_ambiguity == AmbiguityStatus.AMBIGUOUS_CLAIM_LINK or mapping_ambiguity == AmbiguityStatus.AMBIGUOUS_CLAIM_LINK.value:
+            amb_status = AmbiguityStatus.AMBIGUOUS_CLAIM_LINK
         elif mapping_ambiguity in [AmbiguityStatus.ENTITY_AMBIGUOUS.value, AmbiguityStatus.CLAIM_MAPPING_AMBIGUOUS.value]:
             amb_status = AmbiguityStatus(mapping_ambiguity)
         elif discourse == DiscourseType.OTHER and len(text.split()) < 3:
@@ -762,7 +797,7 @@ class RiskEngineV2:
             classification_confidence=0.85 if amb_status == AmbiguityStatus.CLEAR else 0.55,
             entity_confidence=target.antecedent_confidence,
             claim_mapping_confidence=claim_mapping_conf,
-            grounding_confidence=0.90 if claim else 0.50
+            grounding_confidence=0.90 if (claim or factual_context) else 0.50
         )
 
         flags: List[Flag] = []
@@ -774,9 +809,11 @@ class RiskEngineV2:
             flag_counter += 1
 
             amb_tag = f" [AMBIGUIDADE: {assessment.ambiguity_status.value}]" if assessment.ambiguity_status and assessment.ambiguity_status != AmbiguityStatus.CLEAR else ""
+            stale_tag = " [GROUNDING_STALE]" if is_stale else ""
+            mode_tag = f" [ADJUDICATION: {adjudication_mode}]" if adjudication_mode else ""
             formatted_reason = reason if "[TIPO:" in reason else (
                 f"[TIPO: {discourse.value}] [ALVO: {target.target_text or 'N/A'}] [ASSERTION: {assertion.value}] "
-                f"[GROUNDING: {grounding_status or 'N/A'}]{amb_tag} [REVISÃO: {cat.value}] - MOTIVO: {reason}"
+                f"[GROUNDING: {grounding_status or 'N/A'}]{amb_tag}{stale_tag}{mode_tag} [REVISÃO: {cat.value}] - MOTIVO: {reason}"
             )
 
             flags.append(Flag(
@@ -802,7 +839,13 @@ class RiskEngineV2:
                 classification_confidence=assessment.classification_confidence,
                 entity_confidence=assessment.entity_confidence,
                 claim_mapping_confidence=assessment.claim_mapping_confidence,
-                grounding_confidence=assessment.grounding_confidence
+                grounding_confidence=assessment.grounding_confidence,
+                grounding_artifact_id="grounding_results" if (factual_context or claim) else None,
+                grounding_verdict=grounding_status,
+                adjudication_mode=adjudication_mode,
+                evidence_chunk_ids=evidence_chunk_ids,
+                provenance_valid=provenance_valid,
+                factual_context_mode=factual_context_mode
             ))
 
         lower = text.lower()
@@ -979,7 +1022,77 @@ class RiskEngineV2:
             )
 
         # Explicit Fact Check rule for audited claims requiring source
-        if claim and claim.source_required and amb_status != AmbiguityStatus.ENTITY_AMBIGUOUS:
+        if factual_context is not None and amb_status != AmbiguityStatus.ENTITY_AMBIGUOUS and amb_status != AmbiguityStatus.AMBIGUOUS_CLAIM_LINK:
+            g_verdict = factual_context.grounding_verdict
+            if g_verdict == GroundingVerdict.CONTRADICTED:
+                assessment.fact_check_required = True
+                assessment.fact_check_risk_level = RiskLevel.HIGH
+                build_flag(
+                    cat=SegmentCategory.FACT_CHECK,
+                    r_level=RiskLevel.HIGH,
+                    reason=(
+                        f"[TIPO: {discourse.value}] [ALVO: {target.target_text or 'N/A'}] [ASSERTION: {assertion.value}] "
+                        f"[GROUNDING: CONTRADICTED] [REVISÃO: FACT_CHECK] - "
+                        f"MOTIVO: Afirmação factual contradita por fontes oficiais: {grounding_notes or 'Incompatível com documentação'}."
+                    ),
+                    action="Corrigir o dado ou remover a alegação inverídica antes da publicação."
+                )
+            elif g_verdict == GroundingVerdict.DISPUTED:
+                assessment.fact_check_required = True
+                assessment.fact_check_risk_level = RiskLevel.MEDIUM
+                build_flag(
+                    cat=SegmentCategory.FACT_CHECK,
+                    r_level=RiskLevel.MEDIUM,
+                    reason=(
+                        f"[TIPO: {discourse.value}] [ALVO: {target.target_text or 'N/A'}] [ASSERTION: {assertion.value}] "
+                        f"[GROUNDING: DISPUTED] [REVISÃO: FACT_CHECK] - "
+                        f"MOTIVO: Afirmação factual com versões divergentes nas fontes documentais independentes."
+                    ),
+                    action="Apresentar as diferentes versões com ressalva metodológica."
+                )
+            elif g_verdict == GroundingVerdict.PARTIAL:
+                assessment.fact_check_required = True
+                assessment.fact_check_risk_level = RiskLevel.MEDIUM
+                build_flag(
+                    cat=SegmentCategory.FACT_CHECK,
+                    r_level=RiskLevel.MEDIUM,
+                    reason=(
+                        f"[TIPO: {discourse.value}] [ALVO: {target.target_text or 'N/A'}] [ASSERTION: {assertion.value}] "
+                        f"[GROUNDING: PARTIAL] [REVISÃO: FACT_CHECK] - "
+                        f"MOTIVO: Afirmação factual com respaldo parcial: {grounding_notes or 'Verificação de dados específicos requerida'}."
+                    ),
+                    action="Confirmar valores ou escopos específicos nos relatórios anexos antes de veicular."
+                )
+            elif g_verdict in [GroundingVerdict.NOT_ENOUGH_EVIDENCE, GroundingVerdict.UNVERIFIED_PROVENANCE]:
+                assessment.fact_check_required = True
+                assessment.fact_check_risk_level = RiskLevel.MEDIUM
+                build_flag(
+                    cat=SegmentCategory.FACT_CHECK,
+                    r_level=RiskLevel.MEDIUM,
+                    reason=(
+                        f"[TIPO: {discourse.value}] [ALVO: {target.target_text or 'N/A'}] [ASSERTION: {assertion.value}] "
+                        f"[GROUNDING: {g_verdict.value}] [REVISÃO: FACT_CHECK] - "
+                        f"MOTIVO: Afirmação factual sem evidência suficiente nas fontes indexadas: {grounding_notes or 'Requer fonte primária'}."
+                    ),
+                    action="Confirmar a fonte exata do número antes de publicar."
+                )
+            elif g_verdict == GroundingVerdict.SEMANTIC_REVIEW_REQUIRED:
+                assessment.fact_check_required = True
+                assessment.fact_check_risk_level = RiskLevel.MEDIUM
+                build_flag(
+                    cat=SegmentCategory.FACT_CHECK,
+                    r_level=RiskLevel.MEDIUM,
+                    reason=(
+                        f"[TIPO: {discourse.value}] [ALVO: {target.target_text or 'N/A'}] [ASSERTION: {assertion.value}] "
+                        f"[GROUNDING: SEMANTIC_REVIEW_REQUIRED] [REVISÃO: FACT_CHECK] - "
+                        f"MOTIVO: Termos da alegação presentes no documento, mas validação semântica LLM indisponível (offline/mock). Requer revisão semântica."
+                    ),
+                    action="Realizar verificação semântica humana antes da publicação."
+                )
+            elif g_verdict == GroundingVerdict.SUPPORTED:
+                # Fully supported by evidence! No fact-check flag needed for factual accuracy.
+                pass
+        elif claim and claim.source_required and amb_status != AmbiguityStatus.ENTITY_AMBIGUOUS:
             if claim.verification_status == VerificationStatus.CONTRADICTED:
                 assessment.fact_check_required = True
                 assessment.fact_check_risk_level = RiskLevel.HIGH
@@ -1031,7 +1144,10 @@ class RiskEngineV2:
             if not is_quoted_or_parody:
                 stat_match = self.stats_regex.search(text)
                 stat_term = stat_match.group(0) if stat_match else "estatística"
-                is_supported = (claim and claim.verification_status == VerificationStatus.SUPPORTED)
+                is_supported = (
+                    (factual_context and factual_context.grounding_verdict == GroundingVerdict.SUPPORTED) or
+                    (claim and claim.verification_status == VerificationStatus.SUPPORTED)
+                )
 
                 if not is_supported:
                     assessment.fact_check_required = True
@@ -1043,7 +1159,7 @@ class RiskEngineV2:
                         r_level=assessment.fact_check_risk_level,
                         reason=(
                             f"[TIPO: STATISTICAL_CLAIM] [ALVO: {target.target_text or 'Público Geral'}] [ASSERTION: {assertion.value}] "
-                            f"[GROUNDING: UNVERIFIED] [REVISÃO: FACT_CHECK] - "
+                            f"[GROUNDING: {grounding_status or 'UNVERIFIED'}] [REVISÃO: FACT_CHECK] - "
                             f"MOTIVO: Dado estatístico ou numérico ('{stat_term}') requer checagem de fonte antes da veiculação."
                         ),
                         action="Verificar se os dados estatísticos citados possuem respaldo em pesquisa ou relatório oficial."
@@ -1056,18 +1172,21 @@ class RiskEngineV2:
         self,
         segments: List[Dict[str, Any]],
         video_context: Optional[VideoContextDoc] = None,
-        claims: Optional[List[ClaimItem]] = None
+        claims: Optional[List[ClaimItem]] = None,
+        factual_adapter: Optional[RiskFactualContextAdapter] = None
     ) -> List[Flag]:
         """
         Orchestrates full risk analysis across all segments in sequence,
         constructing 5-segment context windows ([-2, +2]) for every candidate.
+        Supports passing factual_adapter for grounded evaluation.
         """
         all_flags: List[Flag] = []
         n = len(segments)
 
         for i, seg in enumerate(segments):
             # 1. Cheap pre-screen filter
-            if not self.candidate_filter.is_candidate(seg, claims=claims, video_context=video_context):
+            c_list = claims or (factual_adapter.claims if factual_adapter else None)
+            if not self.candidate_filter.is_candidate(seg, claims=c_list, video_context=video_context):
                 continue
 
             # 2. Build Context Window (previous 2, current, next 2)
@@ -1086,7 +1205,8 @@ class RiskEngineV2:
                 seg,
                 context_window=context_window,
                 video_context=video_context,
-                claims=claims
+                claims=claims,
+                factual_adapter=factual_adapter
             )
             all_flags.extend(assessment.flags)
 
@@ -1096,7 +1216,8 @@ class RiskEngineV2:
         self,
         segment: Dict[str, Any],
         video_context: Optional[VideoContextDoc] = None,
-        claims: Optional[List[ClaimItem]] = None
+        claims: Optional[List[ClaimItem]] = None,
+        factual_adapter: Optional[RiskFactualContextAdapter] = None
     ) -> List[Flag]:
         """
         Backward-compatible single segment interface.
@@ -1114,6 +1235,260 @@ class RiskEngineV2:
             segment,
             context_window=context_window,
             video_context=video_context,
-            claims=claims
+            claims=claims,
+            factual_adapter=factual_adapter
         )
         return assessment.flags
+
+    def run_shadow_comparison(
+        self,
+        segments: List[Dict[str, Any]],
+        video_context: Optional[VideoContextDoc] = None,
+        claims: Optional[List[ClaimItem]] = None,
+        factual_adapter: Optional[RiskFactualContextAdapter] = None
+    ) -> Dict[str, Any]:
+        """
+        Runs dual-pass evaluation per segment:
+        A. Baseline RiskEngine (pre-1C behavior)
+        B. Grounded RiskEngine (+ RiskFactualContextAdapter)
+        Produces audit comparison and categorizes deltas without modifying production decisions.
+        """
+        results = []
+        n = len(segments)
+
+        for i, seg in enumerate(segments):
+            context_window = {
+                "previous_2": segments[i - 2]["transcript"] if i >= 2 else None,
+                "previous_1": segments[i - 1]["transcript"] if i >= 1 else None,
+                "current": seg.get("transcript", ""),
+                "next_1": segments[i + 1]["transcript"] if i + 1 < n else None,
+                "next_2": segments[i + 2]["transcript"] if i + 2 < n else None,
+                "topic": video_context.actual_topic if video_context else None,
+                "entities": video_context.entities if video_context else []
+            }
+
+            # Baseline Pass (pure pre-1C logic)
+            base_assessment = self.assess_segment(
+                seg, context_window=context_window, video_context=video_context,
+                claims=claims, factual_adapter=None
+            )
+
+            # Grounded Pass (with adapter)
+            grounded_assessment = self.assess_segment(
+                seg, context_window=context_window, video_context=video_context,
+                claims=claims, factual_adapter=factual_adapter
+            )
+
+            base_flags = [f.category.value for f in base_assessment.flags]
+            grounded_flags = [f.category.value for f in grounded_assessment.flags]
+
+            base_levels = {f.category.value: f.risk_level.value for f in base_assessment.flags}
+            grounded_levels = {f.category.value: f.risk_level.value for f in grounded_assessment.flags}
+
+            # Compute delta types
+            delta_types = []
+            if (set(base_flags) == set(grounded_flags) and
+                base_levels == grounded_levels and
+                base_assessment.claim_id == grounded_assessment.claim_id and
+                base_assessment.ambiguity_status == grounded_assessment.ambiguity_status):
+                delta_types.append("NO_CHANGE")
+            else:
+                for f_cat in grounded_flags:
+                    if f_cat not in base_flags:
+                        delta_types.append("FLAG_ADDED")
+                for f_cat in base_flags:
+                    if f_cat not in grounded_flags:
+                        delta_types.append("FLAG_REMOVED")
+                for f_cat in set(base_flags) & set(grounded_flags):
+                    b_lvl = base_levels[f_cat]
+                    g_lvl = grounded_levels[f_cat]
+                    lvl_order = {"LOW": 1, "MEDIUM": 2, "HIGH": 3}
+                    if lvl_order.get(g_lvl, 0) > lvl_order.get(b_lvl, 0):
+                        delta_types.append("LEVEL_UP")
+                    elif lvl_order.get(g_lvl, 0) < lvl_order.get(b_lvl, 0):
+                        delta_types.append("LEVEL_DOWN")
+                if base_assessment.claim_id != grounded_assessment.claim_id:
+                    delta_types.append("CLAIM_LINK_CHANGED")
+                if base_assessment.ambiguity_status != grounded_assessment.ambiguity_status:
+                    delta_types.append("AMBIGUITY_CHANGED")
+
+            # Classification: LIKELY_IMPROVEMENT, LIKELY_REGRESSION, NEUTRAL, AMBIGUOUS
+            delta_class = "NEUTRAL"
+            if "NO_CHANGE" in delta_types:
+                delta_class = "NEUTRAL"
+            elif "FLAG_REMOVED" in delta_types and "FACT_CHECK" in base_flags and grounded_assessment.grounding_status == "SUPPORTED":
+                delta_class = "LIKELY_IMPROVEMENT"
+            elif "FLAG_ADDED" in delta_types and "FACT_CHECK" in grounded_flags and grounded_assessment.grounding_status == "CONTRADICTED":
+                delta_class = "LIKELY_IMPROVEMENT"
+            elif "AMBIGUITY_CHANGED" in delta_types and grounded_assessment.ambiguity_status == AmbiguityStatus.AMBIGUOUS_CLAIM_LINK:
+                delta_class = "LIKELY_IMPROVEMENT"
+            elif "LEVEL_DOWN" in delta_types and grounded_assessment.grounding_status == "SUPPORTED":
+                delta_class = "LIKELY_IMPROVEMENT"
+            elif "FLAG_REMOVED" in delta_types and base_assessment.legal_review_required and not grounded_assessment.legal_review_required:
+                delta_class = "AMBIGUOUS"
+            elif len(delta_types) > 0 and "NO_CHANGE" not in delta_types:
+                delta_class = "AMBIGUOUS"
+
+            results.append({
+                "segment_id": seg.get("id"),
+                "text": seg.get("transcript", ""),
+                "baseline": {
+                    "flags": base_flags,
+                    "levels": base_levels,
+                    "claim_link": base_assessment.claim_id,
+                    "reasons": [f.reason for f in base_assessment.flags]
+                },
+                "grounded": {
+                    "flags": grounded_flags,
+                    "levels": grounded_levels,
+                    "claim_link": grounded_assessment.claim_id,
+                    "grounding_verdict": grounded_assessment.grounding_status,
+                    "adjudication_mode": getattr(grounded_assessment, "adjudication_mode", None),
+                    "reasons": [f.reason for f in grounded_assessment.flags]
+                },
+                "delta": delta_types,
+                "delta_classification": delta_class
+            })
+
+        total_baseline_flags = sum(len(r["baseline"]["flags"]) for r in results)
+        total_grounded_flags = sum(len(r["grounded"]["flags"]) for r in results)
+        flags_maintained = 0
+        flags_added = 0
+        flags_removed = 0
+        severity_changed = 0
+        reason_changed = 0
+        ambiguity_changed = 0
+        claim_link_changed = 0
+        classification_counts = {
+            "LIKELY_IMPROVEMENT": 0,
+            "LIKELY_REGRESSION": 0,
+            "NEUTRAL": 0,
+            "AMBIGUOUS": 0
+        }
+
+        for r in results:
+            d_types = r.get("delta", [])
+            d_class = r.get("delta_classification", "NEUTRAL")
+            classification_counts[d_class] = classification_counts.get(d_class, 0) + 1
+
+            if "NO_CHANGE" in d_types or not d_types:
+                flags_maintained += len(r["baseline"]["flags"])
+            else:
+                if "FLAG_ADDED" in d_types:
+                    flags_added += max(0, len(r["grounded"]["flags"]) - len(r["baseline"]["flags"]))
+                if "FLAG_REMOVED" in d_types:
+                    flags_removed += max(0, len(r["baseline"]["flags"]) - len(r["grounded"]["flags"]))
+                if "LEVEL_UP" in d_types or "LEVEL_DOWN" in d_types:
+                    severity_changed += 1
+                if "REASON_CHANGED" in d_types:
+                    reason_changed += 1
+                if "AMBIGUITY_CHANGED" in d_types:
+                    ambiguity_changed += 1
+                if "CLAIM_LINK_CHANGED" in d_types:
+                    claim_link_changed += 1
+
+                common_count = min(len(r["baseline"]["flags"]), len(r["grounded"]["flags"]))
+                flags_maintained += common_count
+
+        deltas_list = [r for r in results if "NO_CHANGE" not in r.get("delta", [])]
+
+        return {
+            "total_segments": len(segments),
+            "segments_evaluated": len(results),
+            "summary": {
+                "baseline_flags_count": total_baseline_flags,
+                "grounded_flags_count": total_grounded_flags,
+                "flags_maintained": flags_maintained,
+                "flags_added": flags_added,
+                "flags_removed": flags_removed,
+                "severity_changed": severity_changed,
+                "reason_changed": reason_changed,
+                "ambiguity_changed": ambiguity_changed,
+                "claim_link_changed": claim_link_changed,
+                "delta_classification_counts": classification_counts,
+                "changed_segments_count": len(deltas_list)
+            },
+            "deltas": deltas_list,
+            "results": results
+        }
+
+    def save_risk_assessment_with_envelope(
+        self,
+        job_dir: Path,
+        shadow_results: Dict[str, Any],
+        grounded: bool = True,
+        is_shadow: bool = True,
+        output_filename: str = "risk_1c_real_shadow.json"
+    ) -> Path:
+        """
+        Saves shadow comparison to analysis/<output_filename> and registers ArtifactEnvelope in ArtifactRegistry.
+        Uses ArtifactType.RISK_SHADOW_ASSESSMENT when is_shadow=True, preserving production RISK_ASSESSMENT.
+        Derives provenance_mode strictly from upstream input artifacts.
+        """
+        from video_editor.artifacts.registry import ArtifactRegistry, compute_file_sha256, get_current_git_commit
+        from video_editor.artifacts.schema import ArtifactEnvelope, ArtifactType, ProvenanceMode, InputRef
+        from datetime import datetime, timezone
+
+        analysis_dir = job_dir / "analysis"
+        analysis_dir.mkdir(parents=True, exist_ok=True)
+        out_file = analysis_dir / output_filename
+
+        with open(out_file, "w", encoding="utf-8") as f:
+            json.dump(shadow_results, f, indent=2, ensure_ascii=False)
+
+        reg = ArtifactRegistry(job_dir)
+        content_hash = compute_file_sha256(out_file)
+
+        inputs = []
+        input_ids = ["transcript", "claims"]
+        if reg.get_envelope("video_context"):
+            input_ids.append("video_context")
+        if grounded:
+            input_ids.append("grounding_results")
+
+        prov_mode = ProvenanceMode.REAL
+        has_synthetic = False
+        has_unknown = False
+
+        for inp_id in input_ids:
+            parent_env = reg.get_envelope(inp_id)
+            if parent_env:
+                inputs.append(InputRef(
+                    artifact_id=parent_env.artifact_id,
+                    artifact_type=parent_env.artifact_type,
+                    content_hash=parent_env.content_hash
+                ))
+                if parent_env.provenance_mode == ProvenanceMode.SYNTHETIC:
+                    has_synthetic = True
+                elif parent_env.provenance_mode in (ProvenanceMode.LEGACY, ProvenanceMode.UNKNOWN):
+                    has_unknown = True
+            else:
+                has_unknown = True
+
+        if has_synthetic:
+            prov_mode = ProvenanceMode.SYNTHETIC
+        elif has_unknown:
+            prov_mode = ProvenanceMode.UNKNOWN
+        else:
+            prov_mode = ProvenanceMode.REAL
+
+        art_id = "risk_shadow_assessment" if is_shadow else "risk_assessment"
+        art_type = ArtifactType.RISK_SHADOW_ASSESSMENT if is_shadow else ArtifactType.RISK_ASSESSMENT
+
+        env = ArtifactEnvelope(
+            artifact_id=art_id,
+            artifact_type=art_type,
+            schema_version="2.1.0",
+            engine_name="RiskEngineV2",
+            engine_version="2.1.0",
+            generated_at=datetime.now(timezone.utc).isoformat(),
+            git_commit=get_current_git_commit(),
+            content_hash=content_hash,
+            relative_path=f"analysis/{output_filename}",
+            inputs=inputs,
+            provenance_mode=prov_mode
+        )
+        reg.register_artifact(env)
+        reg.save()
+        return out_file
+

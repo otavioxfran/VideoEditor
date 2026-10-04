@@ -1,0 +1,3507 @@
+{
+  "report_type": "TITLE_ATOM_PROVENANCE",
+  "phase": "FASE_1D.1",
+  "generated_at": "2026-10-03T19:45:51.822665+00:00",
+  "total_candidates_analyzed": 180,
+  "candidates": [
+    {
+      "candidate_id": "cand_5352",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_7781",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_5335",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6615",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6334",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_0593",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_9288",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6040",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_2158",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6359",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_5592",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_7292",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8446",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_3333",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_0789",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_3976",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_2715",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_4965",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_3476",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1470",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_9924",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_9545",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_3009",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_7970",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1375",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1295",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8696",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6930",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_2208",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1472",
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_7200",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Banco Master",
+        "Master"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Banco Master",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "GROUNDING_RESULT",
+          "source_id": null,
+          "is_traceable": true
+        },
+        {
+          "atom_text": "Master",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "GROUNDING_RESULT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_3774",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [
+        "100%",
+        "0,6%"
+      ],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "0,6%",
+          "atom_type": "PERCENTAGE",
+          "source_input": "NONE",
+          "source_id": null,
+          "is_traceable": false
+        },
+        {
+          "atom_text": "100%",
+          "atom_type": "PERCENTAGE",
+          "source_input": "NONE",
+          "source_id": null,
+          "is_traceable": false
+        }
+      ],
+      "has_untraceable_atoms": true,
+      "untraceable_atom_details": [
+        "'0,6%' (PERCENTAGE)",
+        "'100%' (PERCENTAGE)"
+      ]
+    },
+    {
+      "candidate_id": "cand_2767",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Banco Master",
+        "Master"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Banco Master",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "GROUNDING_RESULT",
+          "source_id": null,
+          "is_traceable": true
+        },
+        {
+          "atom_text": "Master",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "GROUNDING_RESULT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_0721",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Banco Master",
+        "Master"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Banco Master",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "GROUNDING_RESULT",
+          "source_id": null,
+          "is_traceable": true
+        },
+        {
+          "atom_text": "Master",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "GROUNDING_RESULT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_5661",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [
+        "140%"
+      ],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "140%",
+          "atom_type": "PERCENTAGE",
+          "source_input": "NONE",
+          "source_id": null,
+          "is_traceable": false
+        }
+      ],
+      "has_untraceable_atoms": true,
+      "untraceable_atom_details": [
+        "'140%' (PERCENTAGE)"
+      ]
+    },
+    {
+      "candidate_id": "cand_8839",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Banco Master",
+        "Master"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Banco Master",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "GROUNDING_RESULT",
+          "source_id": null,
+          "is_traceable": true
+        },
+        {
+          "atom_text": "Master",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "GROUNDING_RESULT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_7671",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_2351",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6882",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_7333",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Fgc"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Fgc",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "TRANSCRIPT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_2458",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Fgc"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Fgc",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "TRANSCRIPT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_2454",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8334",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [
+        "140%"
+      ],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "140%",
+          "atom_type": "PERCENTAGE",
+          "source_input": "NONE",
+          "source_id": null,
+          "is_traceable": false
+        }
+      ],
+      "has_untraceable_atoms": true,
+      "untraceable_atom_details": [
+        "'140%' (PERCENTAGE)"
+      ]
+    },
+    {
+      "candidate_id": "cand_2673",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_008"
+      ],
+      "referenced_entities": [
+        "Brasil",
+        "Vorcaro",
+        "Daniel Vorcaro"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Daniel Vorcaro",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "VIDEO_CONTEXT",
+          "source_id": null,
+          "is_traceable": true
+        },
+        {
+          "atom_text": "Vorcaro",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "GROUNDING_RESULT",
+          "source_id": null,
+          "is_traceable": true
+        },
+        {
+          "atom_text": "Brasil",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "CLAIM",
+          "source_id": "claim_008",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_2740",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_7858",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_2669",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_4130",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Banco Master",
+        "Master",
+        "Fgc"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Banco Master",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "GROUNDING_RESULT",
+          "source_id": null,
+          "is_traceable": true
+        },
+        {
+          "atom_text": "Fgc",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "TRANSCRIPT",
+          "source_id": null,
+          "is_traceable": true
+        },
+        {
+          "atom_text": "Master",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "GROUNDING_RESULT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_7056",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_3206",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_9474",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Banco Master",
+        "Master"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Banco Master",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "GROUNDING_RESULT",
+          "source_id": null,
+          "is_traceable": true
+        },
+        {
+          "atom_text": "Master",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "GROUNDING_RESULT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_5851",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Fgc"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Fgc",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "TRANSCRIPT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_3098",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Vorcaro"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Vorcaro",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "GROUNDING_RESULT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1338",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Fgc"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Fgc",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "TRANSCRIPT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1649",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Fgc"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Fgc",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "TRANSCRIPT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6768",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Master"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Master",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "GROUNDING_RESULT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_2998",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_5676",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Vorcaro"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Vorcaro",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "GROUNDING_RESULT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1985",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6650",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Vorcaro",
+        "Fgc"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Vorcaro",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "GROUNDING_RESULT",
+          "source_id": null,
+          "is_traceable": true
+        },
+        {
+          "atom_text": "Fgc",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "TRANSCRIPT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_9665",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6148",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_001",
+        "claim_003"
+      ],
+      "referenced_entities": [
+        "Brasil"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [
+        "1980"
+      ],
+      "factual_atoms": [
+        {
+          "atom_text": "1980",
+          "atom_type": "DATE_YEAR",
+          "source_input": "CLAIM",
+          "source_id": "claim_003",
+          "is_traceable": true
+        },
+        {
+          "atom_text": "Brasil",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "CLAIM",
+          "source_id": "claim_001",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8034",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8306",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_003"
+      ],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [
+        "1980"
+      ],
+      "factual_atoms": [
+        {
+          "atom_text": "1980",
+          "atom_type": "DATE_YEAR",
+          "source_input": "CLAIM",
+          "source_id": "claim_003",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_2006",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_001"
+      ],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [
+        "40 Anos"
+      ],
+      "factual_atoms": [
+        {
+          "atom_text": "40 Anos",
+          "atom_type": "DURATION_AGE",
+          "source_input": "CLAIM",
+          "source_id": "claim_001",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8770",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_001"
+      ],
+      "referenced_entities": [
+        "Brasil"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Brasil",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "CLAIM",
+          "source_id": "claim_001",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1117",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1001",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_001"
+      ],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [
+        "40 Anos"
+      ],
+      "factual_atoms": [
+        {
+          "atom_text": "40 Anos",
+          "atom_type": "DURATION_AGE",
+          "source_input": "CLAIM",
+          "source_id": "claim_001",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_2137",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8213",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_001"
+      ],
+      "referenced_entities": [
+        "Brasil"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Brasil",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "CLAIM",
+          "source_id": "claim_001",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1575",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8447",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6847",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_001"
+      ],
+      "referenced_entities": [
+        "Brasil"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Brasil",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "CLAIM",
+          "source_id": "claim_001",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_4415",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_001"
+      ],
+      "referenced_entities": [
+        "Brasil"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Brasil",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "CLAIM",
+          "source_id": "claim_001",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6082",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8388",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_5092",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_9149",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6620",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_003"
+      ],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [
+        "1980"
+      ],
+      "factual_atoms": [
+        {
+          "atom_text": "1980",
+          "atom_type": "DATE_YEAR",
+          "source_input": "CLAIM",
+          "source_id": "claim_003",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1522",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Empresa X"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Empresa X",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "NONE",
+          "source_id": null,
+          "is_traceable": false
+        }
+      ],
+      "has_untraceable_atoms": true,
+      "untraceable_atom_details": [
+        "'Empresa X' (NAMED_ENTITY)"
+      ]
+    },
+    {
+      "candidate_id": "cand_7037",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_2220",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_0205",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_001"
+      ],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [
+        "40 Anos"
+      ],
+      "factual_atoms": [
+        {
+          "atom_text": "40 Anos",
+          "atom_type": "DURATION_AGE",
+          "source_input": "CLAIM",
+          "source_id": "claim_001",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_9176",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_001"
+      ],
+      "referenced_entities": [
+        "Brasil"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Brasil",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "CLAIM",
+          "source_id": "claim_001",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6879",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_001"
+      ],
+      "referenced_entities": [
+        "Brasil"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Brasil",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "CLAIM",
+          "source_id": "claim_001",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_9527",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_001"
+      ],
+      "referenced_entities": [
+        "Brasil"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Brasil",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "CLAIM",
+          "source_id": "claim_001",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_3842",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_3340",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_7891",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1237",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_001"
+      ],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [
+        "40 Anos"
+      ],
+      "factual_atoms": [
+        {
+          "atom_text": "40 Anos",
+          "atom_type": "DURATION_AGE",
+          "source_input": "CLAIM",
+          "source_id": "claim_001",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_5197",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_3786",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_001"
+      ],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [
+        "20 Anos"
+      ],
+      "factual_atoms": [
+        {
+          "atom_text": "20 Anos",
+          "atom_type": "DURATION_AGE",
+          "source_input": "CLAIM",
+          "source_id": "claim_001",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_5372",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_003"
+      ],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [
+        "18 Anos"
+      ],
+      "factual_atoms": [
+        {
+          "atom_text": "18 Anos",
+          "atom_type": "DURATION_AGE",
+          "source_input": "CLAIM",
+          "source_id": "claim_003",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_9012",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_4036",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Instagram"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Instagram",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "TRANSCRIPT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_4970",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6875",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_4280",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_3084",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_3973",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_2135",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1746",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_001"
+      ],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [
+        "20 Anos"
+      ],
+      "factual_atoms": [
+        {
+          "atom_text": "20 Anos",
+          "atom_type": "DURATION_AGE",
+          "source_input": "CLAIM",
+          "source_id": "claim_001",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_3435",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_9122",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8342",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8525",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_0610",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_4468",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Instagram"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Instagram",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "TRANSCRIPT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_5516",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_3267",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1753",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8394",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_5498",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_7568",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8733",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_7351",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_7216",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_001"
+      ],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [
+        "20 Anos"
+      ],
+      "factual_atoms": [
+        {
+          "atom_text": "20 Anos",
+          "atom_type": "DURATION_AGE",
+          "source_input": "CLAIM",
+          "source_id": "claim_001",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8851",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_9104",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6128",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_3450",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6320",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_4914",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1712",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1628",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_9038",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_5227",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_3926",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8183",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6912",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_4653",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6320",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8617",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_9135",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_7518",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Brasil"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Brasil",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "TRANSCRIPT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_2347",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_4693",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_3647",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_9467",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1783",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_4569",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_2075",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6298",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_0406",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8534",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_7480",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_9976",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_9217",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_0586",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_5771",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_4128",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Brasil"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Brasil",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "TRANSCRIPT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_9719",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8796",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_001"
+      ],
+      "referenced_entities": [],
+      "referenced_quantities": [
+        "10%"
+      ],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "10%",
+          "atom_type": "PERCENTAGE",
+          "source_input": "CLAIM",
+          "source_id": "claim_001",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_5484",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_4843",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Brasil"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Brasil",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "TRANSCRIPT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_4587",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8054",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_4575",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [
+        "claim_001"
+      ],
+      "referenced_entities": [],
+      "referenced_quantities": [
+        "10%"
+      ],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "10%",
+          "atom_type": "PERCENTAGE",
+          "source_input": "CLAIM",
+          "source_id": "claim_001",
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1785",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8337",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_0422",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6482",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6987",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Brasil"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Brasil",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "TRANSCRIPT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_9109",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1963",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_4977",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1545",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_0955",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_6764",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_0683",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_3086",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_5210",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_5140",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8490",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [
+        "Brasil"
+      ],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [
+        {
+          "atom_text": "Brasil",
+          "atom_type": "NAMED_ENTITY",
+          "source_input": "TRANSCRIPT",
+          "source_id": null,
+          "is_traceable": true
+        }
+      ],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_8534",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1466",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_3935",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_7544",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_7226",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    },
+    {
+      "candidate_id": "cand_1567",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "generation_mode": "LLM",
+      "provider": "",
+      "model": "",
+      "prompt_hash": "",
+      "source_context_hash": "",
+      "referenced_claim_ids": [],
+      "referenced_entities": [],
+      "referenced_quantities": [],
+      "referenced_dates": [],
+      "factual_atoms": [],
+      "has_untraceable_atoms": false,
+      "untraceable_atom_details": []
+    }
+  ]
+}

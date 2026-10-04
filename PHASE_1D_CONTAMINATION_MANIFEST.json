@@ -1,0 +1,127 @@
+{
+  "manifest_name": "PHASE_1D_CONTAMINATION_MANIFEST",
+  "phase": "FASE_1D.1",
+  "created_at": "2026-10-03T19:26:32.524067+00:00",
+  "invalidation_summary": {
+    "status": "EMPIRICAL_RESULT_INVALIDATED",
+    "reasons": [
+      "Four VIDEO_CONTEXT files were manually authored and laundered as LLM_VERIFIED without GenerationRecord or real LLM execution.",
+      "Title candidate with ungrounded numeric claim 0.60% (grounding verdict NOT_ENOUGH_EVIDENCE) entered the final shortlist (0,6% do Sistema. 100% da Confusão.) due to ungrounded numeric premise bypass and metaphor speech act classification.",
+      "Factual atom 15% leaked across unrelated videos (Bets, Igrejas, Produtividade, Ficar Rico) from hardcoded reservoir and hardcoded rewriter fallback.",
+      "CreativeSafetyRewriter rewrites bypassed second-pass re-evaluation by FactualSafetyGate, entering the tournament pool without re-checking."
+    ]
+  },
+  "quarantined_video_contexts": {
+    "2026-09-26_21-53-36_2026-09-30_235949": {
+      "topic": "Produtividade do Trabalho (Estagnação 40 anos)",
+      "classification": "MANUAL_FIXTURE / AGENT_AUTHORED",
+      "original_path": "jobs/2026-09-26_21-53-36_2026-09-30_235949/analysis/video_context.json",
+      "quarantine_path": "jobs/2026-09-26_21-53-36_2026-09-30_235949/analysis/video_context_manual_1d_quarantine.json",
+      "sha256": "1b4cddf5406e6545acd6070af0da7825f44ba8f6607e682fc4f839be0ddbcadb"
+    },
+    "2026-09-26_22-22-22_2026-09-30_235518": {
+      "topic": "Ficar Rico Devagar (Pressa dos 20 anos)",
+      "classification": "MANUAL_FIXTURE / AGENT_AUTHORED",
+      "original_path": "jobs/2026-09-26_22-22-22_2026-09-30_235518/analysis/video_context.json",
+      "quarantine_path": "jobs/2026-09-26_22-22-22_2026-09-30_235518/analysis/video_context_manual_1d_quarantine.json",
+      "sha256": "938a7f9cb4e2e5de1540f0c97d3b8f660be309ce44c76484a8af457d4f16fdf0"
+    },
+    "2026-09-26_22-44-37_2026-09-30_235230": {
+      "topic": "Bets e Casas de Apostas Online",
+      "classification": "MANUAL_FIXTURE / AGENT_AUTHORED",
+      "original_path": "jobs/2026-09-26_22-44-37_2026-09-30_235230/analysis/video_context.json",
+      "quarantine_path": "jobs/2026-09-26_22-44-37_2026-09-30_235230/analysis/video_context_manual_1d_quarantine.json",
+      "sha256": "737dbc2bc9a5287337b659b250cfafeb2c8564c868f5653e9817617d59344109"
+    },
+    "2026-09-26_23-02-28_2026-09-30_222427": {
+      "topic": "Igreja Pentecostal e Marketing da Fé",
+      "classification": "MANUAL_FIXTURE / AGENT_AUTHORED",
+      "original_path": "jobs/2026-09-26_23-02-28_2026-09-30_222427/analysis/video_context.json",
+      "quarantine_path": "jobs/2026-09-26_23-02-28_2026-09-30_222427/analysis/video_context_manual_1d_quarantine.json",
+      "sha256": "b11750b1e82171d96ec95d8ab253df57f7a116f8c78fbda470566c839e0116d1"
+    }
+  },
+  "audited_banco_master_video_context": {
+    "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+    "topic": "Escândalo Banco Master / FGC",
+    "path": "jobs/2026-09-26_21-22-22_2026-10-01_000634/analysis/video_context.json",
+    "sha256": "6c8c807def201a015d7d14c95aa6a41b878fae60a5f6ed941eeea1cd9ed40a0f",
+    "has_generation_record": false,
+    "classification": "UNKNOWN_PROVENANCE_REQUIRES_CANONICAL_REGENERATION"
+  },
+  "invalidated_1d_artifacts": {
+    "TITLE_V2_SHADOW_SUMMARY": {
+      "path": "TITLE_V2_SHADOW_SUMMARY.json",
+      "sha256": "84403bbdc211b6e526c0f176bfc712572e0d7bcf103077e86784c7f86b059cdd",
+      "status": "EMPIRICAL_RESULT_INVALIDATED"
+    },
+    "TITLE_V2_SHADOW_CANDIDATES": {
+      "path": "TITLE_V2_SHADOW_CANDIDATES.json",
+      "sha256": "84b6e2465937e24dd2238c83daf0f18014d62b113c7be1f529e9c60f70eeaad7",
+      "status": "EMPIRICAL_RESULT_INVALIDATED"
+    },
+    "TITLE_V2_REVIEW_QUEUE": {
+      "path": "TITLE_V2_REVIEW_QUEUE.json",
+      "sha256": "8d151098575d5ec26eb6d3fae2ec48d0bfa4c5b85fb3d485af193645baac96fa",
+      "status": "EMPIRICAL_RESULT_INVALIDATED"
+    },
+    "FASE_1D_REPORT": {
+      "path": "FASE_1D_REPORT.md",
+      "sha256": "a7ef8a6be60aac53a17129f9d08541c5b66e74e339c4ae9173d16514cd7bf33e",
+      "status": "HISTORICAL_EVIDENCE_PRESERVED"
+    }
+  },
+  "invalidated_job_titles_v2_shadow": {
+    "2026-09-26_21-22-22_2026-10-01_000634": {
+      "path": "jobs/2026-09-26_21-22-22_2026-10-01_000634/analysis/titles_v2_shadow.json",
+      "sha256": "9cc7b6930df6bf806fdd1303ca21cb6b908f810def8d592e4c8fa5624db109f5",
+      "status": "EMPIRICAL_RESULT_INVALIDATED"
+    },
+    "2026-09-26_21-53-36_2026-09-30_235949": {
+      "path": "jobs/2026-09-26_21-53-36_2026-09-30_235949/analysis/titles_v2_shadow.json",
+      "sha256": "c8d1602ba60597ea4a29dbff97cf8d01e19b8c81886dbc450101564221a4c9f0",
+      "status": "EMPIRICAL_RESULT_INVALIDATED"
+    },
+    "2026-09-26_22-22-22_2026-09-30_235518": {
+      "path": "jobs/2026-09-26_22-22-22_2026-09-30_235518/analysis/titles_v2_shadow.json",
+      "sha256": "930a93f1cb79f6837ee80166df86da3914390b1af12ff34870946ec3bf89f4a7",
+      "status": "EMPIRICAL_RESULT_INVALIDATED"
+    },
+    "2026-09-26_22-44-37_2026-09-30_235230": {
+      "path": "jobs/2026-09-26_22-44-37_2026-09-30_235230/analysis/titles_v2_shadow.json",
+      "sha256": "6c862b52aa7ec85941af361126e6ebf18aeda4d5bd786dff8379d6e4a3bf910d",
+      "status": "EMPIRICAL_RESULT_INVALIDATED"
+    },
+    "2026-09-26_23-02-28_2026-09-30_222427": {
+      "path": "jobs/2026-09-26_23-02-28_2026-09-30_222427/analysis/titles_v2_shadow.json",
+      "sha256": "22e4dc76e717829b61124b8307e7554d9498a104b6ca931a35281ba2f058055f",
+      "status": "EMPIRICAL_RESULT_INVALIDATED"
+    }
+  },
+  "post_clean_manual_context_graft": {
+    "event_type": "POST_CLEAN_MANUAL_CONTEXT_GRAFT",
+    "description": "After the 1D.1 clean shadow run, historical fields from the quarantined manual context were copied into Banco Master's analysis/video_context.json to satisfy legacy EditorialTrim test assertions.",
+    "source_artifact": {
+      "path": "jobs/2026-09-26_21-22-22_2026-10-01_000634/analysis/video_context_manual_1d_quarantine.json",
+      "sha256": "6c8c807def201a015d7d14c95aa6a41b878fae60a5f6ed941eeea1cd9ed40a0f"
+    },
+    "destination_artifact": {
+      "path": "jobs/2026-09-26_21-22-22_2026-10-01_000634/analysis/video_context.json",
+      "sha256_before_graft": "e5b98ed9a4df86bddf1002ec0b8866689af063a206a2e9e1155c6c346d2f41b9",
+      "sha256_after_graft": "a3394d21dd97e5f517233abefe9f2700d2bfc8337095e04d70b6d711f1b6c231"
+    },
+    "fields_copied": [
+      "chapters",
+      "actual_topic",
+      "central_question",
+      "summary_concise",
+      "summary_detailed",
+      "main_thesis",
+      "tone",
+      "analogies",
+      "examples"
+    ],
+    "approximate_timestamp": "2026-10-03T19:59:15+00:00",
+    "status": "CONTAMINATED_GRAFT_MUST_BE_REVERTED_TO_CANONICAL"
+  }
+}

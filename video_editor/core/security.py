@@ -1,14 +1,56 @@
-import os
+import re
 from pathlib import Path
-from typing import Union
-from config.settings import SOURCE_VIDEOS_DIR
+from typing import Union, Optional
+from config.settings import SOURCE_VIDEOS_DIR, JOBS_DIR
 
 class SourceDirectoryProtectionError(PermissionError):
     """Raised when an operation attempts to write, delete, move, or overwrite inside protected source directories."""
     pass
 
+class InvalidJobIdError(ValueError):
+    """Raised when a job_id contains illegal characters, traversal sequences, or resolves outside JOBS_DIR."""
+    pass
+
+class UnsafePathError(PermissionError):
+    """Raised when a path attempts directory traversal or touches unauthorized system areas."""
+    pass
+
+def assert_safe_job_id(job_id: str, jobs_dir: Optional[Union[str, Path]] = None) -> str:
+    """
+    Strictly validates that a job_id is safe:
+    - Non-empty string
+    - Contains only alphanumeric characters, underscores, dashes, and periods
+    - Cannot be '.' or '..'
+    - Must not contain path separators ('/', '\\'), colons, null bytes, or wildcards
+    - Resolved path must remain strictly a direct child of JOBS_DIR
+    """
+    if not isinstance(job_id, str) or not job_id.strip():
+        raise InvalidJobIdError("[SEGURANÇA BLOQUEADA] job_id não pode ser vazio ou nulo.")
+
+    clean_id = job_id.strip()
+    if clean_id in (".", ".."):
+        raise InvalidJobIdError(f"[SEGURANÇA BLOQUEADA] job_id inválido: '{clean_id}'")
+
+    if "\x00" in clean_id or "/" in clean_id or "\\" in clean_id or ":" in clean_id:
+        raise InvalidJobIdError(f"[SEGURANÇA BLOQUEADA] job_id contém caracteres proibidos de separação ou controle: '{clean_id}'")
+
+    if not re.match(r"^[a-zA-Z0-9_\-\.]+$", clean_id):
+        raise InvalidJobIdError(f"[SEGURANÇA BLOQUEADA] job_id contém caracteres inválidos: '{clean_id}'")
+
+    base_jobs_dir = Path(jobs_dir or JOBS_DIR).resolve()
+    resolved_job_dir = (base_jobs_dir / clean_id).resolve()
+
+    if resolved_job_dir.parent != base_jobs_dir:
+        raise InvalidJobIdError(
+            f"[SEGURANÇA BLOQUEADA] Path traversal detectado no job_id '{clean_id}'. "
+            f"O path resolvido '{resolved_job_dir}' não é filho direto de '{base_jobs_dir}'."
+        )
+
+    return clean_id
+
 def _normalize_path(path: Union[str, Path]) -> Path:
     return Path(path).resolve()
+
 
 def is_protected_source_path(path: Union[str, Path]) -> bool:
     """

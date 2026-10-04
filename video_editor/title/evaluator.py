@@ -1,11 +1,12 @@
 import re
-from typing import List, Tuple, Optional
+from typing import List, Tuple, Optional, Dict, Any
 from video_editor.title.schema import (
-    TitleCandidate, FactualSafetyStatus, SpeechAct, FactualImplication
+    TitleCandidate, FactualSafetyStatus, SpeechAct, FactualImplication, RewriteMetrics
 )
 from video_editor.title.implication_analyzer import FactualImplicationAnalyzer
 from video_editor.title.safety_gate import FactualSafetyGate
 from video_editor.title.creative_rewriter import CreativeSafetyRewriter
+from video_editor.title.atom_provenance import TitleAtomProvenanceAnalyzer
 from video_editor.brain.filename_guard import OBS_TIMESTAMP_PATTERN, is_semantically_empty_filename
 from video_editor.grounding.schema import ClaimItem
 from video_editor.core.llm.provider import LLMProvider
@@ -57,6 +58,8 @@ class TitleEvaluator:
         self.implication_analyzer = FactualImplicationAnalyzer()
         self.safety_gate = FactualSafetyGate()
         self.rewriter = CreativeSafetyRewriter(provider=provider)
+        self.atom_provenance_analyzer = TitleAtomProvenanceAnalyzer()
+        self.last_rewrite_metrics: Optional[RewriteMetrics] = None
 
     def compute_factual_assertiveness(self, text: str) -> float:
         """Estimates the factual intensity/assertiveness of a title."""
@@ -67,7 +70,9 @@ class TitleEvaluator:
         self,
         candidate: TitleCandidate,
         source_filename: str = "",
-        claims: Optional[List[ClaimItem]] = None
+        claims: Optional[List[Any]] = None,
+        job_inputs: Optional[Dict[str, Any]] = None,
+        job_id: str = ""
     ) -> TitleCandidate:
         text = candidate.title.strip()
         words = text.split()
@@ -98,9 +103,19 @@ class TitleEvaluator:
             candidate.grounding_reason = "Título contém padrão de data/hora do OBS."
             return candidate
 
+        # 0. Run Atom Provenance Tracking (Cross-Job Isolation & Input Tracing)
+        if job_inputs:
+            self.atom_provenance_analyzer.analyze_candidate(
+                candidate,
+                job_inputs=job_inputs,
+                job_id=job_id
+            )
+
         # 1. Run Factual Implication Analysis
-        candidate.implication = self.implication_analyzer.analyze(text)
+        candidate.implication = self.implication_analyzer.analyze(text, claims=claims)
         candidate.factual_assertiveness = candidate.implication.factual_assertiveness
+        candidate.implication_strength = candidate.implication.implication_strength
+        candidate.matched_claim_ids = candidate.implication.matched_claim_ids
         candidate.speech_act = candidate.implication.speech_act
 
         # 2. Run Factual Safety Gate
@@ -112,7 +127,10 @@ class TitleEvaluator:
 
         # 3. Handle Rewriting if Required
         if safety_status == FactualSafetyStatus.REWRITE_REQUIRED:
-            candidate.grounding_status = "REJECTED_BY_FACTUAL_GATE"
+            if candidate.has_untraceable_atoms:
+                candidate.grounding_status = "UNTRACEABLE_FACTUAL_ATOM"
+            else:
+                candidate.grounding_status = "REJECTED_BY_FACTUAL_GATE"
             candidate.grounding_reason = f"Rejeitado pelo Factual Gate: {problematic_premise}"
             candidate.safe_rewrite = self.rewriter.rewrite(candidate, problematic_premise=problematic_premise)
         elif safety_status == FactualSafetyStatus.BLOCKED:
@@ -178,34 +196,96 @@ class TitleEvaluator:
         self,
         candidates: List[TitleCandidate],
         source_filename: str = "",
-        claims: Optional[List[ClaimItem]] = None
+        claims: Optional[List[Any]] = None,
+        job_inputs: Optional[Dict[str, Any]] = None,
+        job_id: str = ""
     ) -> List[TitleCandidate]:
         """
         Filters candidates and integrates safe creative rewrites.
         Ensures that whenever an unsafe candidate can be rescued into a punchy safe rewrite,
-        the rewrite is evaluated and made available for final selection.
+        the rewrite is strictly evaluated (second-pass) and made available for tournament.
+        Computes exact RewriteMetrics respecting all mathematical identities.
         """
         accepted: List[TitleCandidate] = []
+        original_safe = 0
+        rewrite_required = 0
+        blocked_without_rewrite = 0
+        rewrites_generated = 0
+        rewrites_safe = 0
+        rewrites_rejected = 0
 
         for cand in candidates:
-            evaluated = self.evaluate_candidate(cand, source_filename=source_filename, claims=claims)
+            evaluated = self.evaluate_candidate(
+                cand,
+                source_filename=source_filename,
+                claims=claims,
+                job_inputs=job_inputs,
+                job_id=job_id
+            )
 
-            if evaluated.safety_status in [FactualSafetyStatus.SAFE, FactualSafetyStatus.SAFE_WITH_CAUTION]:
+            is_safe = (
+                evaluated.safety_status in [FactualSafetyStatus.SAFE, FactualSafetyStatus.SAFE_WITH_CAUTION]
+                and not evaluated.has_untraceable_atoms
+            )
+
+            if is_safe:
                 if evaluated.cliche_score < 0.50 and 3 <= evaluated.word_count <= 15:
+                    original_safe += 1
                     accepted.append(evaluated)
-            elif evaluated.safety_status == FactualSafetyStatus.REWRITE_REQUIRED and evaluated.safe_rewrite:
-                # Evaluate rewritten candidate
-                rewritten_cand = TitleCandidate(
-                    title=evaluated.safe_rewrite,
-                    raw_title=evaluated.raw_title or evaluated.title,
-                    angle=evaluated.angle,
-                    concept=evaluated.concept,
-                    problematic_premise=evaluated.problematic_premise,
-                    safe_rewrite=evaluated.safe_rewrite
-                )
-                evaluated_rewrite = self.evaluate_candidate(rewritten_cand, source_filename=source_filename, claims=claims)
-                if evaluated_rewrite.safety_status in [FactualSafetyStatus.SAFE, FactualSafetyStatus.SAFE_WITH_CAUTION]:
-                    if evaluated_rewrite.cliche_score < 0.50 and 3 <= evaluated_rewrite.word_count <= 15:
+                else:
+                    blocked_without_rewrite += 1
+            elif evaluated.safety_status == FactualSafetyStatus.BLOCKED:
+                blocked_without_rewrite += 1
+            elif evaluated.safety_status == FactualSafetyStatus.REWRITE_REQUIRED:
+                rewrite_required += 1
+                # Attempt rewrite
+                if evaluated.safe_rewrite:
+                    rewrites_generated += 1
+                    rewritten_cand = TitleCandidate(
+                        title=evaluated.safe_rewrite,
+                        raw_title=evaluated.raw_title or evaluated.title,
+                        angle=evaluated.angle,
+                        concept=evaluated.concept,
+                        problematic_premise=evaluated.problematic_premise,
+                        safe_rewrite=evaluated.safe_rewrite
+                    )
+                    # Second pass evaluation of rewrite:
+                    # must undergo atom provenance, implication analysis, and safety gate!
+                    evaluated_rewrite = self.evaluate_candidate(
+                        rewritten_cand,
+                        source_filename=source_filename,
+                        claims=claims,
+                        job_inputs=job_inputs,
+                        job_id=job_id
+                    )
+                    is_rewrite_safe = (
+                        evaluated_rewrite.safety_status in [FactualSafetyStatus.SAFE, FactualSafetyStatus.SAFE_WITH_CAUTION]
+                        and not evaluated_rewrite.has_untraceable_atoms
+                    )
+                    if (
+                        is_rewrite_safe
+                        and evaluated_rewrite.cliche_score < 0.50
+                        and 3 <= evaluated_rewrite.word_count <= 15
+                    ):
+                        rewrites_safe += 1
                         accepted.append(evaluated_rewrite)
+                    else:
+                        rewrites_rejected += 1
+                else:
+                    # Defensive fallback: if no rewrite was generated, count as rejected
+                    rewrites_generated += 1
+                    rewrites_rejected += 1
+
+        metrics = RewriteMetrics(
+            raw_candidates=len(candidates),
+            original_safe=original_safe,
+            rewrite_required=rewrite_required,
+            blocked_without_rewrite=blocked_without_rewrite,
+            rewrites_generated=rewrites_generated,
+            rewrites_safe=rewrites_safe,
+            rewrites_rejected=rewrites_rejected,
+            final_tournament_pool=len(accepted)
+        )
+        self.last_rewrite_metrics = metrics
 
         return accepted

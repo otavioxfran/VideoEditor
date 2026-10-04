@@ -374,9 +374,14 @@ video {
 .badge-status-PARTIALLY_SUPPORTED { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
 .badge-status-NOT_ENOUGH_EVIDENCE { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
 .badge-status-UNVERIFIED { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+.badge-status-UNVERIFIED_PROVENANCE { background: rgba(217, 119, 6, 0.25); color: #fbbf24; border: 1px solid #d97706; font-weight: 600; }
+.badge-status-SOURCE_DECLARED_ONLY { background: rgba(217, 119, 6, 0.25); color: #fbbf24; border: 1px solid #d97706; }
+.badge-status-INVALID_EXTRACTION { background: rgba(220, 38, 38, 0.3); color: #fca5a5; border: 1px solid #dc2626; font-weight: bold; }
 .badge-status-DISPUTED { background: rgba(245, 158, 11, 0.25); color: #fbbf24; border: 1px solid #f59e0b; }
 .badge-status-CONTRADICTED { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid #ef4444; }
 .badge-status-NOT_REQUIRED { background: rgba(156, 163, 175, 0.2); color: #9ca3af; border: 1px solid #6b7280; }
+.badge-legacy-title { background: rgba(180, 83, 9, 0.25); color: #fef3c7; border: 1px solid #b45309; }
+.badge-unknown-provenance { background: rgba(107, 114, 128, 0.3); color: #d1d5db; border: 1px solid #6b7280; }
 
 .badge-claim-type { background: rgba(59, 130, 246, 0.15); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); font-size: 0.72rem; }
 .btn-source-tag { background: var(--bg-hover); color: var(--accent-blue); cursor: pointer; border-radius: 4px; padding: 2px 8px; font-size: 0.78rem; border: 1px solid var(--border-color); display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s; }
@@ -1492,5 +1497,28 @@ video {
   border-radius: 3px;
 }
 
+.render-stale-banner {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
 
+.btn-render-stale {
+  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+  color: #ffffff !important;
+  border: 1px solid #f59e0b !important;
+  animation: pulse-stale 2s infinite ease-in-out;
+}
 
+@keyframes pulse-stale {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.85; }
+}

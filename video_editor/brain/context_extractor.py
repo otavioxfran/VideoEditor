@@ -6,7 +6,7 @@ from typing import List, Dict, Any, Optional
 
 from video_editor.brain.schema import (
     VideoContextDoc, ProvenanceMeta, TemporalEvidence, ThesisAssertion,
-    ChapterMarker, ClaimStatement, TangentDigression
+    ChapterMarker, ClaimStatement, TangentDigression, GenerationMode, GenerationRecord
 )
 from video_editor.brain.cache import (
     compute_sha256, is_context_cache_valid, load_cached_video_context, save_video_context
@@ -34,7 +34,8 @@ class VideoBrainExtractor:
     def __init__(self, provider: Optional[LLMProvider] = None):
         self.provider = provider or get_llm_provider()
 
-    def _build_transcript_text_with_timestamps(self, segments: List[Dict[str, Any]]) -> str:
+    @staticmethod
+    def _build_transcript_text_with_timestamps(segments: List[Dict[str, Any]]) -> str:
         """Formats segments into a clean timestamped transcript string, grouping short consecutive utterances."""
         if not segments:
             return ""
@@ -202,6 +203,22 @@ class VideoBrainExtractor:
             # Ensure provenance and quality tags
             context_doc.provenance = provenance
             context_doc.context_quality = "LLM_VERIFIED"
+            context_doc.generation_record = GenerationRecord(
+                generation_id=f"gen_ctx_{now_iso.replace(':', '').replace('-', '')}_{transcript_hash[:8]}",
+                engine_name="VideoBrain",
+                engine_version="1.0.0",
+                provider=getattr(self.provider, "provider", "llm"),
+                model=self.provider.model_name,
+                provider_available=True,
+                prompt_version=PROMPT_VERSION,
+                prompt_hash=input_hash,
+                input_transcript_hash=transcript_hash,
+                persona_hash=persona_hash,
+                started_at=now_iso,
+                completed_at=datetime.now(timezone.utc).isoformat(),
+                raw_model_response_hash=compute_sha256(json.dumps(context_doc.model_dump(), sort_keys=True, default=str)),
+                generation_mode=GenerationMode.LLM
+            )
             # Ensure thesis attribution framing
             t_text = context_doc.main_thesis.text.strip()
             t_lower = t_text.lower()
@@ -323,10 +340,29 @@ class VideoBrainExtractor:
             confidence=0.50
         )
 
+        gen_id = f"gen_ctx_{provenance.generated_at.replace(':', '').replace('-', '')}_{provenance.transcript_hash[:8]}"
+        rec = GenerationRecord(
+            generation_id=gen_id,
+            engine_name="VideoBrain",
+            engine_version="1.0.0",
+            provider=provenance.provider,
+            model=provenance.model,
+            provider_available=False,
+            prompt_version=provenance.prompt_version,
+            prompt_hash=provenance.input_hash,
+            input_transcript_hash=provenance.transcript_hash,
+            persona_hash=provenance.persona_hash,
+            started_at=provenance.generated_at,
+            completed_at=datetime.now(timezone.utc).isoformat(),
+            raw_model_response_hash=None,
+            generation_mode=GenerationMode.DETERMINISTIC_FALLBACK
+        )
+
         return VideoContextDoc(
             provenance=provenance,
             context_quality="FALLBACK",
             error_reason=error_reason,
+            generation_record=rec,
             actual_topic="Tema pendente de validação LLM",
             central_question="Pergunta investigativa pendente de validação LLM",
             main_thesis=ThesisAssertion(

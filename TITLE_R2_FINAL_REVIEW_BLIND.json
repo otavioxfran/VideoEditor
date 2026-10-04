@@ -1,0 +1,235 @@
+{
+  "report_type": "TITLE_R2_FINAL_REVIEW_BLIND",
+  "phase": "FASE_1E.2.1",
+  "generated_at": "2026-10-03T23:12:16.975106+00:00",
+  "review_round_id": "round_2_final_with_real_holdout",
+  "total_items": 37,
+  "cohorts_breakdown": {
+    "known_job_items": 25,
+    "holdout_items": 12
+  },
+  "blind_review_queue": [
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "candidate_id": "cand_0101",
+      "title": "Quem Paga Quando Banco Master Para de Funcionar?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "candidate_id": "cand_0102",
+      "title": "A Merda de Banco Master Sem Enrolação"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "candidate_id": "cand_0103",
+      "title": "Por Que é Tão Difícil Resolver Banco Master?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "candidate_id": "cand_0104",
+      "title": "Como Banco Master Chegou a Esse Ponto?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "candidate_id": "cand_0105",
+      "title": "Por Que Todo Mundo Finge Que Entende Banco Master?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "candidate_id": "cand_0106",
+      "title": "Todo Mundo Quer o Resultado de Produtividade, Mas Ninguém Quer o Custo"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "candidate_id": "cand_0107",
+      "title": "Quem Paga Quando Produtividade Para de Funcionar?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "candidate_id": "cand_0108",
+      "title": "O Que Acontece Se Ninguém Parar Produtividade?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "candidate_id": "cand_0109",
+      "title": "A Merda de Produtividade Sem Enrolação"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "candidate_id": "cand_0110",
+      "title": "Alguém Realmente Ganha Com Produtividade?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "candidate_id": "cand_0111",
+      "title": "Quem Paga Quando Enriquecimento Rápido Para de Funcionar?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "candidate_id": "cand_0112",
+      "title": "Por Que Todo Mundo Finge Que Entende Enriquecimento Rápido?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "candidate_id": "cand_0113",
+      "title": "A Merda de Enriquecimento Rápido Sem Enrolação"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "candidate_id": "cand_0114",
+      "title": "Todo Mundo Quer o Resultado de Enriquecimento Rápido, Mas Ninguém Quer o Custo"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "candidate_id": "cand_0115",
+      "title": "Trabalhar Mais Pra Ganhar Menos Com Enriquecimento Rápido"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "candidate_id": "cand_0116",
+      "title": "Todo Mundo Quer o Resultado de Apostas, Mas Ninguém Quer o Custo"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "candidate_id": "cand_0117",
+      "title": "Quem Paga Quando Apostas Para de Funcionar?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "candidate_id": "cand_0118",
+      "title": "Por Que Todo Mundo Finge Que Entende Apostas?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "candidate_id": "cand_0119",
+      "title": "A Merda de Apostas Sem Enrolação"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "candidate_id": "cand_0120",
+      "title": "O Que Acontece Se Ninguém Parar Apostas?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "candidate_id": "cand_0121",
+      "title": "Todo Mundo Quer o Resultado de Comunicação, Mas Ninguém Quer o Custo"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "candidate_id": "cand_0122",
+      "title": "Quem Paga Quando Comunicação Para de Funcionar?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "candidate_id": "cand_0123",
+      "title": "Por Que Todo Mundo Finge Que Entende Comunicação?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "candidate_id": "cand_0124",
+      "title": "A Merda de Comunicação Sem Enrolação"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "candidate_id": "cand_0125",
+      "title": "O Que Acontece Se Ninguém Parar Comunicação?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_214648",
+      "candidate_id": "cand_h1_01",
+      "title": "A Merda da Economia Religiosa Explicada"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_214648",
+      "candidate_id": "cand_h1_02",
+      "title": "A Merda de Igreja Seja Mercado Sem Enrolação"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_214648",
+      "candidate_id": "cand_h1_03",
+      "title": "Por Que a Igreja Vence Qualquer Fintech no Brasil?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_214648",
+      "candidate_id": "cand_h1_04",
+      "title": "Quem Paga Quando Igreja Seja Mercado Para de Funcionar?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_214648",
+      "candidate_id": "cand_h1_05",
+      "title": "Como Construir Lealdade Que Nenhuma Marca Tem"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_23-02-28_2026-09-30_214648",
+      "candidate_id": "cand_h1_06",
+      "title": "Como Igreja Seja Mercado Chegou a Esse Ponto?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_23-13-07_2026-09-30_234813",
+      "candidate_id": "cand_h2_01",
+      "title": "A Merda de Exemplo Cara Original Sem Enrolação"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_23-13-07_2026-09-30_234813",
+      "candidate_id": "cand_h2_02",
+      "title": "Como Esse Sistema Chegou Tão Longe?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_23-13-07_2026-09-30_234813",
+      "candidate_id": "cand_h2_03",
+      "title": "Quem Paga Quando Exemplo Cara Original Para de Funcionar?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_23-13-07_2026-09-30_234813",
+      "candidate_id": "cand_h2_04",
+      "title": "Quem Ganha Quando Todo Mundo Finge?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_23-13-07_2026-09-30_234813",
+      "candidate_id": "cand_h2_05",
+      "title": "Como Exemplo Cara Original Chegou a Esse Ponto?"
+    },
+    {
+      "review_round_id": "round_2_final_with_real_holdout",
+      "job_id": "2026-09-26_23-13-07_2026-09-30_234813",
+      "candidate_id": "cand_h2_06",
+      "title": "Que Porra Aconteceu Nesse Mercado?"
+    }
+  ]
+}

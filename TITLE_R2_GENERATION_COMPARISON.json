@@ -1,0 +1,206 @@
+{
+  "report_type": "TITLE_R2_GENERATION_COMPARISON",
+  "phase": "FASE_1E.2",
+  "generated_at": "2026-10-03T22:36:18.589898+00:00",
+  "review_round_id": "round_3_challenger_fase_1e2",
+  "preregistered_baseline_metrics": {
+    "round_1_publish_now_rate": 0.08,
+    "round_1_good_or_better_rate": 0.32,
+    "round_1_negative_rate": 0.48,
+    "productivity_job_r1": "5/5 REJECT, 10/10 pairwise NEITHER"
+  },
+  "jobs": {
+    "2026-09-26_21-22-22_2026-10-01_000634": {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "topic": "Banco Master, Daniel Vorcaro e FGC",
+      "baseline_shortlist": [
+        "O Banco Master Era Pequeno Demais Pra Essa Confusão",
+        "Que Porra Aconteceu com o Banco Master?",
+        "Como o Banco Master Chegou Tão Longe?",
+        "A Merda do Banco Master Explicada",
+        "Quem Paga Quando um Banco Dá Merda?"
+      ],
+      "challenger_shortlist": [
+        "Quem Paga Quando Banco Master Para de Funcionar?",
+        "A Merda de Banco Master Sem Enrolação",
+        "Por Que é Tão Difícil Resolver Banco Master?",
+        "Como Banco Master Chegou a Esse Ponto?",
+        "Por Que Todo Mundo Finge Que Entende Banco Master?"
+      ],
+      "observable_properties": {
+        "seen_in_round_1_overlap_count": 0,
+        "overlap_titles": [],
+        "baseline_angles_count": 4,
+        "challenger_angles_count": 3,
+        "challenger_angles": [
+          "HUMAN_CONFLICT",
+          "OBSERVAÇÃO_DEADPAN",
+          "PERGUNTA_PROVOCADORA"
+        ],
+        "baseline_template_families_count": 3,
+        "challenger_template_families_count": 2,
+        "challenger_template_families": [
+          "QUESTION_COLLAPSE",
+          "WHY_EVERYONE_QUESTION"
+        ],
+        "raw_generated_count": 29,
+        "accepted_count": 28,
+        "safety_rewrite_count": 0
+      }
+    },
+    "2026-09-26_21-53-36_2026-09-30_235949": {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "topic": "Produtividade no Brasil e estagnação",
+      "baseline_shortlist": [
+        "A Produtividade Brasileira Teria Sido Demitida",
+        "Por Que o Brasil Parou de Produzir em 1980?",
+        "Trabalhamos Mais e Produzimos Menos",
+        "A Ilusão do Crescimento Brasileiro Desde 1980",
+        "O Mistério dos 40 Anos de Produtividade Parada"
+      ],
+      "challenger_shortlist": [
+        "Todo Mundo Quer o Resultado de Produtividade, Mas Ninguém Quer o Custo",
+        "Quem Paga Quando Produtividade Para de Funcionar?",
+        "O Que Acontece Se Ninguém Parar Produtividade?",
+        "A Merda de Produtividade Sem Enrolação",
+        "Alguém Realmente Ganha Com Produtividade?"
+      ],
+      "observable_properties": {
+        "seen_in_round_1_overlap_count": 0,
+        "overlap_titles": [],
+        "baseline_angles_count": 5,
+        "challenger_angles_count": 4,
+        "challenger_angles": [
+          "CONTRADIÇÃO",
+          "HUMAN_CONFLICT",
+          "OBSERVAÇÃO_DEADPAN",
+          "PERGUNTA_PROVOCADORA"
+        ],
+        "baseline_template_families_count": 2,
+        "challenger_template_families_count": 1,
+        "challenger_template_families": [
+          "QUESTION_COLLAPSE"
+        ],
+        "raw_generated_count": 29,
+        "accepted_count": 28,
+        "safety_rewrite_count": 0
+      }
+    },
+    "2026-09-26_22-22-22_2026-09-30_235518": {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "topic": "Obsessão de enriquecimento rápido vs paciência",
+      "baseline_shortlist": [
+        "Ninguém Mais Quer Ficar Rico Devagar",
+        "A Ilusão dos 20 Anos Multimilionário",
+        "Calma, Você Só Tem 18 Anos",
+        "Por Que Todo Mundo Tem Pressa Pra Enriquecer?",
+        "A Merda da Ostentação no Instagram"
+      ],
+      "challenger_shortlist": [
+        "Quem Paga Quando Enriquecimento Rápido Para de Funcionar?",
+        "Por Que Todo Mundo Finge Que Entende Enriquecimento Rápido?",
+        "A Merda de Enriquecimento Rápido Sem Enrolação",
+        "Todo Mundo Quer o Resultado de Enriquecimento Rápido, Mas Ninguém Quer o Custo",
+        "Trabalhar Mais Pra Ganhar Menos Com Enriquecimento Rápido"
+      ],
+      "observable_properties": {
+        "seen_in_round_1_overlap_count": 0,
+        "overlap_titles": [],
+        "baseline_angles_count": 3,
+        "challenger_angles_count": 3,
+        "challenger_angles": [
+          "CONTRADIÇÃO",
+          "HUMAN_CONFLICT",
+          "OBSERVAÇÃO_DEADPAN"
+        ],
+        "baseline_template_families_count": 2,
+        "challenger_template_families_count": 2,
+        "challenger_template_families": [
+          "QUESTION_COLLAPSE",
+          "WHY_EVERYONE_QUESTION"
+        ],
+        "raw_generated_count": 29,
+        "accepted_count": 28,
+        "safety_rewrite_count": 0
+      }
+    },
+    "2026-09-26_22-44-37_2026-09-30_235230": {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "topic": "Proliferação de apostas e proibição",
+      "baseline_shortlist": [
+        "Proibir as Bets Resolve Alguma Coisa?",
+        "A Ilusão de Que Proibir Faz Desaparecer",
+        "A Regra Bizarra Que o Mercado Não Quer Discutir",
+        "A Ilusão Coletiva Que Todo Mundo Comprou",
+        "Por Que as Bets Dominaram a Cabeça do Brasileiro?"
+      ],
+      "challenger_shortlist": [
+        "Todo Mundo Quer o Resultado de Apostas, Mas Ninguém Quer o Custo",
+        "Quem Paga Quando Apostas Para de Funcionar?",
+        "Por Que Todo Mundo Finge Que Entende Apostas?",
+        "A Merda de Apostas Sem Enrolação",
+        "O Que Acontece Se Ninguém Parar Apostas?"
+      ],
+      "observable_properties": {
+        "seen_in_round_1_overlap_count": 0,
+        "overlap_titles": [],
+        "baseline_angles_count": 3,
+        "challenger_angles_count": 4,
+        "challenger_angles": [
+          "CONTRADIÇÃO",
+          "HUMAN_CONFLICT",
+          "OBSERVAÇÃO_DEADPAN",
+          "PERGUNTA_PROVOCADORA"
+        ],
+        "baseline_template_families_count": 1,
+        "challenger_template_families_count": 2,
+        "challenger_template_families": [
+          "QUESTION_COLLAPSE",
+          "WHY_EVERYONE_QUESTION"
+        ],
+        "raw_generated_count": 29,
+        "accepted_count": 28,
+        "safety_rewrite_count": 0
+      }
+    },
+    "2026-09-26_23-02-28_2026-09-30_222427": {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "topic": "Comunicação e economia religiosa",
+      "baseline_shortlist": [
+        "A Igreja Descobriu o Melhor Marketing do Brasil",
+        "O Negócio Que o Mercado Não Consegue Copiar",
+        "A Maior Máquina de Vendas Sem Produto do País",
+        "Por Que a Igreja Vence Qualquer Fintech no Brasil?",
+        "A Merda da Economia Religiosa Explicada"
+      ],
+      "challenger_shortlist": [
+        "Todo Mundo Quer o Resultado de Comunicação, Mas Ninguém Quer o Custo",
+        "Quem Paga Quando Comunicação Para de Funcionar?",
+        "Por Que Todo Mundo Finge Que Entende Comunicação?",
+        "A Merda de Comunicação Sem Enrolação",
+        "O Que Acontece Se Ninguém Parar Comunicação?"
+      ],
+      "observable_properties": {
+        "seen_in_round_1_overlap_count": 0,
+        "overlap_titles": [],
+        "baseline_angles_count": 4,
+        "challenger_angles_count": 4,
+        "challenger_angles": [
+          "CONTRADIÇÃO",
+          "HUMAN_CONFLICT",
+          "OBSERVAÇÃO_DEADPAN",
+          "PERGUNTA_PROVOCADORA"
+        ],
+        "baseline_template_families_count": 2,
+        "challenger_template_families_count": 2,
+        "challenger_template_families": [
+          "QUESTION_COLLAPSE",
+          "WHY_EVERYONE_QUESTION"
+        ],
+        "raw_generated_count": 29,
+        "accepted_count": 28,
+        "safety_rewrite_count": 0
+      }
+    }
+  }
+}

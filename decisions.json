@@ -1,0 +1,357 @@
+{
+  "version": "1.0.0",
+  "metadata": {
+    "source_file": "D:\\Workspace\\Projetos\\VideoEditor\\sample_test.mp4",
+    "duration": 25.13,
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "audio_channels": 1,
+    "sample_rate": 22050,
+    "whisper_model": "small",
+    "whisper_device": "cuda"
+  },
+  "summary": {
+    "original_duration_seconds": 25.13,
+    "suggested_duration_seconds": 25.13,
+    "total_removed_seconds": 0.0,
+    "total_segments": 5,
+    "auto_cuts_count": 0,
+    "flags_count": 1,
+    "risk_breakdown": {
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 1
+    }
+  },
+  "segments": [
+    {
+      "id": 1,
+      "start_time": 0.0,
+      "end_time": 0.9,
+      "transcript": "Hello everyone.",
+      "category": "KEEP",
+      "status": "KEEP",
+      "cut_reason": null,
+      "rule_matched": null,
+      "confidence": 1.0,
+      "silence_before": 0.0,
+      "words": [
+        {
+          "word": "Hello",
+          "start": 0.0,
+          "end": 0.32,
+          "probability": 0.217
+        },
+        {
+          "word": "everyone.",
+          "start": 0.32,
+          "end": 0.9,
+          "probability": 0.815
+        }
+      ],
+      "flags": []
+    },
+    {
+      "id": 2,
+      "start_time": 1.86,
+      "end_time": 6.28,
+      "transcript": "Now, para, de ex -Euconcá de Novo, Corta Iso.",
+      "category": "KEEP",
+      "status": "KEEP",
+      "cut_reason": null,
+      "rule_matched": null,
+      "confidence": 1.0,
+      "silence_before": 0.96,
+      "words": [
+        {
+          "word": "Now,",
+          "start": 1.86,
+          "end": 2.16,
+          "probability": 0.845
+        },
+        {
+          "word": "para,",
+          "start": 2.6,
+          "end": 2.9,
+          "probability": 0.784
+        },
+        {
+          "word": "de",
+          "start": 3.42,
+          "end": 3.6,
+          "probability": 0.206
+        },
+        {
+          "word": "ex",
+          "start": 3.6,
+          "end": 3.78,
+          "probability": 0.123
+        },
+        {
+          "word": "-Euconcá",
+          "start": 3.78,
+          "end": 4.56,
+          "probability": 0.404
+        },
+        {
+          "word": "de",
+          "start": 4.56,
+          "end": 4.7,
+          "probability": 0.674
+        },
+        {
+          "word": "Novo,",
+          "start": 4.7,
+          "end": 5.06,
+          "probability": 0.76
+        },
+        {
+          "word": "Corta",
+          "start": 5.58,
+          "end": 5.96,
+          "probability": 0.418
+        },
+        {
+          "word": "Iso.",
+          "start": 5.96,
+          "end": 6.28,
+          "probability": 0.501
+        }
+      ],
+      "flags": []
+    },
+    {
+      "id": 3,
+      "start_time": 7.4,
+      "end_time": 9.82,
+      "transcript": "Hola a todos, bem -vindos a O canal.",
+      "category": "KEEP",
+      "status": "KEEP",
+      "cut_reason": null,
+      "rule_matched": null,
+      "confidence": 1.0,
+      "silence_before": 1.12,
+      "words": [
+        {
+          "word": "Hola",
+          "start": 7.4,
+          "end": 7.4,
+          "probability": 0.603
+        },
+        {
+          "word": "a",
+          "start": 7.4,
+          "end": 7.6,
+          "probability": 0.609
+        },
+        {
+          "word": "todos,",
+          "start": 7.6,
+          "end": 7.8,
+          "probability": 0.903
+        },
+        {
+          "word": "bem",
+          "start": 8.48,
+          "end": 8.74,
+          "probability": 0.507
+        },
+        {
+          "word": "-vindos",
+          "start": 8.74,
+          "end": 9.18,
+          "probability": 0.734
+        },
+        {
+          "word": "a",
+          "start": 9.18,
+          "end": 9.4,
+          "probability": 0.749
+        },
+        {
+          "word": "O",
+          "start": 9.4,
+          "end": 9.56,
+          "probability": 0.451
+        },
+        {
+          "word": "canal.",
+          "start": 9.56,
+          "end": 9.82,
+          "probability": 0.394
+        }
+      ],
+      "flags": []
+    },
+    {
+      "id": 4,
+      "start_time": 10.88,
+      "end_time": 15.54,
+      "transcript": "Segundo a Puerto Rico, a empresa e investigada por Suspendedor Fráuday.",
+      "category": "KEEP",
+      "status": "KEEP",
+      "cut_reason": null,
+      "rule_matched": null,
+      "confidence": 1.0,
+      "silence_before": 1.06,
+      "words": [
+        {
+          "word": "Segundo",
+          "start": 10.88,
+          "end": 11.36,
+          "probability": 0.986
+        },
+        {
+          "word": "a",
+          "start": 11.36,
+          "end": 11.58,
+          "probability": 0.357
+        },
+        {
+          "word": "Puerto",
+          "start": 11.58,
+          "end": 11.72,
+          "probability": 0.403
+        },
+        {
+          "word": "Rico,",
+          "start": 11.72,
+          "end": 12.08,
+          "probability": 0.959
+        },
+        {
+          "word": "a",
+          "start": 12.66,
+          "end": 12.72,
+          "probability": 0.631
+        },
+        {
+          "word": "empresa",
+          "start": 12.72,
+          "end": 13.06,
+          "probability": 0.578
+        },
+        {
+          "word": "e",
+          "start": 13.06,
+          "end": 13.44,
+          "probability": 0.459
+        },
+        {
+          "word": "investigada",
+          "start": 13.44,
+          "end": 14.18,
+          "probability": 0.474
+        },
+        {
+          "word": "por",
+          "start": 14.18,
+          "end": 14.44,
+          "probability": 0.934
+        },
+        {
+          "word": "Suspendedor",
+          "start": 14.44,
+          "end": 15.08,
+          "probability": 0.51
+        },
+        {
+          "word": "Fráuday.",
+          "start": 15.08,
+          "end": 15.54,
+          "probability": 0.516
+        }
+      ],
+      "flags": []
+    },
+    {
+      "id": 5,
+      "start_time": 16.33,
+      "end_time": 22.57,
+      "transcript": "Mayu Telephone Pessoal e 11 9888 -7777.",
+      "category": "KEEP",
+      "status": "KEEP",
+      "cut_reason": null,
+      "rule_matched": null,
+      "confidence": 1.0,
+      "silence_before": 0.79,
+      "words": [
+        {
+          "word": "Mayu",
+          "start": 16.33,
+          "end": 16.73,
+          "probability": 0.419
+        },
+        {
+          "word": "Telephone",
+          "start": 16.73,
+          "end": 17.25,
+          "probability": 0.806
+        },
+        {
+          "word": "Pessoal",
+          "start": 17.25,
+          "end": 17.83,
+          "probability": 0.69
+        },
+        {
+          "word": "e",
+          "start": 17.83,
+          "end": 17.95,
+          "probability": 0.509
+        },
+        {
+          "word": "11",
+          "start": 17.95,
+          "end": 18.23,
+          "probability": 0.979
+        },
+        {
+          "word": "9888",
+          "start": 18.23,
+          "end": 20.03,
+          "probability": 0.56
+        },
+        {
+          "word": "-7777.",
+          "start": 20.03,
+          "end": 22.57,
+          "probability": 0.607
+        }
+      ],
+      "flags": [
+        {
+          "flag_id": "FLAG_005_1",
+          "segment_id": 5,
+          "start_time": 16.33,
+          "end_time": 22.57,
+          "transcript": "Mayu Telephone Pessoal e 11 9888 -7777.",
+          "category": "FACT_CHECK",
+          "risk_level": "LOW",
+          "reason": "Dado numérico, estatístico ou data expressa ('9888') que pode demandar checagem prévia.",
+          "suggested_action": "Checar a precisão do número ou percentual antes de publicar.",
+          "optional_safer_wording": null,
+          "user_override": "PENDING"
+        }
+      ]
+    }
+  ],
+  "flags": [
+    {
+      "flag_id": "FLAG_005_1",
+      "segment_id": 5,
+      "start_time": 16.33,
+      "end_time": 22.57,
+      "transcript": "Mayu Telephone Pessoal e 11 9888 -7777.",
+      "category": "FACT_CHECK",
+      "risk_level": "LOW",
+      "reason": "Dado numérico, estatístico ou data expressa ('9888') que pode demandar checagem prévia.",
+      "suggested_action": "Checar a precisão do número ou percentual antes de publicar.",
+      "optional_safer_wording": null,
+      "user_override": "PENDING"
+    }
+  ],
+  "auto_cuts": [],
+  "user_overrides": {}
+}

@@ -1,0 +1,57 @@
+{
+  "manifest_name": "TITLE_V2_BASELINE_R1_MANIFEST",
+  "generated_at": "2026-10-03T22:29:22.065941+00:00",
+  "status": "FROZEN_BASELINE_ROUND_1",
+  "modules": {
+    "video_editor/title/generator.py": {
+      "path": "video_editor/title/generator.py",
+      "sha256": "eeef383475ad93665783dd6d46e2db15aa7fcf3a4d25401d37c9e0f6c870ec76",
+      "size_bytes": 5500
+    },
+    "video_editor/title/creative_generator.py": {
+      "path": "video_editor/title/creative_generator.py",
+      "sha256": "1be63a5ad69850fd8b8b5572afaa44edb944fecee933937c929d97db916ed64e",
+      "size_bytes": 24512
+    },
+    "video_editor/title/creative_rewriter.py": {
+      "path": "video_editor/title/creative_rewriter.py",
+      "sha256": "a40ae47dd1131bfc701314336d9f3412837c2bb92923aad2fd40cc8d2e09d2be",
+      "size_bytes": 6697
+    },
+    "video_editor/title/evaluator.py": {
+      "path": "video_editor/title/evaluator.py",
+      "sha256": "254e0e92da24520d4d353e0280ca598bfeb9f1d0c331da225ba9480baa3cb4c4",
+      "size_bytes": 12149
+    },
+    "video_editor/title/pairwise_ranker.py": {
+      "path": "video_editor/title/pairwise_ranker.py",
+      "sha256": "a456c4036b71b63835506e89af480ae663ae06a2ede0455e97c1264913dde065",
+      "size_bytes": 16907
+    },
+    "video_editor/title/cluster.py": {
+      "path": "video_editor/title/cluster.py",
+      "sha256": "f826ca5f69fea2e1d2a9ff7e200191f9772c248eb275bac6363d346869463160",
+      "size_bytes": 4530
+    },
+    "video_editor/title/implication_analyzer.py": {
+      "path": "video_editor/title/implication_analyzer.py",
+      "sha256": "651b2f749e619bfc3cf24692917117c8684a249d7989c445e3356153e4fc3f25",
+      "size_bytes": 16816
+    },
+    "video_editor/title/safety_gate.py": {
+      "path": "video_editor/title/safety_gate.py",
+      "sha256": "b0fb0ba429c747d579a6ac2d50258526270d8684f6e161dc718cd655d4653cb7",
+      "size_bytes": 18385
+    },
+    "video_editor/title/schema.py": {
+      "path": "video_editor/title/schema.py",
+      "sha256": "c56ec52a7a84b390238cc224bc8b694ea6cccd995ce4a011ea310fb4b3484996",
+      "size_bytes": 7265
+    },
+    "PERSONA.md": {
+      "path": "PERSONA.md",
+      "sha256": "120208f6b35964e007d1cbcf81cf2254a5fc3e398cd064a5117d82ad223ea227",
+      "size_bytes": 2812
+    }
+  }
+}

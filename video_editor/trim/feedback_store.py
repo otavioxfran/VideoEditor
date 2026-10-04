@@ -14,6 +14,8 @@ from pathlib import Path
 from typing import Dict, Any, Optional, List
 from datetime import datetime
 
+from video_editor.core.security import assert_safe_write_path
+
 
 class FeedbackStore:
     """Stores editorial trim human reviews in a durable JSONL file."""
@@ -30,6 +32,7 @@ class FeedbackStore:
         self,
         unit_id: str,
         video_id: str,
+        editorial_trim_artifact_id: Optional[str] = None,
         features: Optional[Dict[str, Any]] = None,
         system_recommendation: Optional[str] = "",
         removability_score: Optional[float] = 0.0,
@@ -52,11 +55,13 @@ class FeedbackStore:
             "human_decision_timestamp": now_iso,
             "unit_id": unit_id,
             "video_id": video_id,
+            "editorial_trim_artifact_id": editorial_trim_artifact_id or "editorial_trim",
             "human_decision": human_decision.upper(),
             "decision_mode": decision_mode,
             "was_blind": was_blind,
             "human_reason": human_reason.upper() if human_reason else None,
             "system_recommendation": system_recommendation or "",
+
             "system_score": score_val,
             "removability_score": score_val,
             "features": features or {},
@@ -68,6 +73,7 @@ class FeedbackStore:
             "notes": notes or ""
         }
 
+        assert_safe_write_path(self.feedback_file, "gravar feedback editorial")
         with open(self.feedback_file, "a", encoding="utf-8") as f:
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
 

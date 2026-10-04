@@ -27,6 +27,57 @@ class PairwiseWinner(str, Enum):
     B_BETTER = "B_BETTER"
     TIE = "TIE"
 
+class FactualAtomType(str, Enum):
+    PERCENTAGE = "PERCENTAGE"
+    NUMBER = "NUMBER"
+    DATE_YEAR = "DATE_YEAR"
+    DURATION_AGE = "DURATION_AGE"
+    NAMED_ENTITY = "NAMED_ENTITY"
+    QUANTITY = "QUANTITY"
+    ORGANIZATION = "ORGANIZATION"
+    PERSON = "PERSON"
+
+class AtomSourceInput(str, Enum):
+    VIDEO_CONTEXT = "VIDEO_CONTEXT"
+    CLAIM = "CLAIM"
+    GROUNDING_RESULT = "GROUNDING_RESULT"
+    TRANSCRIPT = "TRANSCRIPT"
+    NONE = "NONE"
+
+class FactualAtom(BaseModel):
+    atom_text: str
+    atom_type: FactualAtomType
+    source_input: AtomSourceInput = AtomSourceInput.NONE
+    source_id: Optional[str] = None
+    is_traceable: bool = False
+
+class TitleCandidateProvenance(BaseModel):
+    candidate_id: str = ""
+    job_id: str = ""
+    generation_mode: str = "LLM"
+    provider: str = ""
+    model: str = ""
+    prompt_hash: str = ""
+    source_context_hash: str = ""
+    referenced_claim_ids: List[str] = Field(default_factory=list)
+    referenced_entities: List[str] = Field(default_factory=list)
+    referenced_quantities: List[str] = Field(default_factory=list)
+    referenced_dates: List[str] = Field(default_factory=list)
+    factual_atoms: List[FactualAtom] = Field(default_factory=list)
+    has_untraceable_atoms: bool = False
+    untraceable_atom_details: List[str] = Field(default_factory=list)
+
+class RewriteMetrics(BaseModel):
+    raw_candidates: int = 0
+    original_safe: int = 0
+    rewrite_required: int = 0
+    blocked_without_rewrite: int = 0
+    rewrites_generated: int = 0
+    rewrites_re_evaluated: int = 0
+    rewrites_safe: int = 0
+    rewrites_rejected: int = 0
+    final_tournament_pool: int = 0
+
 class PairwiseComparisonResult(BaseModel):
     """Result of a pairwise creative comparison between two candidate titles."""
     title_a: str
@@ -45,6 +96,7 @@ class FactualImplication(BaseModel):
     and speech acts embedded in a title candidate.
     Separates SPEECH_ACT (how it is said) from FACTUAL_IMPLICATION (what a reasonable reader infers).
     """
+    literal_title: str = ""
     literal_claims: List[str] = Field(default_factory=list)
     implied_claims: List[str] = Field(default_factory=list)
     presuppositions: List[str] = Field(default_factory=list)
@@ -54,9 +106,11 @@ class FactualImplication(BaseModel):
     legal_characterizations: List[str] = Field(default_factory=list)
     reputational_implication: Optional[str] = None
     factual_assertiveness: float = 0.0  # 0.0 (inquérito/metáfora pura) a 1.0 (acusação taxativa)
+    implication_strength: float = 0.0  # 0.0 a 1.0
     speech_act: SpeechAct = SpeechAct.OPINION
     problematic_premise: Optional[str] = None
     related_claim_ids: List[str] = Field(default_factory=list)
+    matched_claim_ids: List[str] = Field(default_factory=list)
 
     # Aliases for backward compatibility
     @property
@@ -80,6 +134,8 @@ class TitleCandidate(BaseModel):
     oral_naturalness_score: float = 0.8  # 0.0 a 1.0
     word_count: int = 0
     factual_assertiveness: float = 0.0  # 0.0 (pergunta/curiosidade) a 1.0 (afirmação factual taxativa)
+    implication_strength: float = 0.0  # 0.0 a 1.0
+    matched_claim_ids: List[str] = Field(default_factory=list)
     speech_act: SpeechAct = SpeechAct.OPINION
 
     # Safety Gate Fields
@@ -103,6 +159,11 @@ class TitleCandidate(BaseModel):
     rank_position: Optional[int] = None
     selection_rationale: Optional[str] = None
 
+    # Provenance and Atom Tracking
+    provenance_record: Optional[TitleCandidateProvenance] = None
+    has_untraceable_atoms: bool = False
+    untraceable_atoms: List[str] = Field(default_factory=list)
+
     # Backward compatibility fields
     grounding_status: str = "SAFE"  # "SAFE", "REJECTED_BY_FACTUAL_GATE", "UNVERIFIED_ASSERTION"
     grounding_reason: Optional[str] = None
@@ -123,3 +184,4 @@ class TitleEngineResult(BaseModel):
     all_generated_count: int = 0
     rewritten_count: int = 0
     blocked_count: int = 0
+    rewrite_metrics: Optional[RewriteMetrics] = None

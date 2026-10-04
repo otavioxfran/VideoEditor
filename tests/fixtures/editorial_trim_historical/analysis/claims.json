@@ -1,0 +1,941 @@
+{
+  "version": "2.0.0",
+  "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+  "claims": [
+    {
+      "id": "claim_001",
+      "claim_id": "claim_001",
+      "text": "E ele tinha os 0,60% dos ativos do sistema financeiro nacional",
+      "claim_text_original": "E ele tinha os 0,60% dos ativos do sistema financeiro nacional",
+      "normalized_claim": "Afirmação com métrica: 0,60% ('E ele tinha os 0,60% dos ativos do sistema financeiro nacional')",
+      "claim_type": "STATISTICAL",
+      "polarity": "AFFIRMATIVE",
+      "segment_ids": [
+        1
+      ],
+      "editor_unit_ids": [
+        "block_004"
+      ],
+      "start_time": 123.42,
+      "end_time": 128.9,
+      "support_spans": [
+        {
+          "segment_id": 1,
+          "exact_text": "E ele tinha os 0,60% dos ativos do sistema financeiro nacional",
+          "start_time": 123.42,
+          "end_time": 128.9
+        }
+      ],
+      "support_span_text": "E ele tinha os 0,60% dos ativos do sistema financeiro nacional",
+      "support_span_ids": [
+        1
+      ],
+      "support_coverage_confidence": 1.0,
+      "entities": [],
+      "quantities": [
+        "0,60%"
+      ],
+      "dates": [],
+      "attribution": null,
+      "source_required": true,
+      "importance": "MEDIUM",
+      "merged_from_claim_ids": [],
+      "verification_status": "UNVERIFIED",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "confidence": 1.0,
+      "semantic_provenance": "DETERMINISTIC_EXTRACTIVE",
+      "semantic_confidence": 1.0,
+      "speaker": "Narrador",
+      "risk_level": "MEDIUM",
+      "grounding_notes": null
+    },
+    {
+      "id": "claim_002",
+      "claim_id": "claim_002",
+      "text": "Só tinha o quê? 0,60% dos ativos do sistema, tá ligado? Mesmo um porcento, mano",
+      "claim_text_original": "Só tinha o quê? 0,60% dos ativos do sistema, tá ligado? Mesmo um porcento, mano",
+      "normalized_claim": "Afirmação com métrica: 0,60% ('Só tinha o quê? 0,60% dos ativos do sistema, tá ligado? Mesmo um porce')",
+      "claim_type": "STATISTICAL",
+      "polarity": "AFFIRMATIVE",
+      "segment_ids": [
+        7
+      ],
+      "editor_unit_ids": [
+        "block_004"
+      ],
+      "start_time": 158.27,
+      "end_time": 163.43,
+      "support_spans": [
+        {
+          "segment_id": 7,
+          "exact_text": "Só tinha o quê? 0,60% dos ativos do sistema, tá ligado? Mesmo um porcento, mano",
+          "start_time": 158.27,
+          "end_time": 163.43
+        }
+      ],
+      "support_span_text": "Só tinha o quê? 0,60% dos ativos do sistema, tá ligado? Mesmo um porcento, mano",
+      "support_span_ids": [
+        7
+      ],
+      "support_coverage_confidence": 1.0,
+      "entities": [
+        "Só",
+        "Mesmo"
+      ],
+      "quantities": [
+        "0,60%"
+      ],
+      "dates": [],
+      "attribution": null,
+      "source_required": true,
+      "importance": "MEDIUM",
+      "merged_from_claim_ids": [],
+      "verification_status": "UNVERIFIED",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "confidence": 1.0,
+      "semantic_provenance": "DETERMINISTIC_EXTRACTIVE",
+      "semantic_confidence": 1.0,
+      "speaker": "Narrador",
+      "risk_level": "MEDIUM",
+      "grounding_notes": null
+    },
+    {
+      "id": "claim_003",
+      "claim_id": "claim_003",
+      "text": "Ou seja, basicamente um esquema Ponzi",
+      "claim_text_original": "Ou seja, basicamente um esquema Ponzi",
+      "normalized_claim": "Alegação afirmativa de esquema: 'Ou seja, basicamente um esquema Ponzi'",
+      "claim_type": "ALLEGATION",
+      "polarity": "AFFIRMATIVE",
+      "segment_ids": [
+        5
+      ],
+      "editor_unit_ids": [
+        "block_013"
+      ],
+      "start_time": 555.78,
+      "end_time": 557.86,
+      "support_spans": [
+        {
+          "segment_id": 5,
+          "exact_text": "Ou seja, basicamente um esquema Ponzi",
+          "start_time": 555.78,
+          "end_time": 557.86
+        }
+      ],
+      "support_span_text": "Ou seja, basicamente um esquema Ponzi",
+      "support_span_ids": [
+        5
+      ],
+      "support_coverage_confidence": 1.0,
+      "entities": [
+        "Ou",
+        "Ponzi"
+      ],
+      "quantities": [],
+      "dates": [],
+      "attribution": null,
+      "source_required": true,
+      "importance": "HIGH",
+      "merged_from_claim_ids": [],
+      "verification_status": "UNVERIFIED",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "confidence": 1.0,
+      "semantic_provenance": "DETERMINISTIC_EXTRACTIVE",
+      "semantic_confidence": 1.0,
+      "speaker": "Narrador",
+      "risk_level": "CRITICAL",
+      "grounding_notes": null
+    },
+    {
+      "id": "claim_004",
+      "claim_id": "claim_004",
+      "text": "Que a Hortes estimulou que 40 bilhões, isso aqui eu to lendo, não vou saber de cabeça",
+      "claim_text_original": "Que a Hortes estimulou que 40 bilhões, isso aqui eu to lendo, não vou saber de cabeça",
+      "normalized_claim": "Afirmação com métrica: 40 bilhões ('Que a Hortes estimulou que 40 bilhões, isso aqui eu to lendo, não vou ')",
+      "claim_type": "STATISTICAL",
+      "polarity": "AFFIRMATIVE",
+      "segment_ids": [
+        2
+      ],
+      "editor_unit_ids": [
+        "block_014"
+      ],
+      "start_time": 600.06,
+      "end_time": 606.16,
+      "support_spans": [
+        {
+          "segment_id": 2,
+          "exact_text": "Que a Hortes estimulou que 40 bilhões, isso aqui eu to lendo, não vou saber de cabeça",
+          "start_time": 600.06,
+          "end_time": 606.16
+        }
+      ],
+      "support_span_text": "Que a Hortes estimulou que 40 bilhões, isso aqui eu to lendo, não vou saber de cabeça",
+      "support_span_ids": [
+        2
+      ],
+      "support_coverage_confidence": 1.0,
+      "entities": [
+        "Hortes"
+      ],
+      "quantities": [
+        "40 bilhões"
+      ],
+      "dates": [],
+      "attribution": null,
+      "source_required": true,
+      "importance": "MEDIUM",
+      "merged_from_claim_ids": [],
+      "verification_status": "UNVERIFIED",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "confidence": 1.0,
+      "semantic_provenance": "DETERMINISTIC_EXTRACTIVE",
+      "semantic_confidence": 1.0,
+      "speaker": "Narrador",
+      "risk_level": "MEDIUM",
+      "grounding_notes": null
+    },
+    {
+      "id": "claim_005",
+      "claim_id": "claim_005",
+      "text": "40 bilhões de ressarcimentos para cerca de 800 mil investidores relacionados à quebra",
+      "claim_text_original": "40 bilhões de ressarcimentos para cerca de 800 mil investidores relacionados à quebra",
+      "normalized_claim": "Afirmação com métrica: 40 bilhões ('40 bilhões de ressarcimentos para cerca de 800 mil investidores relaci')",
+      "claim_type": "STATISTICAL",
+      "polarity": "AFFIRMATIVE",
+      "segment_ids": [
+        3
+      ],
+      "editor_unit_ids": [
+        "block_014"
+      ],
+      "start_time": 606.16,
+      "end_time": 611.68,
+      "support_spans": [
+        {
+          "segment_id": 3,
+          "exact_text": "40 bilhões de ressarcimentos para cerca de 800 mil investidores relacionados à quebra",
+          "start_time": 606.16,
+          "end_time": 611.68
+        }
+      ],
+      "support_span_text": "40 bilhões de ressarcimentos para cerca de 800 mil investidores relacionados à quebra",
+      "support_span_ids": [
+        3
+      ],
+      "support_coverage_confidence": 1.0,
+      "entities": [],
+      "quantities": [
+        "40 bilhões"
+      ],
+      "dates": [],
+      "attribution": null,
+      "source_required": true,
+      "importance": "MEDIUM",
+      "merged_from_claim_ids": [],
+      "verification_status": "UNVERIFIED",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "confidence": 1.0,
+      "semantic_provenance": "DETERMINISTIC_EXTRACTIVE",
+      "semantic_confidence": 1.0,
+      "speaker": "Narrador",
+      "risk_level": "MEDIUM",
+      "grounding_notes": null
+    },
+    {
+      "id": "claim_006",
+      "claim_id": "claim_006",
+      "text": "E aí 40 bilhões, 600 milhões de reais",
+      "claim_text_original": "E aí 40 bilhões, 600 milhões de reais",
+      "normalized_claim": "Afirmação com métrica: 40 bilhões ('E aí 40 bilhões, 600 milhões de reais')",
+      "claim_type": "STATISTICAL",
+      "polarity": "AFFIRMATIVE",
+      "segment_ids": [
+        4
+      ],
+      "editor_unit_ids": [
+        "block_014"
+      ],
+      "start_time": 612.28,
+      "end_time": 620.32,
+      "support_spans": [
+        {
+          "segment_id": 4,
+          "exact_text": "E aí 40 bilhões, 600 milhões de reais",
+          "start_time": 612.28,
+          "end_time": 620.32
+        }
+      ],
+      "support_span_text": "E aí 40 bilhões, 600 milhões de reais",
+      "support_span_ids": [
+        4
+      ],
+      "support_coverage_confidence": 1.0,
+      "entities": [],
+      "quantities": [
+        "40 bilhões"
+      ],
+      "dates": [],
+      "attribution": null,
+      "source_required": true,
+      "importance": "MEDIUM",
+      "merged_from_claim_ids": [],
+      "verification_status": "UNVERIFIED",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "confidence": 1.0,
+      "semantic_provenance": "DETERMINISTIC_EXTRACTIVE",
+      "semantic_confidence": 1.0,
+      "speaker": "Narrador",
+      "risk_level": "MEDIUM",
+      "grounding_notes": null
+    },
+    {
+      "id": "claim_007",
+      "claim_id": "claim_007",
+      "text": "Ou seja, ele não apareceu ontem com o Boné de 150% do CDI",
+      "claim_text_original": "Ou seja, ele não apareceu ontem com o Boné de 150% do CDI",
+      "normalized_claim": "Afirmação com métrica: 150% ('Ou seja, ele não apareceu ontem com o Boné de 150% do CDI')",
+      "claim_type": "STATISTICAL",
+      "polarity": "AFFIRMATIVE",
+      "segment_ids": [
+        1
+      ],
+      "editor_unit_ids": [
+        "block_018"
+      ],
+      "start_time": 792.44,
+      "end_time": 797.02,
+      "support_spans": [
+        {
+          "segment_id": 1,
+          "exact_text": "Ou seja, ele não apareceu ontem com o Boné de 150% do CDI",
+          "start_time": 792.44,
+          "end_time": 797.02
+        }
+      ],
+      "support_span_text": "Ou seja, ele não apareceu ontem com o Boné de 150% do CDI",
+      "support_span_ids": [
+        1
+      ],
+      "support_coverage_confidence": 1.0,
+      "entities": [
+        "Ou",
+        "Boné"
+      ],
+      "quantities": [
+        "150%"
+      ],
+      "dates": [],
+      "attribution": null,
+      "source_required": true,
+      "importance": "MEDIUM",
+      "merged_from_claim_ids": [],
+      "verification_status": "UNVERIFIED",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "confidence": 1.0,
+      "semantic_provenance": "DETERMINISTIC_EXTRACTIVE",
+      "semantic_confidence": 1.0,
+      "speaker": "Narrador",
+      "risk_level": "MEDIUM",
+      "grounding_notes": null
+    },
+    {
+      "id": "claim_008",
+      "claim_id": "claim_008",
+      "text": "Ou seja, a família do cara não tá no Brasil há 200 anos",
+      "claim_text_original": "Ou seja, a família do cara não tá no Brasil há 200 anos",
+      "normalized_claim": "Afirmação com métrica: 200 anos ('Ou seja, a família do cara não tá no Brasil há 200 anos')",
+      "claim_type": "STATISTICAL",
+      "polarity": "AFFIRMATIVE",
+      "segment_ids": [
+        10
+      ],
+      "editor_unit_ids": [
+        "block_018"
+      ],
+      "start_time": 832.36,
+      "end_time": 835.88,
+      "support_spans": [
+        {
+          "segment_id": 10,
+          "exact_text": "Ou seja, a família do cara não tá no Brasil há 200 anos",
+          "start_time": 832.36,
+          "end_time": 835.88
+        }
+      ],
+      "support_span_text": "Ou seja, a família do cara não tá no Brasil há 200 anos",
+      "support_span_ids": [
+        10
+      ],
+      "support_coverage_confidence": 1.0,
+      "entities": [
+        "Ou",
+        "Brasil"
+      ],
+      "quantities": [
+        "200 anos"
+      ],
+      "dates": [],
+      "attribution": null,
+      "source_required": true,
+      "importance": "MEDIUM",
+      "merged_from_claim_ids": [],
+      "verification_status": "UNVERIFIED",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "confidence": 1.0,
+      "semantic_provenance": "DETERMINISTIC_EXTRACTIVE",
+      "semantic_confidence": 1.0,
+      "speaker": "Narrador",
+      "risk_level": "MEDIUM",
+      "grounding_notes": null
+    },
+    {
+      "id": "claim_009",
+      "claim_id": "claim_009",
+      "text": "Ele exclui cerca de, deixa eu olhar aqui, 23 bilhões de ativos considerados por mais arriscadas",
+      "claim_text_original": "Ele exclui cerca de, deixa eu olhar aqui, 23 bilhões de ativos considerados por mais arriscadas",
+      "normalized_claim": "Afirmação com métrica: 23 bilhões ('Ele exclui cerca de, deixa eu olhar aqui, 23 bilhões de ativos conside')",
+      "claim_type": "STATISTICAL",
+      "polarity": "AFFIRMATIVE",
+      "segment_ids": [
+        3
+      ],
+      "editor_unit_ids": [
+        "block_022"
+      ],
+      "start_time": 972.74,
+      "end_time": 978.38,
+      "support_spans": [
+        {
+          "segment_id": 3,
+          "exact_text": "Ele exclui cerca de, deixa eu olhar aqui, 23 bilhões de ativos considerados por mais arriscadas",
+          "start_time": 972.74,
+          "end_time": 978.38
+        }
+      ],
+      "support_span_text": "Ele exclui cerca de, deixa eu olhar aqui, 23 bilhões de ativos considerados por mais arriscadas",
+      "support_span_ids": [
+        3
+      ],
+      "support_coverage_confidence": 1.0,
+      "entities": [
+        "Ele"
+      ],
+      "quantities": [
+        "23 bilhões"
+      ],
+      "dates": [],
+      "attribution": null,
+      "source_required": true,
+      "importance": "MEDIUM",
+      "merged_from_claim_ids": [],
+      "verification_status": "UNVERIFIED",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "confidence": 1.0,
+      "semantic_provenance": "DETERMINISTIC_EXTRACTIVE",
+      "semantic_confidence": 1.0,
+      "speaker": "Narrador",
+      "risk_level": "MEDIUM",
+      "grounding_notes": null
+    },
+    {
+      "id": "claim_010",
+      "claim_id": "claim_010",
+      "text": "Segundo os nazas da declaração de imposto de renda obtidos pela Folha",
+      "claim_text_original": "Segundo os nazas da declaração de imposto de renda obtidos pela Folha",
+      "normalized_claim": "Declaração atribuída a os nazas da declaração de imposto de renda obtidos pela Folha: 'Segundo os nazas da declaração de imposto de renda obtidos pela Folha'",
+      "claim_type": "ATTRIBUTED",
+      "polarity": "AFFIRMATIVE",
+      "segment_ids": [
+        2
+      ],
+      "editor_unit_ids": [
+        "block_023"
+      ],
+      "start_time": 1012.65,
+      "end_time": 1016.15,
+      "support_spans": [
+        {
+          "segment_id": 2,
+          "exact_text": "Segundo os nazas da declaração de imposto de renda obtidos pela Folha",
+          "start_time": 1012.65,
+          "end_time": 1016.15
+        }
+      ],
+      "support_span_text": "Segundo os nazas da declaração de imposto de renda obtidos pela Folha",
+      "support_span_ids": [
+        2
+      ],
+      "support_coverage_confidence": 1.0,
+      "entities": [
+        "Segundo",
+        "Folha"
+      ],
+      "quantities": [],
+      "dates": [],
+      "attribution": "os nazas da declaração de imposto de renda obtidos pela Folha",
+      "source_required": true,
+      "importance": "MEDIUM",
+      "merged_from_claim_ids": [],
+      "verification_status": "UNVERIFIED",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "confidence": 1.0,
+      "semantic_provenance": "DETERMINISTIC_EXTRACTIVE",
+      "semantic_confidence": 1.0,
+      "speaker": "Narrador",
+      "risk_level": "MEDIUM",
+      "grounding_notes": null
+    },
+    {
+      "id": "claim_011",
+      "claim_id": "claim_011",
+      "text": "Passaram de cerca de 1,42 bilhão para 2,65 bilhões",
+      "claim_text_original": "Passaram de cerca de 1,42 bilhão para 2,65 bilhões",
+      "normalized_claim": "Afirmação com métrica: 2,65 bilhões ('Passaram de cerca de 1,42 bilhão para 2,65 bilhões')",
+      "claim_type": "STATISTICAL",
+      "polarity": "AFFIRMATIVE",
+      "segment_ids": [
+        4
+      ],
+      "editor_unit_ids": [
+        "block_023"
+      ],
+      "start_time": 1018.79,
+      "end_time": 1023.55,
+      "support_spans": [
+        {
+          "segment_id": 4,
+          "exact_text": "Passaram de cerca de 1,42 bilhão para 2,65 bilhões",
+          "start_time": 1018.79,
+          "end_time": 1023.55
+        }
+      ],
+      "support_span_text": "Passaram de cerca de 1,42 bilhão para 2,65 bilhões",
+      "support_span_ids": [
+        4
+      ],
+      "support_coverage_confidence": 1.0,
+      "entities": [
+        "Passaram"
+      ],
+      "quantities": [
+        "2,65 bilhões"
+      ],
+      "dates": [],
+      "attribution": null,
+      "source_required": true,
+      "importance": "MEDIUM",
+      "merged_from_claim_ids": [],
+      "verification_status": "UNVERIFIED",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "confidence": 1.0,
+      "semantic_provenance": "DETERMINISTIC_EXTRACTIVE",
+      "semantic_confidence": 1.0,
+      "speaker": "Narrador",
+      "risk_level": "MEDIUM",
+      "grounding_notes": null
+    },
+    {
+      "id": "claim_012",
+      "claim_id": "claim_012",
+      "text": "E ele também declarou a renda de aproximadamente 570 milhões naquele ano",
+      "claim_text_original": "E ele também declarou a renda de aproximadamente 570 milhões naquele ano",
+      "normalized_claim": "Afirmação com métrica: 570 milhões ('E ele também declarou a renda de aproximadamente 570 milhões naquele a')",
+      "claim_type": "STATISTICAL",
+      "polarity": "AFFIRMATIVE",
+      "segment_ids": [
+        7
+      ],
+      "editor_unit_ids": [
+        "block_023"
+      ],
+      "start_time": 1030.89,
+      "end_time": 1035.6,
+      "support_spans": [
+        {
+          "segment_id": 7,
+          "exact_text": "E ele também declarou a renda de aproximadamente 570 milhões naquele ano",
+          "start_time": 1030.89,
+          "end_time": 1035.6
+        }
+      ],
+      "support_span_text": "E ele também declarou a renda de aproximadamente 570 milhões naquele ano",
+      "support_span_ids": [
+        7
+      ],
+      "support_coverage_confidence": 1.0,
+      "entities": [],
+      "quantities": [
+        "570 milhões"
+      ],
+      "dates": [],
+      "attribution": null,
+      "source_required": true,
+      "importance": "MEDIUM",
+      "merged_from_claim_ids": [],
+      "verification_status": "UNVERIFIED",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "confidence": 1.0,
+      "semantic_provenance": "DETERMINISTIC_EXTRACTIVE",
+      "semantic_confidence": 1.0,
+      "speaker": "Narrador",
+      "risk_level": "MEDIUM",
+      "grounding_notes": null
+    },
+    {
+      "id": "claim_013",
+      "claim_id": "claim_013",
+      "text": "9 milhões em viagens internacionais em um único mês",
+      "claim_text_original": "9 milhões em viagens internacionais em um único mês",
+      "normalized_claim": "Afirmação com métrica: 9 milhões ('9 milhões em viagens internacionais em um único mês')",
+      "claim_type": "STATISTICAL",
+      "polarity": "AFFIRMATIVE",
+      "segment_ids": [
+        3
+      ],
+      "editor_unit_ids": [
+        "block_025"
+      ],
+      "start_time": 1106.45,
+      "end_time": 1109.51,
+      "support_spans": [
+        {
+          "segment_id": 3,
+          "exact_text": "9 milhões em viagens internacionais em um único mês",
+          "start_time": 1106.45,
+          "end_time": 1109.51
+        }
+      ],
+      "support_span_text": "9 milhões em viagens internacionais em um único mês",
+      "support_span_ids": [
+        3
+      ],
+      "support_coverage_confidence": 1.0,
+      "entities": [],
+      "quantities": [
+        "9 milhões"
+      ],
+      "dates": [],
+      "attribution": null,
+      "source_required": true,
+      "importance": "MEDIUM",
+      "merged_from_claim_ids": [],
+      "verification_status": "UNVERIFIED",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "confidence": 1.0,
+      "semantic_provenance": "DETERMINISTIC_EXTRACTIVE",
+      "semantic_confidence": 1.0,
+      "speaker": "Narrador",
+      "risk_level": "MEDIUM",
+      "grounding_notes": null
+    },
+    {
+      "id": "claim_014",
+      "claim_id": "claim_014",
+      "text": "9 milhões em um mês, mano",
+      "claim_text_original": "9 milhões em um mês, mano",
+      "normalized_claim": "Afirmação com métrica: 9 milhões ('9 milhões em um mês, mano')",
+      "claim_type": "STATISTICAL",
+      "polarity": "AFFIRMATIVE",
+      "segment_ids": [
+        4
+      ],
+      "editor_unit_ids": [
+        "block_025"
+      ],
+      "start_time": 1109.51,
+      "end_time": 1111.33,
+      "support_spans": [
+        {
+          "segment_id": 4,
+          "exact_text": "9 milhões em um mês, mano",
+          "start_time": 1109.51,
+          "end_time": 1111.33
+        }
+      ],
+      "support_span_text": "9 milhões em um mês, mano",
+      "support_span_ids": [
+        4
+      ],
+      "support_coverage_confidence": 1.0,
+      "entities": [],
+      "quantities": [
+        "9 milhões"
+      ],
+      "dates": [],
+      "attribution": null,
+      "source_required": true,
+      "importance": "MEDIUM",
+      "merged_from_claim_ids": [],
+      "verification_status": "UNVERIFIED",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "confidence": 1.0,
+      "semantic_provenance": "DETERMINISTIC_EXTRACTIVE",
+      "semantic_confidence": 1.0,
+      "speaker": "Narrador",
+      "risk_level": "MEDIUM",
+      "grounding_notes": null
+    },
+    {
+      "id": "claim_015",
+      "claim_id": "claim_015",
+      "text": "E também teve a festa de 15 anos na filha, né? Que foi na época que",
+      "claim_text_original": "E também teve a festa de 15 anos na filha, né? Que foi na época que",
+      "normalized_claim": "Afirmação com métrica: 15 anos ('E também teve a festa de 15 anos na filha, né? Que foi na época que')",
+      "claim_type": "STATISTICAL",
+      "polarity": "AFFIRMATIVE",
+      "segment_ids": [
+        6
+      ],
+      "editor_unit_ids": [
+        "block_025"
+      ],
+      "start_time": 1113.77,
+      "end_time": 1117.19,
+      "support_spans": [
+        {
+          "segment_id": 6,
+          "exact_text": "E também teve a festa de 15 anos na filha, né? Que foi na época que",
+          "start_time": 1113.77,
+          "end_time": 1117.19
+        }
+      ],
+      "support_span_text": "E também teve a festa de 15 anos na filha, né? Que foi na época que",
+      "support_span_ids": [
+        6
+      ],
+      "support_coverage_confidence": 1.0,
+      "entities": [],
+      "quantities": [
+        "15 anos"
+      ],
+      "dates": [],
+      "attribution": null,
+      "source_required": true,
+      "importance": "MEDIUM",
+      "merged_from_claim_ids": [],
+      "verification_status": "UNVERIFIED",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "confidence": 1.0,
+      "semantic_provenance": "DETERMINISTIC_EXTRACTIVE",
+      "semantic_confidence": 1.0,
+      "speaker": "Narrador",
+      "risk_level": "MEDIUM",
+      "grounding_notes": null
+    },
+    {
+      "id": "claim_016",
+      "claim_id": "claim_016",
+      "text": "E ele gastou 15 milhões de reais",
+      "claim_text_original": "E ele gastou 15 milhões de reais",
+      "normalized_claim": "Afirmação com métrica: 15 milhões ('E ele gastou 15 milhões de reais')",
+      "claim_type": "STATISTICAL",
+      "polarity": "AFFIRMATIVE",
+      "segment_ids": [
+        11
+      ],
+      "editor_unit_ids": [
+        "block_025"
+      ],
+      "start_time": 1130.34,
+      "end_time": 1133.08,
+      "support_spans": [
+        {
+          "segment_id": 11,
+          "exact_text": "E ele gastou 15 milhões de reais",
+          "start_time": 1130.34,
+          "end_time": 1133.08
+        }
+      ],
+      "support_span_text": "E ele gastou 15 milhões de reais",
+      "support_span_ids": [
+        11
+      ],
+      "support_coverage_confidence": 1.0,
+      "entities": [],
+      "quantities": [
+        "15 milhões"
+      ],
+      "dates": [],
+      "attribution": null,
+      "source_required": true,
+      "importance": "MEDIUM",
+      "merged_from_claim_ids": [],
+      "verification_status": "UNVERIFIED",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "confidence": 1.0,
+      "semantic_provenance": "DETERMINISTIC_EXTRACTIVE",
+      "semantic_confidence": 1.0,
+      "speaker": "Narrador",
+      "risk_level": "MEDIUM",
+      "grounding_notes": null
+    },
+    {
+      "id": "claim_017",
+      "claim_id": "claim_017",
+      "text": "E provavelmente você não tem 2 bilhões declarado, né",
+      "claim_text_original": "E provavelmente você não tem 2 bilhões declarado, né",
+      "normalized_claim": "Afirmação com métrica: 2 bilhões ('E provavelmente você não tem 2 bilhões declarado, né')",
+      "claim_type": "STATISTICAL",
+      "polarity": "AFFIRMATIVE",
+      "segment_ids": [
+        8
+      ],
+      "editor_unit_ids": [
+        "block_028"
+      ],
+      "start_time": 1277.69,
+      "end_time": 1280.03,
+      "support_spans": [
+        {
+          "segment_id": 8,
+          "exact_text": "E provavelmente você não tem 2 bilhões declarado, né",
+          "start_time": 1277.69,
+          "end_time": 1280.03
+        }
+      ],
+      "support_span_text": "E provavelmente você não tem 2 bilhões declarado, né",
+      "support_span_ids": [
+        8
+      ],
+      "support_coverage_confidence": 1.0,
+      "entities": [],
+      "quantities": [
+        "2 bilhões"
+      ],
+      "dates": [],
+      "attribution": null,
+      "source_required": true,
+      "importance": "MEDIUM",
+      "merged_from_claim_ids": [],
+      "verification_status": "UNVERIFIED",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "confidence": 1.0,
+      "semantic_provenance": "DETERMINISTIC_EXTRACTIVE",
+      "semantic_confidence": 1.0,
+      "speaker": "Narrador",
+      "risk_level": "MEDIUM",
+      "grounding_notes": null
+    },
+    {
+      "id": "claim_018",
+      "claim_id": "claim_018",
+      "text": "Meu nome é Gabriel, eu tenho 70 reais no do bank",
+      "claim_text_original": "Meu nome é Gabriel, eu tenho 70 reais no do bank",
+      "normalized_claim": "Afirmação com métrica: 70 reais ('Meu nome é Gabriel, eu tenho 70 reais no do bank')",
+      "claim_type": "STATISTICAL",
+      "polarity": "AFFIRMATIVE",
+      "segment_ids": [
+        3
+      ],
+      "editor_unit_ids": [
+        "block_032"
+      ],
+      "start_time": 1476.63,
+      "end_time": 1479.53,
+      "support_spans": [
+        {
+          "segment_id": 3,
+          "exact_text": "Meu nome é Gabriel, eu tenho 70 reais no do bank",
+          "start_time": 1476.63,
+          "end_time": 1479.53
+        }
+      ],
+      "support_span_text": "Meu nome é Gabriel, eu tenho 70 reais no do bank",
+      "support_span_ids": [
+        3
+      ],
+      "support_coverage_confidence": 1.0,
+      "entities": [
+        "Meu",
+        "Gabriel"
+      ],
+      "quantities": [
+        "70 reais"
+      ],
+      "dates": [],
+      "attribution": null,
+      "source_required": true,
+      "importance": "MEDIUM",
+      "merged_from_claim_ids": [],
+      "verification_status": "UNVERIFIED",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "confidence": 1.0,
+      "semantic_provenance": "DETERMINISTIC_EXTRACTIVE",
+      "semantic_confidence": 1.0,
+      "speaker": "Narrador",
+      "risk_level": "MEDIUM",
+      "grounding_notes": null
+    },
+    {
+      "id": "claim_019",
+      "claim_id": "claim_019",
+      "text": "No total, são 2 bilhões de reais em recursos previdenciários",
+      "claim_text_original": "No total, são 2 bilhões de reais em recursos previdenciários",
+      "normalized_claim": "Afirmação com métrica: 2 bilhões ('No total, são 2 bilhões de reais em recursos previdenciários')",
+      "claim_type": "STATISTICAL",
+      "polarity": "AFFIRMATIVE",
+      "segment_ids": [
+        4
+      ],
+      "editor_unit_ids": [
+        "block_034"
+      ],
+      "start_time": 1588.55,
+      "end_time": 1593.95,
+      "support_spans": [
+        {
+          "segment_id": 4,
+          "exact_text": "No total, são 2 bilhões de reais em recursos previdenciários",
+          "start_time": 1588.55,
+          "end_time": 1593.95
+        }
+      ],
+      "support_span_text": "No total, são 2 bilhões de reais em recursos previdenciários",
+      "support_span_ids": [
+        4
+      ],
+      "support_coverage_confidence": 1.0,
+      "entities": [],
+      "quantities": [
+        "2 bilhões"
+      ],
+      "dates": [],
+      "attribution": null,
+      "source_required": true,
+      "importance": "MEDIUM",
+      "merged_from_claim_ids": [],
+      "verification_status": "UNVERIFIED",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "confidence": 1.0,
+      "semantic_provenance": "DETERMINISTIC_EXTRACTIVE",
+      "semantic_confidence": 1.0,
+      "speaker": "Narrador",
+      "risk_level": "MEDIUM",
+      "grounding_notes": null
+    }
+  ],
+  "total_claims": 19,
+  "candidate_coverage_proxy": null,
+  "generated_at": "2026-10-03T18:28:00.225533+00:00"
+}

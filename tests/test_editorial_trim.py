@@ -416,7 +416,7 @@ def test_precedence_rule_critical_damage_prevents_removal():
     assert rec in [EditorialRecommendation.KEEP_STRONG, EditorialRecommendation.REMOVAL_RISK_HIGH]
 
 
-def test_subspan_invariants_unit_035_and_unit_045():
+def test_subspan_invariants_unit_035_and_unit_045(tmp_path):
     """
     REGRESSION TEST:
     Validates temporal sub-span invariants for unit_035 and unit_045:
@@ -429,11 +429,15 @@ def test_subspan_invariants_unit_035_and_unit_045():
     6. Any interval not OPTIONAL is preserved by default;
     7. Recommendations and scores remain strictly intact (COMPRESSION_CANDIDATE).
     """
-    engine = EditorialTrimEngine()
-    banco_job = Path("jobs/2026-09-26_21-22-22_2026-10-01_000634")
-    if not banco_job.exists():
-        pytest.skip("Banco Master job not found")
+    import shutil
+    fixture_dir = Path("tests/fixtures/editorial_trim_historical")
+    if not fixture_dir.exists():
+        pytest.skip("Historical Editorial Trim fixture not found")
 
+    banco_job = tmp_path / "banco_job_fixture"
+    shutil.copytree(fixture_dir, banco_job)
+
+    engine = EditorialTrimEngine()
     u_doc, t_doc = engine.analyze_job(banco_job)
     u_map = {u.unit_id: u for u in u_doc.units}
     a_map = {a.unit_id: a for a in t_doc.assessments}
@@ -464,7 +468,7 @@ def test_subspan_invariants_unit_035_and_unit_045():
             assert any(abs(d - 3.20) < 0.1 for d in opt_durs)
 
 
-def test_preview_composition_and_silence_preservation_unit_035_and_unit_045():
+def test_preview_composition_and_silence_preservation_unit_035_and_unit_045(tmp_path):
     """
     REGRESSION TEST:
     Validates Virtual Rough Cut preview composition hierarchy:
@@ -475,12 +479,21 @@ def test_preview_composition_and_silence_preservation_unit_035_and_unit_045():
     3. Baseline cuts are preserved without introducing unedited dead air.
     """
     import json
+    import shutil
     from video_editor.trim.schema import EditorialUnitsDoc
     from video_editor.trim.preview_composer import VirtualPreviewComposer
 
-    banco_job = Path("jobs/2026-09-26_21-22-22_2026-10-01_000634")
+    fixture_dir = Path("tests/fixtures/editorial_trim_historical")
+    if not fixture_dir.exists():
+        pytest.skip("Historical Editorial Trim fixture not found")
+
+    banco_job = tmp_path / "banco_job_fixture"
     if not banco_job.exists():
-        pytest.skip("Banco Master job not found")
+        shutil.copytree(fixture_dir, banco_job)
+
+    # Analyze to produce editor_units.json in isolated tmp_path
+    engine = EditorialTrimEngine()
+    engine.analyze_job(banco_job)
 
     with open(banco_job / "analysis" / "decisions.json", "r", encoding="utf-8") as f:
         dec_data = json.load(f)
@@ -666,5 +679,37 @@ def test_review_queue_and_metrics_evaluator():
     assert metrics.keep_precision == 1.0
     assert metrics.personality_miss_rate == 1.0  # unit_041 kept for persona
     assert metrics.shorten_quality == 1.0  # unit_031 accepted as suggested
+
+
+def test_editorial_trim_historical_fixture_does_not_modify_real_job(tmp_path):
+    """
+    FASE 1D.2 REGRESSION TEST:
+    Verifies that running EditorialTrim regression tests with tests/fixtures/editorial_trim_historical
+    does NOT read from or mutate the live production job directory jobs/2026-09-26_21-22-22_2026-10-01_000634.
+    """
+    import shutil
+    import hashlib
+    from video_editor.trim.engine import EditorialTrimEngine
+
+    real_job = Path("jobs/2026-09-26_21-22-22_2026-10-01_000634")
+    real_vc = real_job / "analysis" / "video_context.json"
+    real_hash_before = hashlib.sha256(real_vc.read_bytes()).hexdigest() if real_vc.exists() else None
+
+    # Run pipeline on isolated fixture copy in tmp_path
+    fixture_dir = Path("tests/fixtures/editorial_trim_historical")
+    banco_fixture = tmp_path / "banco_isolated_fixture"
+    shutil.copytree(fixture_dir, banco_fixture)
+
+    engine = EditorialTrimEngine()
+    u_doc, t_doc = engine.analyze_job(banco_fixture)
+
+    assert len(u_doc.units) > 0
+    assert len(t_doc.assessments) > 0
+
+    # Ensure real job was never touched
+    if real_vc.exists():
+        real_hash_after = hashlib.sha256(real_vc.read_bytes()).hexdigest()
+        assert real_hash_after == real_hash_before, "CRITICAL: Live production job was mutated by EditorialTrim test!"
+
 
 

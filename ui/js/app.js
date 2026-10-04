@@ -574,12 +574,27 @@ document.addEventListener("DOMContentLoaded", () => {
     const ytTitles = (projectData.job_metadata && projectData.job_metadata.youtube_titles) || [];
     renderYouTubeTitlesTab(ytTitles);
 
+    const staleBanner = document.getElementById("render-stale-banner");
+    const isStale = projectData && (projectData.render_status === "STALE");
+    if (staleBanner) {
+      staleBanner.style.display = isStale ? "flex" : "none";
+    }
+
     if (renderBtn) {
       const curV = (projectData && projectData.active_version) || 0;
       if (curV > 0) {
-        renderBtn.textContent = `🎬 Renderizar Novamente (v${curV + 1})`;
+        if (isStale) {
+          renderBtn.textContent = `⚠️ RENDER STALE — Renderizar v${curV + 1}`;
+          renderBtn.title = "Decisões foram alteradas desde a última renderização.";
+          renderBtn.classList.add("btn-render-stale");
+        } else {
+          renderBtn.textContent = `🎬 Renderizar Novamente (v${curV + 1})`;
+          renderBtn.title = "Render atualizado com as decisões atuais.";
+          renderBtn.classList.remove("btn-render-stale");
+        }
       } else {
         renderBtn.textContent = `🎬 RENDERIZAR ROUGH CUT APROVADO`;
+        renderBtn.classList.remove("btn-render-stale");
       }
     }
   }
@@ -592,6 +607,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!container) return;
 
     container.innerHTML = "";
+
+    // Containment Guard: Check if titles originate from legacy TitleGenerator V1
+    const meta = (projectData && projectData.job_metadata) || {};
+    const isLegacy = meta.provenance_status === "LEGACY_TITLE_ARTIFACT" || meta.engine_version !== "TitleEngineV2";
+    if (isLegacy && titles && titles.length > 0) {
+      const banner = document.createElement("div");
+      banner.className = "badge-legacy-title";
+      banner.style.cssText = "margin-bottom: 14px; padding: 10px 14px; border-radius: 6px; font-size: 0.84rem; display: flex; align-items: center; gap: 8px;";
+      banner.innerHTML = "<span>⚠️</span> <div><strong>LEGACY TITLE ARTIFACT</strong>: Estes títulos foram gerados pelo <code>TitleGenerator V1</code> legado e não refletem o <code>TitleEngine V2</code>.</div>";
+      container.appendChild(banner);
+    }
+
     if (!titles || titles.length === 0) {
       container.innerHTML = '<div style="color: var(--text-muted); padding: 24px; text-align: center;">Nenhuma sugestão de título gerada para este job.</div>';
       if (countBadge) countBadge.textContent = "0";
@@ -653,13 +680,16 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
     `).join("");
 
+    const isDeclaredOnly = !source.content_hash || source.provenance_status === "SOURCE_DECLARED_ONLY";
     sourceDetailBody.innerHTML = `
-      <div style="margin-bottom: 12px; display: flex; gap: 8px;">
+      <div style="margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
         <span class="badge badge-category">Autoridade: Nível ${source.authority_level || 4}/6</span>
         <span class="badge badge-category">${escapeHtml(source.source_type || 'FONTE')}</span>
+        ${isDeclaredOnly ? '<span class="badge" style="background: rgba(217, 119, 6, 0.25); color: #fbbf24; border: 1px solid #d97706; font-weight: 600;">⚠️ SOURCE_DECLARED_ONLY (Sem snapshot real)</span>' : '<span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981;">✓ VERIFIED_SNAPSHOT</span>'}
       </div>
       <div style="margin-bottom: 6px;"><strong>Publicador / Órgão:</strong> ${escapeHtml(source.publisher || 'N/A')}</div>
       <div style="margin-bottom: 6px;"><strong>Referência / Caminho / URL:</strong> <code>${escapeHtml(source.url_or_path || source.source_id)}</code></div>
+      <div style="margin-bottom: 6px; font-size: 0.8rem; color: var(--text-muted);"><strong>SHA-256 Hash:</strong> <code>${escapeHtml(source.content_hash || 'NÃO COMPUTADO (MOCK/DECLARADO)')}</code></div>
       ${source.date ? `<div style="margin-bottom: 6px;"><strong>Data do Documento:</strong> ${escapeHtml(source.date)}</div>` : ''}
       <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 14px 0;">
       <h4 style="font-size: 0.9rem; margin-bottom: 8px; color: #fff;">Trechos Documentais Indexados:</h4>
@@ -667,6 +697,7 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
     sourceDetailModal.style.display = "flex";
   }
+
 
   if (btnViewSources) {
     btnViewSources.addEventListener("click", () => {
@@ -731,7 +762,17 @@ document.addEventListener("DOMContentLoaded", () => {
       const card = document.createElement("div");
       card.className = "item-card";
 
-      const status = c.verification_status || "UNVERIFIED";
+      let status = c.verification_status || "UNVERIFIED";
+      // Containment Guard: Never show SUPPORTED or CONTRADICTED if sources lack real provenance
+      const citedIds = [...(c.supporting_source_ids || []), ...(c.contradicting_source_ids || [])];
+      const hasUnverifiedSource = citedIds.some(sid => {
+        const s = sourcesList.find(x => x.source_id === sid);
+        return !s || !s.content_hash || s.provenance_status === "SOURCE_DECLARED_ONLY";
+      });
+      if ((status === "SUPPORTED" || status === "CONTRADICTED" || status === "VERIFIED") && (citedIds.length === 0 || hasUnverifiedSource)) {
+        status = "UNVERIFIED_PROVENANCE";
+      }
+
       const statusClass = `badge-status-${status}`;
       const claimType = c.claim_type || "SPEAKER_CLAIM";
 
@@ -751,6 +792,8 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="card-header">
           <div class="card-badges">
             <span class="badge ${statusClass}">${escapeHtml(status)}</span>
+            ${status === "UNVERIFIED_PROVENANCE" ? `<span class="badge" style="background: rgba(217, 119, 6, 0.25); color: #fbbf24; border: 1px solid #d97706; font-size: 0.72rem;">⚠️ FONTE NÃO VERIFICADA (PROVENIÊNCIA INVÁLIDA)</span>` : ''}
+            ${status === "INVALID_EXTRACTION" ? `<span class="badge" style="background: rgba(220, 38, 38, 0.3); color: #fca5a5; border: 1px solid #dc2626; font-size: 0.72rem;">⚠️ EXTRAÇÃO INVÁLIDA (ALUCINAÇÃO)</span>` : ''}
             <span class="badge badge-claim-type">${escapeHtml(claimType)}</span>
             ${c.risk_level ? `<span class="badge badge-risk-${c.risk_level}">RISCO ${c.risk_level}</span>` : ''}
           </div>
@@ -758,6 +801,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ▶ ${formatSeconds(c.start_time)} - ${formatSeconds(c.end_time)}
           </button>
         </div>
+
         <div class="card-transcript">"${escapeHtml(c.text)}"</div>
         <div class="card-meta-line" style="margin-bottom: 6px;">
           <strong>Normalização:</strong> <span style="color: #cbd5e1;">${escapeHtml(c.normalized_claim)}</span>
@@ -1595,6 +1639,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Send override to API (with optimistic local recalculation)
   async function sendOverride(payload) {
+    if (!payload.job_id && (currentJobId || (projectData && projectData.job_id))) {
+      payload.job_id = currentJobId || (projectData && projectData.job_id);
+    }
+
     if (payload.segment_id && projectData && projectData.segments) {
       const seg = projectData.segments.find(s => s.id === payload.segment_id);
       if (seg) seg.status = payload.action;
@@ -1613,6 +1661,11 @@ document.addEventListener("DOMContentLoaded", () => {
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error("Erro ao salvar decisão.");
+      const data = await res.json();
+      if (projectData && data.render_status) {
+        projectData.render_status = data.render_status;
+        renderUI();
+      }
       showToast("Decisão atualizada na timeline virtual!");
     } catch (err) {
       console.error(err);
@@ -1634,10 +1687,14 @@ document.addEventListener("DOMContentLoaded", () => {
     showToast(`Renderizando Rough Cut v${nextVer} via FFmpeg NVENC. Aguarde...`, 6000);
 
     try {
+      const renderPayload = {};
+      if (currentJobId || (projectData && projectData.job_id)) {
+        renderPayload.job_id = currentJobId || (projectData && projectData.job_id);
+      }
       const res = await fetch("/api/render", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({})
+        body: JSON.stringify(renderPayload)
       });
 
       const data = await res.json();

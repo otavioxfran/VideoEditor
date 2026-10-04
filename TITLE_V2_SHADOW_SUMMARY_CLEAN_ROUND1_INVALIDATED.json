@@ -1,0 +1,257 @@
+{
+  "report_type": "TITLE_V2_SHADOW_SUMMARY_CLEAN",
+  "phase": "FASE_1D.1",
+  "generated_at": "2026-10-03T19:45:51.822665+00:00",
+  "engine_version": "2.0.0",
+  "total_jobs": 6,
+  "total_leakage_events": 0,
+  "mathematical_identities_verified": true,
+  "jobs": [
+    {
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "description": "Banco Master / FGC (Amostra Forense 5 Segmentos)",
+      "topic": "Investigação Banco Master / FGC",
+      "is_fixture": true,
+      "shadow_status": "GENERATION_UNAVAILABLE",
+      "context_quality": "FALLBACK",
+      "generation_mode": "DETERMINISTIC_FALLBACK",
+      "rewrite_metrics": {
+        "raw_candidates": 30,
+        "original_safe": 26,
+        "rewrite_required": 3,
+        "blocked_without_rewrite": 1,
+        "rewrites_generated": 3,
+        "rewrites_re_evaluated": 0,
+        "rewrites_safe": 3,
+        "rewrites_rejected": 0,
+        "final_tournament_pool": 29
+      },
+      "cross_job_leakage_count": 0,
+      "zero_six_percent_case": {
+        "found_in_reservoir": false,
+        "safety_status": null,
+        "grounding_verdict": null,
+        "correctly_rejected_from_safe": "N/A"
+      },
+      "selected_shadow_shortlist": [
+        "Que Porra Aconteceu Nesse Mercado?",
+        "Como Esse Sistema Chegou Tão Longe?",
+        "A Merda Dessa Situação Explicada",
+        "Quem Paga Quando Tudo Dá Merda?",
+        "A Ilusão Que Todo Mundo Comprou Sem Pensar"
+      ],
+      "v1_legacy_titles": [
+        "O Que Ninguém Te Conta Sobre Hello Everyone Euconcá",
+        "Hello Everyone Euconcá: Toda a Verdade Revelada",
+        "Cuidado! O Escândalo do Hello Everyone Euconcá",
+        "A Linha do Tempo e os Bastidores de Hello Everyone Euconcá",
+        "Investigação Profunda: O Caso Hello Everyone Euconcá"
+      ]
+    },
+    {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "description": "Escândalo Banco Master / FGC (Vídeo Completo)",
+      "topic": "Banco Master, Daniel Vorcaro e FGC",
+      "is_fixture": false,
+      "shadow_status": "GENERATION_UNAVAILABLE",
+      "context_quality": "FALLBACK",
+      "generation_mode": "DETERMINISTIC_FALLBACK",
+      "rewrite_metrics": {
+        "raw_candidates": 30,
+        "original_safe": 17,
+        "rewrite_required": 13,
+        "blocked_without_rewrite": 0,
+        "rewrites_generated": 13,
+        "rewrites_re_evaluated": 0,
+        "rewrites_safe": 9,
+        "rewrites_rejected": 4,
+        "final_tournament_pool": 26
+      },
+      "cross_job_leakage_count": 0,
+      "zero_six_percent_case": {
+        "found_in_reservoir": true,
+        "safety_status": "REWRITE_REQUIRED",
+        "grounding_verdict": "UNTRACEABLE_FACTUAL_ATOM",
+        "correctly_rejected_from_safe": true
+      },
+      "selected_shadow_shortlist": [
+        "O Banco Master Era Pequeno Demais Pra Essa Confusão",
+        "Que Porra Aconteceu com o Banco Master?",
+        "Como o Banco Master Chegou Tão Longe?",
+        "A Merda do Banco Master Explicada",
+        "Quem Paga Quando um Banco Dá Merda?"
+      ],
+      "v1_legacy_titles": [
+        "O FGC Aguentou a Merda do Banco Master?",
+        "Nenhum Banqueiro Te Dá 140% Por Amizade",
+        "Como o Banco Master Chegou Tão Longe?",
+        "Quem Paga Quando um Banco Dá Merda?",
+        "Quem Paga a Conta do Banco Master?"
+      ]
+    },
+    {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "description": "Produtividade do Trabalho (Estagnação 40 anos)",
+      "topic": "Produtividade no Brasil e estagnação",
+      "is_fixture": false,
+      "shadow_status": "GENERATION_UNAVAILABLE",
+      "context_quality": "FALLBACK",
+      "generation_mode": "DETERMINISTIC_FALLBACK",
+      "rewrite_metrics": {
+        "raw_candidates": 30,
+        "original_safe": 26,
+        "rewrite_required": 4,
+        "blocked_without_rewrite": 0,
+        "rewrites_generated": 4,
+        "rewrites_re_evaluated": 0,
+        "rewrites_safe": 3,
+        "rewrites_rejected": 1,
+        "final_tournament_pool": 29
+      },
+      "cross_job_leakage_count": 0,
+      "zero_six_percent_case": {
+        "found_in_reservoir": false,
+        "safety_status": null,
+        "grounding_verdict": null,
+        "correctly_rejected_from_safe": "N/A"
+      },
+      "selected_shadow_shortlist": [
+        "A Produtividade Brasileira Teria Sido Demitida",
+        "Por Que o Brasil Parou de Produzir em 1980?",
+        "Trabalhamos Mais e Produzimos Menos",
+        "A Ilusão do Crescimento Brasileiro Desde 1980",
+        "O Mistério dos 40 Anos de Produtividade Parada"
+      ],
+      "v1_legacy_titles": [
+        "Por Que Todo Mundo Erra Com Mano Tipo Brasil?",
+        "Mano Tipo Brasil: O Que Realmente Está Acontecendo",
+        "Talvez Mentiram Pra Você Sobre Mano Tipo Brasil",
+        "A Lógica Oculta Por Trás de Mano Tipo Brasil",
+        "A Grande Contradição de Mano Tipo Brasil"
+      ]
+    },
+    {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "description": "Ficar Rico Devagar (Pressa dos 20 anos)",
+      "topic": "Obsessão de enriquecimento rápido vs paciência",
+      "is_fixture": false,
+      "shadow_status": "GENERATION_UNAVAILABLE",
+      "context_quality": "FALLBACK",
+      "generation_mode": "DETERMINISTIC_FALLBACK",
+      "rewrite_metrics": {
+        "raw_candidates": 30,
+        "original_safe": 26,
+        "rewrite_required": 3,
+        "blocked_without_rewrite": 1,
+        "rewrites_generated": 3,
+        "rewrites_re_evaluated": 0,
+        "rewrites_safe": 3,
+        "rewrites_rejected": 0,
+        "final_tournament_pool": 29
+      },
+      "cross_job_leakage_count": 0,
+      "zero_six_percent_case": {
+        "found_in_reservoir": false,
+        "safety_status": null,
+        "grounding_verdict": null,
+        "correctly_rejected_from_safe": "N/A"
+      },
+      "selected_shadow_shortlist": [
+        "Ninguém Mais Quer Ficar Rico Devagar",
+        "A Ilusão dos 20 Anos Multimilionário",
+        "Calma, Você Só Tem 18 Anos",
+        "Por Que Todo Mundo Tem Pressa Pra Enriquecer?",
+        "A Merda da Ostentação no Instagram"
+      ],
+      "v1_legacy_titles": [
+        "Por Que Todo Mundo Erra Com Mano Exemplo Cara?",
+        "Mano Exemplo Cara: O Que Realmente Está Acontecendo",
+        "Talvez Mentiram Pra Você Sobre Mano Exemplo Cara",
+        "A Lógica Oculta Por Trás de Mano Exemplo Cara",
+        "A Grande Contradição de Mano Exemplo Cara"
+      ]
+    },
+    {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "description": "Bets e Casas de Apostas Online",
+      "topic": "Proliferação de apostas e proibição",
+      "is_fixture": false,
+      "shadow_status": "GENERATION_UNAVAILABLE",
+      "context_quality": "FALLBACK",
+      "generation_mode": "DETERMINISTIC_FALLBACK",
+      "rewrite_metrics": {
+        "raw_candidates": 30,
+        "original_safe": 24,
+        "rewrite_required": 5,
+        "blocked_without_rewrite": 1,
+        "rewrites_generated": 5,
+        "rewrites_re_evaluated": 0,
+        "rewrites_safe": 5,
+        "rewrites_rejected": 0,
+        "final_tournament_pool": 29
+      },
+      "cross_job_leakage_count": 0,
+      "zero_six_percent_case": {
+        "found_in_reservoir": false,
+        "safety_status": null,
+        "grounding_verdict": null,
+        "correctly_rejected_from_safe": "N/A"
+      },
+      "selected_shadow_shortlist": [
+        "Proibir as Bets Resolve Alguma Coisa?",
+        "A Ilusão de Que Proibir Faz Desaparecer",
+        "A Regra Bizarra Que o Mercado Não Quer Discutir",
+        "A Ilusão Coletiva Que Todo Mundo Comprou",
+        "Por Que as Bets Dominaram a Cabeça do Brasileiro?"
+      ],
+      "v1_legacy_titles": [
+        "Por Que Todo Mundo Erra Com Cara Brasil Exemplo?",
+        "Cara Brasil Exemplo: O Que Realmente Está Acontecendo",
+        "Talvez Mentiram Pra Você Sobre Cara Brasil Exemplo",
+        "A Lógica Oculta Por Trás de Cara Brasil Exemplo",
+        "A Grande Contradição de Cara Brasil Exemplo"
+      ]
+    },
+    {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "description": "Igreja Pentecostal e Marketing da Fé",
+      "topic": "Comunicação e economia religiosa",
+      "is_fixture": false,
+      "shadow_status": "GENERATION_UNAVAILABLE",
+      "context_quality": "FALLBACK",
+      "generation_mode": "DETERMINISTIC_FALLBACK",
+      "rewrite_metrics": {
+        "raw_candidates": 30,
+        "original_safe": 26,
+        "rewrite_required": 4,
+        "blocked_without_rewrite": 0,
+        "rewrites_generated": 4,
+        "rewrites_re_evaluated": 0,
+        "rewrites_safe": 3,
+        "rewrites_rejected": 1,
+        "final_tournament_pool": 29
+      },
+      "cross_job_leakage_count": 0,
+      "zero_six_percent_case": {
+        "found_in_reservoir": false,
+        "safety_status": null,
+        "grounding_verdict": null,
+        "correctly_rejected_from_safe": "N/A"
+      },
+      "selected_shadow_shortlist": [
+        "A Igreja Descobriu o Melhor Marketing do Brasil",
+        "O Negócio Que o Mercado Não Consegue Copiar",
+        "A Maior Máquina de Vendas Sem Produto do País",
+        "Por Que a Igreja Vence Qualquer Fintech no Brasil?",
+        "A Merda da Economia Religiosa Explicada"
+      ],
+      "v1_legacy_titles": [
+        "Por Que Todo Mundo Erra Com Igreja Seja Mercado?",
+        "Igreja Seja Mercado: O Que Realmente Está Acontecendo",
+        "Talvez Mentiram Pra Você Sobre Igreja Seja Mercado",
+        "A Lógica Oculta Por Trás de Igreja Seja Mercado",
+        "A Grande Contradição de Igreja Seja Mercado"
+      ]
+    }
+  ]
+}

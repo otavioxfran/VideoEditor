@@ -42,7 +42,8 @@ class TitleGeneratorV2:
         self,
         video_context: VideoContextDoc,
         source_filename: str,
-        claims: Optional[List[ClaimItem]] = None
+        claims: Optional[List[Any]] = None,
+        factsafe_context: Optional[Any] = None
     ) -> TitleEngineResult:
         now_iso = datetime.now(timezone.utc).isoformat()
         provenance = ProvenanceMeta(
@@ -76,12 +77,24 @@ class TitleGeneratorV2:
             target_count=30
         )
 
+        effective_claims = factsafe_context.claims if (factsafe_context and hasattr(factsafe_context, "claims")) else claims
+        job_id = getattr(factsafe_context, "job_id", "") if factsafe_context else ""
+        job_inputs = {
+            "claims": effective_claims or [],
+            "video_context": video_context,
+            "grounding_results": getattr(factsafe_context, "grounding_results", []) if factsafe_context else [],
+            "transcript": getattr(factsafe_context, "transcript_text", "") or ""
+        }
+
         # 2. Hard Gates: Evaluate, Analyze Implications, Gate and Rewrite
         accepted = self.evaluator.filter_batch(
             raw_candidates,
             source_filename=source_filename,
-            claims=claims
+            claims=effective_claims,
+            job_inputs=job_inputs,
+            job_id=job_id
         )
+        rewrite_metrics = self.evaluator.last_rewrite_metrics
 
         # 3. Relative Ranking: Pre-Ranking -> Top 10 -> Pairwise Tournament
         ranked_pool, all_pre_ranked, comparisons = self.ranker.rank_candidates(
@@ -101,5 +114,6 @@ class TitleGeneratorV2:
             selected_titles=selected,
             top_10_pre_ranked=all_pre_ranked[:10],
             pairwise_comparisons=comparisons,
-            all_generated_count=len(raw_candidates)
+            all_generated_count=len(raw_candidates),
+            rewrite_metrics=rewrite_metrics
         )

@@ -1,0 +1,137 @@
+{
+  "report_type": "TITLE_CROSS_JOB_LEAKAGE_AUDIT",
+  "phase": "FASE_1D.1",
+  "generated_at": "2026-10-03T19:45:51.822665+00:00",
+  "total_leakages": 0,
+  "status": "PASS_CLEAN_ISOLATION",
+  "jobs": {
+    "vorcaro_test_sample_2026-09-30_211927": {
+      "job_id": "vorcaro_test_sample_2026-09-30_211927",
+      "description": "Banco Master / FGC (Amostra Forense 5 Segmentos)",
+      "total_raw_candidates": 30,
+      "foreign_entities_monitored": [
+        "igreja",
+        "dízimo",
+        "apostas",
+        "bets",
+        "produtividade"
+      ],
+      "foreign_numbers_monitored": [
+        "40 anos",
+        "10%"
+      ],
+      "leakage_count": 0,
+      "leakage_items": [],
+      "isolation_status": "PASS_CLEAN_ISOLATION"
+    },
+    "2026-09-26_21-22-22_2026-10-01_000634": {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "description": "Escândalo Banco Master / FGC (Vídeo Completo)",
+      "total_raw_candidates": 30,
+      "foreign_entities_monitored": [
+        "igreja",
+        "dízimo",
+        "apostas",
+        "bets",
+        "produtividade"
+      ],
+      "foreign_numbers_monitored": [
+        "40 anos",
+        "10%",
+        "15%"
+      ],
+      "leakage_count": 0,
+      "leakage_items": [],
+      "isolation_status": "PASS_CLEAN_ISOLATION"
+    },
+    "2026-09-26_21-53-36_2026-09-30_235949": {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "description": "Produtividade do Trabalho (Estagnação 40 anos)",
+      "total_raw_candidates": 30,
+      "foreign_entities_monitored": [
+        "banco master",
+        "vorcaro",
+        "fgc",
+        "bets",
+        "apostas",
+        "dízimo",
+        "igreja"
+      ],
+      "foreign_numbers_monitored": [
+        "140%",
+        "0,6%",
+        "0.6%",
+        "15%"
+      ],
+      "leakage_count": 0,
+      "leakage_items": [],
+      "isolation_status": "PASS_CLEAN_ISOLATION"
+    },
+    "2026-09-26_22-22-22_2026-09-30_235518": {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "description": "Ficar Rico Devagar (Pressa dos 20 anos)",
+      "total_raw_candidates": 30,
+      "foreign_entities_monitored": [
+        "banco master",
+        "vorcaro",
+        "fgc",
+        "bets",
+        "apostas",
+        "dízimo"
+      ],
+      "foreign_numbers_monitored": [
+        "140%",
+        "0,6%",
+        "0.6%",
+        "15%"
+      ],
+      "leakage_count": 0,
+      "leakage_items": [],
+      "isolation_status": "PASS_CLEAN_ISOLATION"
+    },
+    "2026-09-26_22-44-37_2026-09-30_235230": {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "description": "Bets e Casas de Apostas Online",
+      "total_raw_candidates": 30,
+      "foreign_entities_monitored": [
+        "banco master",
+        "vorcaro",
+        "fgc",
+        "produtividade",
+        "dízimo",
+        "igreja"
+      ],
+      "foreign_numbers_monitored": [
+        "140%",
+        "0,6%",
+        "0.6%",
+        "15%"
+      ],
+      "leakage_count": 0,
+      "leakage_items": [],
+      "isolation_status": "PASS_CLEAN_ISOLATION"
+    },
+    "2026-09-26_23-02-28_2026-09-30_222427": {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "description": "Igreja Pentecostal e Marketing da Fé",
+      "total_raw_candidates": 30,
+      "foreign_entities_monitored": [
+        "banco master",
+        "vorcaro",
+        "fgc",
+        "bets",
+        "apostas",
+        "produtividade"
+      ],
+      "foreign_numbers_monitored": [
+        "140%",
+        "0,6%",
+        "0.6%",
+        "15%"
+      ],
+      "leakage_count": 0,
+      "leakage_items": [],
+      "isolation_status": "PASS_CLEAN_ISOLATION"
+    }
+  }
+}

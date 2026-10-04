@@ -1,0 +1,113 @@
+{
+  "pipeline_version": "2.0.0",
+  "timestamp": "2026-10-03T15:54:53.136928+00:00",
+  "architecture": {
+    "principle": "HEURÍSTICA ENCONTRA -> LLM ENTENDE -> DETERMINÍSTICO VALIDA",
+    "layers": [
+      {
+        "layer": "CandidateExtractor",
+        "role": "High-recall candidate generation",
+        "components": [
+          "Regex numerical & statistical extractor with ratio pattern (\\d+ em cada \\d+)",
+          "Allegation and legal investigation terminology detector",
+          "Speech-verb attribution detector ('segundo X', 'X disse que')",
+          "Discourse disavowal guard ('não estou dizendo que')",
+          "Hypothetical conditional guard ('se fosse fraude')",
+          "Categorical factual negation detector (polarity = NEGATED)"
+        ],
+        "default_provenance": "DETERMINISTIC_EXTRACTIVE"
+      },
+      {
+        "layer": "SemanticClaimInterpreter",
+        "role": "Propositional normalization & contextual understanding",
+        "components": [
+          "LLM contextual interpretation (online)",
+          "Atomic proposition formulation",
+          "Fallback deterministic formatting with provenance tracking"
+        ],
+        "online_provenance": "LLM_VALIDATED",
+        "offline_provenance": "SEMANTIC_UNRESOLVED"
+      },
+      {
+        "layer": "SemanticEvidenceAdjudicator",
+        "role": "Propositional entailment adjudication",
+        "components": [
+          "Structured LLM entailment reasoning",
+          "Deterministic overt negation inversion guard",
+          "Temporal mismatch guard",
+          "Geographic / population scope guard",
+          "Subject-object inversion guard",
+          "Causality inversion guard",
+          "Lexical overlap containment (AMBIGUOUS / SEMANTIC_REVIEW_REQUIRED, NEVER ENTAILS offline)"
+        ]
+      },
+      {
+        "layer": "GroundingJudge",
+        "role": "Evidence integration & provenance gating",
+        "components": [
+          "Multi-source dispute detector (DISPUTED)",
+          "Snapshot SHA256 immutability gate (UNVERIFIED_PROVENANCE)",
+          "Source authority alignment with claim type (regulator vs press)"
+        ]
+      }
+    ]
+  },
+  "re_evaluation_7_real_misses": [
+    {
+      "miss_id": "MISS_001",
+      "text": "desde 1981, a produtividade do trabalho cresce 0,27% ao ano em média",
+      "previous_status": "REAL_MISS (Boundary)",
+      "new_status": "COVERED",
+      "layer_responsible": "CandidateExtractor + SemanticClaimInterpreter",
+      "explanation": "Extração agora particiona blocos coerentes sem aglutinar métricas vitais e preserva '0,27%' como STATISTICAL com provenance determinística."
+    },
+    {
+      "miss_id": "MISS_002",
+      "text": "produzia 11% do que o americano produzia",
+      "previous_status": "REAL_MISS (Number)",
+      "new_status": "COVERED",
+      "layer_responsible": "CandidateExtractor",
+      "explanation": "Detecção de porcentagem direta sem exigência de sujeito adjacente no mesmo segmento captura 11% como STATISTICAL."
+    },
+    {
+      "miss_id": "MISS_003",
+      "text": "em 1980, tinha subido para 20%... em 2011, voltou para 18%",
+      "previous_status": "REAL_MISS (Boundary)",
+      "new_status": "COVERED",
+      "layer_responsible": "CandidateExtractor",
+      "explanation": "Iteração de múltiplas métricas temporais dentro do mesmo bloco preserva granularidade histórica."
+    },
+    {
+      "miss_id": "MISS_004",
+      "text": "que a hortes estimulou que 40 bilhões",
+      "previous_status": "REAL_MISS (Attribution)",
+      "new_status": "COVERED_AS_STATISTICAL",
+      "layer_responsible": "CandidateExtractor",
+      "explanation": "Valor numérico (40 bilhões) é preservado integralmente como STATISTICAL; atribuição exata requer LLM online para correção fonética de 'hortes' -> 'Forbes'."
+    },
+    {
+      "miss_id": "MISS_005",
+      "text": "e ele tinha os 0,60% dos ativos do sistema financeiro nacional",
+      "previous_status": "REAL_MISS (Heuristic)",
+      "new_status": "COVERED",
+      "layer_responsible": "CandidateExtractor",
+      "explanation": "Regex ajustada captura numerais precedidos por artigos definidos ('os 0,60%')."
+    },
+    {
+      "miss_id": "MISS_007",
+      "text": "era 20 milhões, era 40 milhões",
+      "previous_status": "REAL_MISS (Heuristic)",
+      "new_status": "COVERED",
+      "layer_responsible": "CandidateExtractor",
+      "explanation": "Regex de valores monetários extrai 20 milhões e 40 milhões como métricas quantitativas distintas."
+    },
+    {
+      "miss_id": "MISS_009",
+      "text": "Cara, se o Brasil não conseguir aumentar a produtividade com IA, o problema é grave",
+      "previous_status": "REAL_MISS (Editorial)",
+      "new_status": "NOT_CHECKABLE_FACTUALLY_PROTECTED_EDITORIAL",
+      "layer_responsible": "Discourse Conditional Guard",
+      "explanation": "Corretamente classificado como condicional/projeção ('se não conseguir') para fins fáticos, mantido intacto no Editorial Core Guard."
+    }
+  ]
+}

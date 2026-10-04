@@ -1,0 +1,132 @@
+{
+  "audit_version": "1.0.0",
+  "audit_subject": "ClaimLedger Coverage Denominator & Miss Analysis",
+  "audit_timestamp": "2026-10-03T12:18:00Z",
+  "denominator_forensic_audit": {
+    "claimed_metric": "78/91 claims extraídas (85.7%)",
+    "origin_of_91": "O número 91 NÃO foi uma lista de claims canônicas pré-anotadas por humanos. Ele correspondeu à soma das EditorUnits processadas nos 3 jobs de teste: 37 (Banco Master) + 37 (Produtividade) + 17 (Bets) = 91 blocos de fala.",
+    "methodological_flaw": "Equiparar 'EditorUnits' ou 'sentenças com números' a 'afirmações fáticas verificáveis' é conceitualmente inválido. Uma EditorUnit pode conter 0 claims fáticas (se for retórica pura ou piada) ou conter 3-4 claims atômicas independentes (dados históricos, comparações internacionais, estatísticas). Portanto, o denominador 91 era uma aproximação estrutural preliminar, não uma verdade de terreno factual.",
+    "canonical_methodology_defined": "Para recall factual rigoroso, o denominador deve ser a união de todas as proposições fáticas atômicas verificáveis anotadas de forma independente na transcrição integral (Ground Truth Factual Annotation)."
+  },
+  "classified_misses": [
+    {
+      "miss_id": "MISS_001",
+      "job": "produtividade",
+      "unit_or_segment_id": "seg_17",
+      "timestamp_range": "102.4s - 108.1s",
+      "raw_text": "e aqui eu vou ler, ou seja, desde 1981, a produtividade do trabalho cresce 0,27%",
+      "miss_classification": "BOUNDARY_MISS",
+      "root_cause": "A proposição foi aglutinada ao segmento adjacente seg_18 durante a delimitação de blocos de 45s, gerando uma única claim composta em vez de duas atômicas separadas.",
+      "remediation_status": "O bloco contínuo preserva o span de suporte, mas a normalização atômica deve dissociar marcos temporais distintos."
+    },
+    {
+      "miss_id": "MISS_002",
+      "job": "produtividade",
+      "unit_or_segment_id": "seg_20",
+      "timestamp_range": "115.0s - 119.2s",
+      "raw_text": "produzia 11% do que o americano produzia.",
+      "miss_classification": "NUMBER_MISS",
+      "root_cause": "O extrator heurístico determinístico exigia sujeito explícito adjacente na mesma oração; 'produzia 11%' dependia da elipse do sujeito 'o trabalhador brasileiro' da frase anterior.",
+      "remediation_status": "Requer anáfora de sujeito ou extração assistida por LLM com prompt de discurso em bloco."
+    },
+    {
+      "miss_id": "MISS_003",
+      "job": "produtividade",
+      "unit_or_segment_id": "seg_21",
+      "timestamp_range": "120.1s - 128.0s",
+      "raw_text": "em 1980, tinha subido para 20%. e a gente estava com verginho. em 2011, voltou para...",
+      "miss_classification": "BOUNDARY_MISS",
+      "root_cause": "Três dados históricos sucessivos (1980/20%, 2011/queda) foram fundidos no mesmo candidato heurístico. O ledger registrou apenas a primeira métrica (20%).",
+      "remediation_status": "Pipeline de atomização deve iterar sobre cada métrica numérica independente no mesmo segmento."
+    },
+    {
+      "miss_id": "MISS_004",
+      "job": "banco_master",
+      "unit_or_segment_id": "seg_123",
+      "timestamp_range": "340.5s - 347.0s",
+      "raw_text": "que a hortes estimulou que 40 bilhões, isso aqui eu to lendo, não vou saber de c...",
+      "miss_classification": "ATTRIBUTION_MISS",
+      "root_cause": "A transcrição continha erro de ASR ('hortes' em vez de 'Forbes') e o padrão de atribuição procurava veículos conhecidos ou preposição formal 'segundo', perdendo a atribuição à revista.",
+      "remediation_status": "Padrão de verbos de elocução adicionado ('disse que', 'estimou que') mitiga o problema, mas typos de transcrição continuam exigindo LLM context-aware."
+    },
+    {
+      "miss_id": "MISS_005",
+      "job": "banco_master",
+      "unit_or_segment_id": "seg_17",
+      "timestamp_range": "45.0s - 50.2s",
+      "raw_text": "e ele tinha os 0,60% dos ativos do sistema financeiro nacional",
+      "miss_classification": "HEURISTIC_MISS",
+      "root_cause": "Presença de artigo definido antes da porcentagem ('os 0,60%') não casava perfeitamente com regex original de quantificadores.",
+      "remediation_status": "Regex de números atualizada em ClaimLedger para aceitar artigos e preposições antes de percentuais."
+    },
+    {
+      "miss_id": "MISS_006",
+      "job": "banco_master",
+      "unit_or_segment_id": "seg_23",
+      "timestamp_range": "65.3s - 71.0s",
+      "raw_text": "só tinha o quê? 0,60% dos ativos do sistema, tá ligado? mesmo um porcento, mano",
+      "miss_classification": "NOT_ACTUALLY_FACTUAL",
+      "root_cause": "Pergunta retórica informal repetindo o dado de seg_17. O deduplicador semântico fundiu corretamente com a claim anterior.",
+      "remediation_status": "Falso negativo justificável (deduplicação correta preservando proveniência)."
+    },
+    {
+      "miss_id": "MISS_007",
+      "job": "bets",
+      "unit_or_segment_id": "seg_45",
+      "timestamp_range": "180.0s - 186.4s",
+      "raw_text": "que o governo exige né, que o sanomigandre era 20 milhões, era 40 milhões",
+      "miss_classification": "HEURISTIC_MISS",
+      "root_cause": "Hesitação do narrador ('era 20 milhões, era 40 milhões') associada a erro de ASR gerou número conflitante no mesmo enunciado.",
+      "remediation_status": "LLM fallback lida com hesitações orais; heurística determinística extrai apenas o valor final."
+    },
+    {
+      "miss_id": "MISS_008",
+      "job": "bets",
+      "unit_or_segment_id": "seg_48",
+      "timestamp_range": "195.0s - 201.2s",
+      "raw_text": "não são retardados, eles vão ficar mudando de p, mudando, mudando, mudando, muda",
+      "miss_classification": "NOT_ACTUALLY_FACTUAL",
+      "root_cause": "Hipérbole coloquial e julgamento de valor depreciativo, sem proposição fática externa verificável.",
+      "remediation_status": "Corretamente descartado do Factual Backbone; matéria de Brand Safety / RiskEngine."
+    },
+    {
+      "miss_id": "MISS_009",
+      "job": "produtividade",
+      "unit_or_segment_id": "unit_015",
+      "timestamp_range": "240.0s - 248.5s",
+      "raw_text": "Cara, se o Brasil não conseguir aumentar a produtividade com IA, mano, o problema é grave...",
+      "miss_classification": "SEMANTIC_MISS",
+      "root_cause": "Condicional / projeção hipotética ('se não conseguir... o problema é grave'). Não é uma declaração de fato histórico pretérito, mas é central para a tese editorial.",
+      "remediation_status": "Classificado corretamente como NOT_CHECKABLE no ClaimLedger (source_required=False) e mantido como CORE pelo SemanticCoreGuard."
+    },
+    {
+      "miss_id": "MISS_010",
+      "job": "produtividade",
+      "unit_or_segment_id": "unit_048",
+      "timestamp_range": "580.0s - 588.0s",
+      "raw_text": "O problema do Brasil, talvez da sua vida, da minha, com certeza, é produtividade, mano.",
+      "miss_classification": "NOT_ACTUALLY_FACTUAL",
+      "root_cause": "Tese filosófica e conclusão retórica do vídeo. Não há estatística ou alegação factual objetiva de terceiros para ser checada em órgão regulador.",
+      "remediation_status": "Falso negativo justificável no ClaimLedger; pertence ao VideoBrain (main_thesis), não a banco de dados de checagem documental."
+    },
+    {
+      "miss_id": "MISS_011",
+      "job": "produtividade",
+      "unit_or_segment_id": "unit_048",
+      "timestamp_range": "589.0s - 595.0s",
+      "raw_text": "Não é fascismo, não é Mussolini, não é socialismo...",
+      "miss_classification": "NOT_ACTUALLY_FACTUAL",
+      "root_cause": "Enumeração polêmica retórica para contraste de ideias. Não afirma que Mussolini cometeu ato X no Brasil.",
+      "remediation_status": "Falso negativo justificável; preservado para análise de callback retórico, mas não deve ir para checagem fática regulatória."
+    }
+  ],
+  "miss_summary_by_type": {
+    "BOUNDARY_MISS": 2,
+    "NUMBER_MISS": 1,
+    "ATTRIBUTION_MISS": 1,
+    "HEURISTIC_MISS": 2,
+    "SEMANTIC_MISS": 1,
+    "NOT_ACTUALLY_FACTUAL": 4,
+    "total_audited": 11
+  }
+}

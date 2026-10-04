@@ -1,0 +1,505 @@
+{
+  "report_type": "RESEARCH_PROVENANCE_AUDIT",
+  "generated_at": "2026-10-03T18:36:28.614564+00:00",
+  "anti_laundering_enforcement": {
+    "zero_self_authored_documents_as_real": true,
+    "zero_test_mocks_in_real_runner": true,
+    "all_real_sources_verified_against_disk_raw_sha256": true
+  },
+  "target_jobs_research_status": {
+    "2026-09-26_21-22-22_2026-10-01_000634": {
+      "description": "Banco Master (Escândalo Master / FGC)",
+      "research_performed": true,
+      "quarantined_phase_1c1_sources": 3,
+      "active_real_searches": 19,
+      "audit_trail": [
+        {
+          "claim_id": "claim_001",
+          "claim_text": "E ele tinha os 0,60% dos ativos do sistema financeiro nacional",
+          "search_query": "Banco Master 0,60% ativos sistema financeiro nacional",
+          "search_id": "search_1791052080_1a8fb963",
+          "search_status": "SUCCESS",
+          "search_provider": "wikipedia_opensearch",
+          "results_count": 2,
+          "fetched_sources": [
+            {
+              "source_id": "url_banco_master_a4a28b5c",
+              "title": "Banco Master",
+              "requested_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "final_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "http_status": 200,
+              "raw_sha256": "098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf",
+              "snapshot_path": "jobs\\2026-09-26_21-22-22_2026-10-01_000634\\research\\documents\\098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf.html",
+              "chunks_count": 74,
+              "provenance_mode": "REAL",
+              "is_real_external_source": true,
+              "verification_reason": "REAL external source verified"
+            }
+          ]
+        },
+        {
+          "claim_id": "claim_002",
+          "claim_text": "Só tinha o quê? 0,60% dos ativos do sistema, tá ligado? Mesmo um porcento, mano",
+          "search_query": "Banco Master quê? 0,60% ativos sistema, Mesmo porcento,",
+          "search_id": "search_1791052080_ce1077cd",
+          "search_status": "SUCCESS",
+          "search_provider": "wikipedia_opensearch",
+          "results_count": 2,
+          "fetched_sources": [
+            {
+              "source_id": "url_banco_master_a4a28b5c",
+              "title": "Banco Master",
+              "requested_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "final_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "http_status": 200,
+              "raw_sha256": "098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf",
+              "snapshot_path": "jobs\\2026-09-26_21-22-22_2026-10-01_000634\\research\\documents\\098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf.html",
+              "chunks_count": 74,
+              "provenance_mode": "REAL",
+              "is_real_external_source": true,
+              "verification_reason": "REAL external source verified"
+            }
+          ]
+        },
+        {
+          "claim_id": "claim_003",
+          "claim_text": "Ou seja, basicamente um esquema Ponzi",
+          "search_query": "Banco Master seja, basicamente esquema Ponzi",
+          "search_id": "search_1791052081_ad6bdcd7",
+          "search_status": "SUCCESS",
+          "search_provider": "wikipedia_opensearch",
+          "results_count": 2,
+          "fetched_sources": [
+            {
+              "source_id": "url_banco_master_a4a28b5c",
+              "title": "Banco Master",
+              "requested_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "final_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "http_status": 200,
+              "raw_sha256": "098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf",
+              "snapshot_path": "jobs\\2026-09-26_21-22-22_2026-10-01_000634\\research\\documents\\098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf.html",
+              "chunks_count": 74,
+              "provenance_mode": "REAL",
+              "is_real_external_source": true,
+              "verification_reason": "REAL external source verified"
+            }
+          ]
+        },
+        {
+          "claim_id": "claim_004",
+          "claim_text": "Que a Hortes estimulou que 40 bilhões, isso aqui eu to lendo, não vou saber de cabeça",
+          "search_query": "Banco Master Hortes estimulou bilhões, isso aqui lendo,",
+          "search_id": "search_1791052081_ec111f2b",
+          "search_status": "SUCCESS",
+          "search_provider": "wikipedia_opensearch",
+          "results_count": 2,
+          "fetched_sources": [
+            {
+              "source_id": "url_banco_master_a4a28b5c",
+              "title": "Banco Master",
+              "requested_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "final_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "http_status": 200,
+              "raw_sha256": "098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf",
+              "snapshot_path": "jobs\\2026-09-26_21-22-22_2026-10-01_000634\\research\\documents\\098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf.html",
+              "chunks_count": 74,
+              "provenance_mode": "REAL",
+              "is_real_external_source": true,
+              "verification_reason": "REAL external source verified"
+            }
+          ]
+        },
+        {
+          "claim_id": "claim_005",
+          "claim_text": "40 bilhões de ressarcimentos para cerca de 800 mil investidores relacionados à quebra",
+          "search_query": "Banco Master bilhões ressarcimentos para cerca 800 mil",
+          "search_id": "search_1791052082_0b769cef",
+          "search_status": "SUCCESS",
+          "search_provider": "wikipedia_opensearch",
+          "results_count": 2,
+          "fetched_sources": [
+            {
+              "source_id": "url_banco_master_a4a28b5c",
+              "title": "Banco Master",
+              "requested_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "final_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "http_status": 200,
+              "raw_sha256": "098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf",
+              "snapshot_path": "jobs\\2026-09-26_21-22-22_2026-10-01_000634\\research\\documents\\098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf.html",
+              "chunks_count": 74,
+              "provenance_mode": "REAL",
+              "is_real_external_source": true,
+              "verification_reason": "REAL external source verified"
+            }
+          ]
+        },
+        {
+          "claim_id": "claim_006",
+          "claim_text": "E aí 40 bilhões, 600 milhões de reais",
+          "search_query": "Banco Master bilhões, 600 milhões reais",
+          "search_id": "search_1791052082_86721146",
+          "search_status": "SUCCESS",
+          "search_provider": "wikipedia_opensearch",
+          "results_count": 2,
+          "fetched_sources": [
+            {
+              "source_id": "url_banco_master_a4a28b5c",
+              "title": "Banco Master",
+              "requested_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "final_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "http_status": 200,
+              "raw_sha256": "61f709850d8e0467288245f9ca9d91a8ddbfe01b39a1bbb9c6648cf49349d213",
+              "snapshot_path": "jobs\\2026-09-26_21-22-22_2026-10-01_000634\\research\\documents\\61f709850d8e0467288245f9ca9d91a8ddbfe01b39a1bbb9c6648cf49349d213.html",
+              "chunks_count": 74,
+              "provenance_mode": "REAL",
+              "is_real_external_source": true,
+              "verification_reason": "REAL external source verified"
+            }
+          ]
+        },
+        {
+          "claim_id": "claim_007",
+          "claim_text": "Ou seja, ele não apareceu ontem com o Boné de 150% do CDI",
+          "search_query": "Banco Master seja, não apareceu ontem com Boné",
+          "search_id": "search_1791052082_08b46d28",
+          "search_status": "SUCCESS",
+          "search_provider": "wikipedia_opensearch",
+          "results_count": 2,
+          "fetched_sources": [
+            {
+              "source_id": "url_banco_master_a4a28b5c",
+              "title": "Banco Master",
+              "requested_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "final_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "http_status": 200,
+              "raw_sha256": "098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf",
+              "snapshot_path": "jobs\\2026-09-26_21-22-22_2026-10-01_000634\\research\\documents\\098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf.html",
+              "chunks_count": 74,
+              "provenance_mode": "REAL",
+              "is_real_external_source": true,
+              "verification_reason": "REAL external source verified"
+            }
+          ]
+        },
+        {
+          "claim_id": "claim_008",
+          "claim_text": "Ou seja, a família do cara não tá no Brasil há 200 anos",
+          "search_query": "Banco Master seja, família cara não Brasil 200",
+          "search_id": "search_1791052083_b8eeb057",
+          "search_status": "SUCCESS",
+          "search_provider": "wikipedia_opensearch",
+          "results_count": 2,
+          "fetched_sources": [
+            {
+              "source_id": "url_banco_master_a4a28b5c",
+              "title": "Banco Master",
+              "requested_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "final_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "http_status": 200,
+              "raw_sha256": "098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf",
+              "snapshot_path": "jobs\\2026-09-26_21-22-22_2026-10-01_000634\\research\\documents\\098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf.html",
+              "chunks_count": 74,
+              "provenance_mode": "REAL",
+              "is_real_external_source": true,
+              "verification_reason": "REAL external source verified"
+            }
+          ]
+        },
+        {
+          "claim_id": "claim_009",
+          "claim_text": "Ele exclui cerca de, deixa eu olhar aqui, 23 bilhões de ativos considerados por mais arriscadas",
+          "search_query": "Banco Master exclui cerca deixa olhar aqui, bilhões",
+          "search_id": "search_1791052083_e81012da",
+          "search_status": "SUCCESS",
+          "search_provider": "wikipedia_opensearch",
+          "results_count": 2,
+          "fetched_sources": [
+            {
+              "source_id": "url_banco_master_a4a28b5c",
+              "title": "Banco Master",
+              "requested_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "final_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "http_status": 200,
+              "raw_sha256": "098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf",
+              "snapshot_path": "jobs\\2026-09-26_21-22-22_2026-10-01_000634\\research\\documents\\098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf.html",
+              "chunks_count": 74,
+              "provenance_mode": "REAL",
+              "is_real_external_source": true,
+              "verification_reason": "REAL external source verified"
+            }
+          ]
+        },
+        {
+          "claim_id": "claim_010",
+          "claim_text": "Segundo os nazas da declaração de imposto de renda obtidos pela Folha",
+          "search_query": "Banco Master Segundo nazas declaração imposto renda obtidos",
+          "search_id": "search_1791052083_6ac17275",
+          "search_status": "SUCCESS",
+          "search_provider": "wikipedia_opensearch",
+          "results_count": 2,
+          "fetched_sources": [
+            {
+              "source_id": "url_banco_master_a4a28b5c",
+              "title": "Banco Master",
+              "requested_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "final_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "http_status": 200,
+              "raw_sha256": "098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf",
+              "snapshot_path": "jobs\\2026-09-26_21-22-22_2026-10-01_000634\\research\\documents\\098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf.html",
+              "chunks_count": 74,
+              "provenance_mode": "REAL",
+              "is_real_external_source": true,
+              "verification_reason": "REAL external source verified"
+            }
+          ]
+        },
+        {
+          "claim_id": "claim_011",
+          "claim_text": "Passaram de cerca de 1,42 bilhão para 2,65 bilhões",
+          "search_query": "Banco Master Passaram cerca 1,42 bilhão para 2,65",
+          "search_id": "search_1791052084_924a2f8f",
+          "search_status": "SUCCESS",
+          "search_provider": "wikipedia_opensearch",
+          "results_count": 2,
+          "fetched_sources": [
+            {
+              "source_id": "url_banco_master_a4a28b5c",
+              "title": "Banco Master",
+              "requested_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "final_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "http_status": 200,
+              "raw_sha256": "61f709850d8e0467288245f9ca9d91a8ddbfe01b39a1bbb9c6648cf49349d213",
+              "snapshot_path": "jobs\\2026-09-26_21-22-22_2026-10-01_000634\\research\\documents\\61f709850d8e0467288245f9ca9d91a8ddbfe01b39a1bbb9c6648cf49349d213.html",
+              "chunks_count": 74,
+              "provenance_mode": "REAL",
+              "is_real_external_source": true,
+              "verification_reason": "REAL external source verified"
+            }
+          ]
+        },
+        {
+          "claim_id": "claim_012",
+          "claim_text": "E ele também declarou a renda de aproximadamente 570 milhões naquele ano",
+          "search_query": "Banco Master também declarou renda aproximadamente 570 milhões",
+          "search_id": "search_1791052084_04eb0466",
+          "search_status": "SUCCESS",
+          "search_provider": "wikipedia_opensearch",
+          "results_count": 2,
+          "fetched_sources": [
+            {
+              "source_id": "url_banco_master_a4a28b5c",
+              "title": "Banco Master",
+              "requested_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "final_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "http_status": 200,
+              "raw_sha256": "098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf",
+              "snapshot_path": "jobs\\2026-09-26_21-22-22_2026-10-01_000634\\research\\documents\\098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf.html",
+              "chunks_count": 74,
+              "provenance_mode": "REAL",
+              "is_real_external_source": true,
+              "verification_reason": "REAL external source verified"
+            }
+          ]
+        },
+        {
+          "claim_id": "claim_013",
+          "claim_text": "9 milhões em viagens internacionais em um único mês",
+          "search_query": "Banco Master milhões viagens internacionais único mês",
+          "search_id": "search_1791052085_69a1b98c",
+          "search_status": "SUCCESS",
+          "search_provider": "wikipedia_opensearch",
+          "results_count": 2,
+          "fetched_sources": [
+            {
+              "source_id": "url_banco_master_a4a28b5c",
+              "title": "Banco Master",
+              "requested_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "final_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "http_status": 200,
+              "raw_sha256": "098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf",
+              "snapshot_path": "jobs\\2026-09-26_21-22-22_2026-10-01_000634\\research\\documents\\098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf.html",
+              "chunks_count": 74,
+              "provenance_mode": "REAL",
+              "is_real_external_source": true,
+              "verification_reason": "REAL external source verified"
+            }
+          ]
+        },
+        {
+          "claim_id": "claim_014",
+          "claim_text": "9 milhões em um mês, mano",
+          "search_query": "Banco Master milhões mês,",
+          "search_id": "search_1791052085_cad53556",
+          "search_status": "SUCCESS",
+          "search_provider": "wikipedia_opensearch",
+          "results_count": 2,
+          "fetched_sources": [
+            {
+              "source_id": "url_banco_master_a4a28b5c",
+              "title": "Banco Master",
+              "requested_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "final_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "http_status": 200,
+              "raw_sha256": "098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf",
+              "snapshot_path": "jobs\\2026-09-26_21-22-22_2026-10-01_000634\\research\\documents\\098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf.html",
+              "chunks_count": 74,
+              "provenance_mode": "REAL",
+              "is_real_external_source": true,
+              "verification_reason": "REAL external source verified"
+            }
+          ]
+        },
+        {
+          "claim_id": "claim_015",
+          "claim_text": "E também teve a festa de 15 anos na filha, né? Que foi na época que",
+          "search_query": "Banco Master também teve festa anos filha, né?",
+          "search_id": "search_1791052086_fc6af1ef",
+          "search_status": "SUCCESS",
+          "search_provider": "wikipedia_opensearch",
+          "results_count": 2,
+          "fetched_sources": [
+            {
+              "source_id": "url_banco_master_a4a28b5c",
+              "title": "Banco Master",
+              "requested_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "final_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "http_status": 200,
+              "raw_sha256": "098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf",
+              "snapshot_path": "jobs\\2026-09-26_21-22-22_2026-10-01_000634\\research\\documents\\098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf.html",
+              "chunks_count": 74,
+              "provenance_mode": "REAL",
+              "is_real_external_source": true,
+              "verification_reason": "REAL external source verified"
+            }
+          ]
+        },
+        {
+          "claim_id": "claim_016",
+          "claim_text": "E ele gastou 15 milhões de reais",
+          "search_query": "Banco Master gastou milhões reais",
+          "search_id": "search_1791052086_090dfa7d",
+          "search_status": "SUCCESS",
+          "search_provider": "wikipedia_opensearch",
+          "results_count": 2,
+          "fetched_sources": [
+            {
+              "source_id": "url_banco_master_a4a28b5c",
+              "title": "Banco Master",
+              "requested_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "final_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "http_status": 200,
+              "raw_sha256": "098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf",
+              "snapshot_path": "jobs\\2026-09-26_21-22-22_2026-10-01_000634\\research\\documents\\098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf.html",
+              "chunks_count": 74,
+              "provenance_mode": "REAL",
+              "is_real_external_source": true,
+              "verification_reason": "REAL external source verified"
+            }
+          ]
+        },
+        {
+          "claim_id": "claim_017",
+          "claim_text": "E provavelmente você não tem 2 bilhões declarado, né",
+          "search_query": "Banco Master provavelmente você não tem bilhões declarado,",
+          "search_id": "search_1791052086_4e77a1d4",
+          "search_status": "SUCCESS",
+          "search_provider": "wikipedia_opensearch",
+          "results_count": 2,
+          "fetched_sources": [
+            {
+              "source_id": "url_banco_master_a4a28b5c",
+              "title": "Banco Master",
+              "requested_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "final_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "http_status": 200,
+              "raw_sha256": "098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf",
+              "snapshot_path": "jobs\\2026-09-26_21-22-22_2026-10-01_000634\\research\\documents\\098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf.html",
+              "chunks_count": 74,
+              "provenance_mode": "REAL",
+              "is_real_external_source": true,
+              "verification_reason": "REAL external source verified"
+            }
+          ]
+        },
+        {
+          "claim_id": "claim_018",
+          "claim_text": "Meu nome é Gabriel, eu tenho 70 reais no do bank",
+          "search_query": "Banco Master Meu nome Gabriel, tenho reais bank",
+          "search_id": "search_1791052087_10a3f0a4",
+          "search_status": "SUCCESS",
+          "search_provider": "wikipedia_opensearch",
+          "results_count": 2,
+          "fetched_sources": [
+            {
+              "source_id": "url_banco_master_a4a28b5c",
+              "title": "Banco Master",
+              "requested_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "final_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "http_status": 200,
+              "raw_sha256": "098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf",
+              "snapshot_path": "jobs\\2026-09-26_21-22-22_2026-10-01_000634\\research\\documents\\098c8d82198de4e39e8e05f91c43109770d553841f24ac6aa6b6fda91e51e8cf.html",
+              "chunks_count": 74,
+              "provenance_mode": "REAL",
+              "is_real_external_source": true,
+              "verification_reason": "REAL external source verified"
+            }
+          ]
+        },
+        {
+          "claim_id": "claim_019",
+          "claim_text": "No total, são 2 bilhões de reais em recursos previdenciários",
+          "search_query": "Banco Master total, são bilhões reais recursos previdenciários",
+          "search_id": "search_1791052087_9c105c18",
+          "search_status": "SUCCESS",
+          "search_provider": "wikipedia_opensearch",
+          "results_count": 2,
+          "fetched_sources": [
+            {
+              "source_id": "url_banco_master_a4a28b5c",
+              "title": "Banco Master",
+              "requested_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "final_url": "https://pt.wikipedia.org/wiki/Banco_Master",
+              "http_status": 200,
+              "raw_sha256": "b97754390df91241382bf6e6295e7eea1099cc11efeaa54a43de8a78d5ada6ff",
+              "snapshot_path": "jobs\\2026-09-26_21-22-22_2026-10-01_000634\\research\\documents\\b97754390df91241382bf6e6295e7eea1099cc11efeaa54a43de8a78d5ada6ff.html",
+              "chunks_count": 74,
+              "provenance_mode": "REAL",
+              "is_real_external_source": true,
+              "verification_reason": "REAL external source verified"
+            }
+          ]
+        }
+      ]
+    },
+    "2026-09-26_21-53-36_2026-09-30_235949": {
+      "description": "Produtividade do Trabalho",
+      "research_performed": false,
+      "research_provenance": "NO_EXTERNAL_RESEARCH",
+      "grounding_status": "NOT_ENOUGH_EVIDENCE_UNBACKED"
+    },
+    "2026-09-26_22-44-37_2026-09-30_235230": {
+      "description": "Bets e Apostas Online",
+      "research_performed": false,
+      "research_provenance": "NO_EXTERNAL_RESEARCH",
+      "grounding_status": "NOT_ENOUGH_EVIDENCE_UNBACKED"
+    },
+    "2026-09-26_22-22-22_2026-09-30_235518": {
+      "description": "Ficar Rico Devagar",
+      "research_performed": false,
+      "research_provenance": "NO_EXTERNAL_RESEARCH",
+      "grounding_status": "NOT_ENOUGH_EVIDENCE_UNBACKED"
+    },
+    "2026-09-26_23-02-28_2026-09-30_222427": {
+      "description": "Igreja e Sociedade",
+      "research_performed": false,
+      "research_provenance": "NO_EXTERNAL_RESEARCH",
+      "grounding_status": "NOT_ENOUGH_EVIDENCE_UNBACKED"
+    },
+    "vorcaro_test_sample_2026-09-30_211927": {
+      "description": "Banco Master Fixture Sample",
+      "research_performed": false,
+      "research_provenance": "SYNTHETIC_FIXTURE",
+      "grounding_status": "SYNTHETIC"
+    }
+  }
+}

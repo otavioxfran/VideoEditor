@@ -1,0 +1,79 @@
+{
+  "manifest_name": "RISK_PRE_1C_MANIFEST",
+  "timestamp": "2026-10-03T16:53:00Z",
+  "description": "Baseline cryptographic hashes of RiskEngine components prior to Phase 1C shadow integration",
+  "files": [
+    {
+      "path": "video_editor/risk/__init__.py",
+      "size_bytes": 358,
+      "mtime": 1790963047.024994,
+      "sha256": "a3ad88df34797ae0d6c06c0dc681564ab8417272884e51c711359ee0a535b5b8"
+    },
+    {
+      "path": "video_editor/risk/candidate_filter.py",
+      "size_bytes": 5613,
+      "mtime": 1790964879.043676,
+      "sha256": "243b1859a8896c43f98b937f6b4a24a0db36dc47c43d4da210619e24e2fcd775"
+    },
+    {
+      "path": "video_editor/risk/engine.py",
+      "size_bytes": 56515,
+      "mtime": 1790965386.3509042,
+      "sha256": "fc56db74c14d17c4a33a2ac74e2bfdc36adff3ad8700224a83319ee113605a50"
+    },
+    {
+      "path": "video_editor/risk/schema.py",
+      "size_bytes": 3399,
+      "mtime": 1790963039.2082849,
+      "sha256": "5893e03431228e252ee063bfc2eecd52a870df4bea6416b8eae7eada422a2d44"
+    },
+    {
+      "path": "video_editor/analyzer/risk_analyzer.py",
+      "size_bytes": 10171,
+      "mtime": 1790873297.2600923,
+      "sha256": "3412a54f512a76f2296c6ee8641d960d0caf76d5f4abbb71c7717d62d0c53b18"
+    },
+    {
+      "path": "video_editor/analyzer/base.py",
+      "size_bytes": 4518,
+      "mtime": 1790963029.575408,
+      "sha256": "ba914ed6efbeaf6a2a70dcb7a16082680ed0592f421b8fb971aa1fb6eab18e51"
+    },
+    {
+      "path": "video_editor/evaluation/schema.py",
+      "size_bytes": 3229,
+      "mtime": 1790964750.7666829,
+      "sha256": "d7cc67cc94c6412aa6bfe4d87dae953e9a0e75c35f7901cb8cab64978f16303c"
+    },
+    {
+      "path": "video_editor/evaluation/risk_gold_dataset.py",
+      "size_bytes": 713,
+      "mtime": 1790964179.7461298,
+      "sha256": "8f0cc80d1214ecdca8bbb0166161ac87c73a0ef11e92950490d077c31d6f7d52"
+    },
+    {
+      "path": "video_editor/evaluation/risk_holdout_dataset.py",
+      "size_bytes": 15299,
+      "mtime": 1790964794.1195583,
+      "sha256": "df5a0c8bf41aba9668f49089663cbbde17d6dc1836dfe7936e84e21f7c34970f"
+    },
+    {
+      "path": "video_editor/evaluation/risk_regression_dataset.py",
+      "size_bytes": 13508,
+      "mtime": 1790964174.294706,
+      "sha256": "9a527cf75af8bc0a9e307293435691d7c346e8995f3423da6ef13c0c4d4f7d78"
+    },
+    {
+      "path": "tests/test_risk_engine_v2.py",
+      "size_bytes": 20396,
+      "mtime": 1790965406.9650638,
+      "sha256": "e350aea5634fd5166e12367c841d6d1eb9ef0c66af41d9846096fe4b535afcd9"
+    },
+    {
+      "path": "tests/test_risk_analyzer.py",
+      "size_bytes": 3545,
+      "mtime": 1790813098.9377139,
+      "sha256": "28fa00ddb368f3fc03025cee692cce7d8e38a7727db5876a68ef0cbdba1babe2"
+    }
+  ]
+}

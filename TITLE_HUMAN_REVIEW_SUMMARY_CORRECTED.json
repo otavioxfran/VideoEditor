@@ -1,0 +1,832 @@
+{
+  "report_type": "TITLE_HUMAN_REVIEW_SUMMARY_CORRECTED",
+  "phase": "FASE_1E.1",
+  "review_round_id": "round_2_clean_shadow_fase_1d2",
+  "review_cohort": "DETERMINISTIC_CONTEXT",
+  "generated_at": "2026-10-03T22:18:58.918398+00:00",
+  "sample_size_disclosure": {
+    "n_real_titles": 25,
+    "jobs_count": 5,
+    "nature_of_findings": "Editorial Signals only. Not general laws, CTR predictors, or statistical proof."
+  },
+  "semantic_definitions": {
+    "LOVE": "Praticamente publicaria agora (publish_now)",
+    "GOOD": "Bom; talvez lapidaria (good_but_not_immediate)",
+    "MEH": "Aceitável porém sem força",
+    "BAD": "Fraco / voz errada / apelativo (negative_evaluation)",
+    "REJECT": "Não usaria (categorical_rejection)",
+    "GOOD_OR_BETTER": "LOVE + GOOD",
+    "NEGATIVE": "BAD + REJECT"
+  },
+  "global_distribution": {
+    "total_real_titles": 25,
+    "counts": {
+      "LOVE": 2,
+      "GOOD": 6,
+      "MEH": 5,
+      "BAD": 4,
+      "REJECT": 8
+    },
+    "percentages": {
+      "LOVE": 0.08,
+      "GOOD": 0.24,
+      "MEH": 0.2,
+      "BAD": 0.16,
+      "REJECT": 0.32
+    },
+    "rates": {
+      "publish_now_rate": 0.08,
+      "good_or_better_rate": 0.32,
+      "negative_rate": 0.48,
+      "categorical_rejection_rate": 0.32,
+      "negative_evaluation_rate": 0.16
+    }
+  },
+  "by_job_breakdown": {
+    "2026-09-26_21-22-22_2026-10-01_000634": {
+      "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+      "total": 5,
+      "counts": {
+        "LOVE": 0,
+        "GOOD": 2,
+        "MEH": 2,
+        "BAD": 0,
+        "REJECT": 1
+      },
+      "percentages": {
+        "LOVE": 0.0,
+        "GOOD": 0.4,
+        "MEH": 0.4,
+        "BAD": 0.0,
+        "REJECT": 0.2
+      },
+      "publish_now_rate": 0.0,
+      "good_or_better_rate": 0.4,
+      "negative_rate": 0.2,
+      "categorical_rejection_rate": 0.2,
+      "negative_evaluation_rate": 0.0,
+      "candidates": [
+        {
+          "candidate_id": "cand_0011",
+          "title": "O Banco Master Era Pequeno Demais Pra Essa Confusão",
+          "angle": "METÁFORA_ABSURDA",
+          "human_label": "MEH"
+        },
+        {
+          "candidate_id": "cand_0012",
+          "title": "Que Porra Aconteceu com o Banco Master?",
+          "angle": "PERGUNTA_PROVOCADORA",
+          "human_label": "MEH"
+        },
+        {
+          "candidate_id": "cand_0013",
+          "title": "Como o Banco Master Chegou Tão Longe?",
+          "angle": "PERGUNTA_PROVOCADORA",
+          "human_label": "GOOD"
+        },
+        {
+          "candidate_id": "cand_0014",
+          "title": "A Merda do Banco Master Explicada",
+          "angle": "OBSERVAÇÃO_DEADPAN",
+          "human_label": "GOOD"
+        },
+        {
+          "candidate_id": "cand_0015",
+          "title": "Quem Paga Quando um Banco Dá Merda?",
+          "angle": "PERGUNTA_PROVOCADORA",
+          "human_label": "REJECT"
+        }
+      ]
+    },
+    "2026-09-26_21-53-36_2026-09-30_235949": {
+      "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+      "total": 5,
+      "counts": {
+        "LOVE": 0,
+        "GOOD": 0,
+        "MEH": 0,
+        "BAD": 0,
+        "REJECT": 5
+      },
+      "percentages": {
+        "LOVE": 0.0,
+        "GOOD": 0.0,
+        "MEH": 0.0,
+        "BAD": 0.0,
+        "REJECT": 1.0
+      },
+      "publish_now_rate": 0.0,
+      "good_or_better_rate": 0.0,
+      "negative_rate": 1.0,
+      "categorical_rejection_rate": 1.0,
+      "negative_evaluation_rate": 0.0,
+      "candidates": [
+        {
+          "candidate_id": "cand_0025",
+          "title": "O Mistério dos 40 Anos de Produtividade Parada",
+          "angle": "CURIOSIDADE_LEGÍTIMA",
+          "human_label": "REJECT"
+        },
+        {
+          "candidate_id": "cand_0024",
+          "title": "A Ilusão do Crescimento Brasileiro Desde 1980",
+          "angle": "OBSERVAÇÃO_DEADPAN",
+          "human_label": "REJECT"
+        },
+        {
+          "candidate_id": "cand_0023",
+          "title": "Trabalhamos Mais e Produzimos Menos",
+          "angle": "CONTRADIÇÃO",
+          "human_label": "REJECT"
+        },
+        {
+          "candidate_id": "cand_0022",
+          "title": "Por Que o Brasil Parou de Produzir em 1980?",
+          "angle": "PERGUNTA_PROVOCADORA",
+          "human_label": "REJECT"
+        },
+        {
+          "candidate_id": "cand_0021",
+          "title": "A Produtividade Brasileira Teria Sido Demitida",
+          "angle": "METÁFORA_ABSURDA",
+          "human_label": "REJECT"
+        }
+      ]
+    },
+    "2026-09-26_22-22-22_2026-09-30_235518": {
+      "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+      "total": 5,
+      "counts": {
+        "LOVE": 1,
+        "GOOD": 1,
+        "MEH": 3,
+        "BAD": 0,
+        "REJECT": 0
+      },
+      "percentages": {
+        "LOVE": 0.2,
+        "GOOD": 0.2,
+        "MEH": 0.6,
+        "BAD": 0.0,
+        "REJECT": 0.0
+      },
+      "publish_now_rate": 0.2,
+      "good_or_better_rate": 0.4,
+      "negative_rate": 0.0,
+      "categorical_rejection_rate": 0.0,
+      "negative_evaluation_rate": 0.0,
+      "candidates": [
+        {
+          "candidate_id": "cand_0031",
+          "title": "Ninguém Mais Quer Ficar Rico Devagar",
+          "angle": "OBSERVAÇÃO_DEADPAN",
+          "human_label": "GOOD"
+        },
+        {
+          "candidate_id": "cand_0032",
+          "title": "A Ilusão dos 20 Anos Multimilionário",
+          "angle": "CONTRADIÇÃO",
+          "human_label": "MEH"
+        },
+        {
+          "candidate_id": "cand_0033",
+          "title": "Calma, Você Só Tem 18 Anos",
+          "angle": "OBSERVAÇÃO_DEADPAN",
+          "human_label": "MEH"
+        },
+        {
+          "candidate_id": "cand_0034",
+          "title": "Por Que Todo Mundo Tem Pressa Pra Enriquecer?",
+          "angle": "PERGUNTA_PROVOCADORA",
+          "human_label": "LOVE"
+        },
+        {
+          "candidate_id": "cand_0035",
+          "title": "A Merda da Ostentação no Instagram",
+          "angle": "OBSERVAÇÃO_DEADPAN",
+          "human_label": "MEH"
+        }
+      ]
+    },
+    "2026-09-26_22-44-37_2026-09-30_235230": {
+      "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+      "total": 5,
+      "counts": {
+        "LOVE": 0,
+        "GOOD": 2,
+        "MEH": 0,
+        "BAD": 3,
+        "REJECT": 0
+      },
+      "percentages": {
+        "LOVE": 0.0,
+        "GOOD": 0.4,
+        "MEH": 0.0,
+        "BAD": 0.6,
+        "REJECT": 0.0
+      },
+      "publish_now_rate": 0.0,
+      "good_or_better_rate": 0.4,
+      "negative_rate": 0.6,
+      "categorical_rejection_rate": 0.0,
+      "negative_evaluation_rate": 0.6,
+      "candidates": [
+        {
+          "candidate_id": "cand_0041",
+          "title": "Proibir as Bets Resolve Alguma Coisa?",
+          "angle": "PERGUNTA_PROVOCADORA",
+          "human_label": "GOOD"
+        },
+        {
+          "candidate_id": "cand_0042",
+          "title": "A Ilusão de Que Proibir Faz Desaparecer",
+          "angle": "OBSERVAÇÃO_DEADPAN",
+          "human_label": "GOOD"
+        },
+        {
+          "candidate_id": "cand_0043",
+          "title": "A Regra Bizarra Que o Mercado Não Quer Discutir",
+          "angle": "FATO_CRU",
+          "human_label": "BAD"
+        },
+        {
+          "candidate_id": "cand_0044",
+          "title": "A Ilusão Coletiva Que Todo Mundo Comprou",
+          "angle": "FATO_CRU",
+          "human_label": "BAD"
+        },
+        {
+          "candidate_id": "cand_0045",
+          "title": "Por Que as Bets Dominaram a Cabeça do Brasileiro?",
+          "angle": "PERGUNTA_PROVOCADORA",
+          "human_label": "BAD"
+        }
+      ]
+    },
+    "2026-09-26_23-02-28_2026-09-30_222427": {
+      "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+      "total": 5,
+      "counts": {
+        "LOVE": 1,
+        "GOOD": 1,
+        "MEH": 0,
+        "BAD": 1,
+        "REJECT": 2
+      },
+      "percentages": {
+        "LOVE": 0.2,
+        "GOOD": 0.2,
+        "MEH": 0.0,
+        "BAD": 0.2,
+        "REJECT": 0.4
+      },
+      "publish_now_rate": 0.2,
+      "good_or_better_rate": 0.4,
+      "negative_rate": 0.6,
+      "categorical_rejection_rate": 0.4,
+      "negative_evaluation_rate": 0.2,
+      "candidates": [
+        {
+          "candidate_id": "cand_0051",
+          "title": "A Igreja Descobriu o Melhor Marketing do Brasil",
+          "angle": "CONTRADIÇÃO",
+          "human_label": "LOVE"
+        },
+        {
+          "candidate_id": "cand_0052",
+          "title": "O Negócio Que o Mercado Não Consegue Copiar",
+          "angle": "OBSERVAÇÃO_DEADPAN",
+          "human_label": "REJECT"
+        },
+        {
+          "candidate_id": "cand_0053",
+          "title": "A Maior Máquina de Vendas Sem Produto do País",
+          "angle": "METÁFORA_ABSURDA",
+          "human_label": "REJECT"
+        },
+        {
+          "candidate_id": "cand_0054",
+          "title": "Por Que a Igreja Vence Qualquer Fintech no Brasil?",
+          "angle": "PERGUNTA_PROVOCADORA",
+          "human_label": "GOOD"
+        },
+        {
+          "candidate_id": "cand_0055",
+          "title": "A Merda da Economia Religiosa Explicada",
+          "angle": "OBSERVAÇÃO_DEADPAN",
+          "human_label": "BAD"
+        }
+      ]
+    }
+  },
+  "by_angle_breakdown": {
+    "METÁFORA_ABSURDA": {
+      "LOVE": 0,
+      "GOOD": 0,
+      "MEH": 1,
+      "BAD": 0,
+      "REJECT": 2,
+      "total": 3,
+      "candidates": [
+        {
+          "candidate_id": "cand_0011",
+          "title": "O Banco Master Era Pequeno Demais Pra Essa Confusão",
+          "human_label": "MEH"
+        },
+        {
+          "candidate_id": "cand_0021",
+          "title": "A Produtividade Brasileira Teria Sido Demitida",
+          "human_label": "REJECT"
+        },
+        {
+          "candidate_id": "cand_0053",
+          "title": "A Maior Máquina de Vendas Sem Produto do País",
+          "human_label": "REJECT"
+        }
+      ],
+      "good_or_better_rate": 0.0,
+      "negative_rate": 0.6667,
+      "publish_now_rate": 0.0
+    },
+    "PERGUNTA_PROVOCADORA": {
+      "LOVE": 1,
+      "GOOD": 3,
+      "MEH": 1,
+      "BAD": 1,
+      "REJECT": 2,
+      "total": 8,
+      "candidates": [
+        {
+          "candidate_id": "cand_0012",
+          "title": "Que Porra Aconteceu com o Banco Master?",
+          "human_label": "MEH"
+        },
+        {
+          "candidate_id": "cand_0013",
+          "title": "Como o Banco Master Chegou Tão Longe?",
+          "human_label": "GOOD"
+        },
+        {
+          "candidate_id": "cand_0015",
+          "title": "Quem Paga Quando um Banco Dá Merda?",
+          "human_label": "REJECT"
+        },
+        {
+          "candidate_id": "cand_0022",
+          "title": "Por Que o Brasil Parou de Produzir em 1980?",
+          "human_label": "REJECT"
+        },
+        {
+          "candidate_id": "cand_0034",
+          "title": "Por Que Todo Mundo Tem Pressa Pra Enriquecer?",
+          "human_label": "LOVE"
+        },
+        {
+          "candidate_id": "cand_0041",
+          "title": "Proibir as Bets Resolve Alguma Coisa?",
+          "human_label": "GOOD"
+        },
+        {
+          "candidate_id": "cand_0045",
+          "title": "Por Que as Bets Dominaram a Cabeça do Brasileiro?",
+          "human_label": "BAD"
+        },
+        {
+          "candidate_id": "cand_0054",
+          "title": "Por Que a Igreja Vence Qualquer Fintech no Brasil?",
+          "human_label": "GOOD"
+        }
+      ],
+      "good_or_better_rate": 0.5,
+      "negative_rate": 0.375,
+      "publish_now_rate": 0.125
+    },
+    "OBSERVAÇÃO_DEADPAN": {
+      "LOVE": 0,
+      "GOOD": 3,
+      "MEH": 2,
+      "BAD": 1,
+      "REJECT": 2,
+      "total": 8,
+      "candidates": [
+        {
+          "candidate_id": "cand_0014",
+          "title": "A Merda do Banco Master Explicada",
+          "human_label": "GOOD"
+        },
+        {
+          "candidate_id": "cand_0024",
+          "title": "A Ilusão do Crescimento Brasileiro Desde 1980",
+          "human_label": "REJECT"
+        },
+        {
+          "candidate_id": "cand_0031",
+          "title": "Ninguém Mais Quer Ficar Rico Devagar",
+          "human_label": "GOOD"
+        },
+        {
+          "candidate_id": "cand_0033",
+          "title": "Calma, Você Só Tem 18 Anos",
+          "human_label": "MEH"
+        },
+        {
+          "candidate_id": "cand_0035",
+          "title": "A Merda da Ostentação no Instagram",
+          "human_label": "MEH"
+        },
+        {
+          "candidate_id": "cand_0042",
+          "title": "A Ilusão de Que Proibir Faz Desaparecer",
+          "human_label": "GOOD"
+        },
+        {
+          "candidate_id": "cand_0052",
+          "title": "O Negócio Que o Mercado Não Consegue Copiar",
+          "human_label": "REJECT"
+        },
+        {
+          "candidate_id": "cand_0055",
+          "title": "A Merda da Economia Religiosa Explicada",
+          "human_label": "BAD"
+        }
+      ],
+      "good_or_better_rate": 0.375,
+      "negative_rate": 0.375,
+      "publish_now_rate": 0.0
+    },
+    "CURIOSIDADE_LEGÍTIMA": {
+      "LOVE": 0,
+      "GOOD": 0,
+      "MEH": 0,
+      "BAD": 0,
+      "REJECT": 1,
+      "total": 1,
+      "candidates": [
+        {
+          "candidate_id": "cand_0025",
+          "title": "O Mistério dos 40 Anos de Produtividade Parada",
+          "human_label": "REJECT"
+        }
+      ],
+      "good_or_better_rate": 0.0,
+      "negative_rate": 1.0,
+      "publish_now_rate": 0.0
+    },
+    "CONTRADIÇÃO": {
+      "LOVE": 1,
+      "GOOD": 0,
+      "MEH": 1,
+      "BAD": 0,
+      "REJECT": 1,
+      "total": 3,
+      "candidates": [
+        {
+          "candidate_id": "cand_0023",
+          "title": "Trabalhamos Mais e Produzimos Menos",
+          "human_label": "REJECT"
+        },
+        {
+          "candidate_id": "cand_0032",
+          "title": "A Ilusão dos 20 Anos Multimilionário",
+          "human_label": "MEH"
+        },
+        {
+          "candidate_id": "cand_0051",
+          "title": "A Igreja Descobriu o Melhor Marketing do Brasil",
+          "human_label": "LOVE"
+        }
+      ],
+      "good_or_better_rate": 0.3333,
+      "negative_rate": 0.3333,
+      "publish_now_rate": 0.3333
+    },
+    "FATO_CRU": {
+      "LOVE": 0,
+      "GOOD": 0,
+      "MEH": 0,
+      "BAD": 2,
+      "REJECT": 0,
+      "total": 2,
+      "candidates": [
+        {
+          "candidate_id": "cand_0043",
+          "title": "A Regra Bizarra Que o Mercado Não Quer Discutir",
+          "human_label": "BAD"
+        },
+        {
+          "candidate_id": "cand_0044",
+          "title": "A Ilusão Coletiva Que Todo Mundo Comprou",
+          "human_label": "BAD"
+        }
+      ],
+      "good_or_better_rate": 0.0,
+      "negative_rate": 1.0,
+      "publish_now_rate": 0.0
+    }
+  },
+  "pairwise_summary": {
+    "total_duels": 50,
+    "candidate_stats": [
+      {
+        "candidate_id": "cand_0011",
+        "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+        "title": "O Banco Master Era Pequeno Demais Pra Essa Confusão",
+        "human_label": "MEH",
+        "wins": 1,
+        "losses": 2,
+        "ties": 1,
+        "neither": 0,
+        "win_rate_excluding_ties": 0.3333,
+        "win_rate_including_neither": 0.25
+      },
+      {
+        "candidate_id": "cand_0012",
+        "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+        "title": "Que Porra Aconteceu com o Banco Master?",
+        "human_label": "MEH",
+        "wins": 1,
+        "losses": 2,
+        "ties": 1,
+        "neither": 0,
+        "win_rate_excluding_ties": 0.3333,
+        "win_rate_including_neither": 0.25
+      },
+      {
+        "candidate_id": "cand_0013",
+        "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+        "title": "Como o Banco Master Chegou Tão Longe?",
+        "human_label": "GOOD",
+        "wins": 3,
+        "losses": 0,
+        "ties": 1,
+        "neither": 0,
+        "win_rate_excluding_ties": 1.0,
+        "win_rate_including_neither": 0.75
+      },
+      {
+        "candidate_id": "cand_0014",
+        "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+        "title": "A Merda do Banco Master Explicada",
+        "human_label": "GOOD",
+        "wins": 3,
+        "losses": 0,
+        "ties": 1,
+        "neither": 0,
+        "win_rate_excluding_ties": 1.0,
+        "win_rate_including_neither": 0.75
+      },
+      {
+        "candidate_id": "cand_0015",
+        "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+        "title": "Quem Paga Quando um Banco Dá Merda?",
+        "human_label": "REJECT",
+        "wins": 0,
+        "losses": 4,
+        "ties": 0,
+        "neither": 0,
+        "win_rate_excluding_ties": 0.0,
+        "win_rate_including_neither": 0.0
+      },
+      {
+        "candidate_id": "cand_0025",
+        "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+        "title": "O Mistério dos 40 Anos de Produtividade Parada",
+        "human_label": "REJECT",
+        "wins": 0,
+        "losses": 0,
+        "ties": 0,
+        "neither": 4,
+        "win_rate_excluding_ties": 0.0,
+        "win_rate_including_neither": 0.0
+      },
+      {
+        "candidate_id": "cand_0024",
+        "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+        "title": "A Ilusão do Crescimento Brasileiro Desde 1980",
+        "human_label": "REJECT",
+        "wins": 0,
+        "losses": 0,
+        "ties": 0,
+        "neither": 4,
+        "win_rate_excluding_ties": 0.0,
+        "win_rate_including_neither": 0.0
+      },
+      {
+        "candidate_id": "cand_0023",
+        "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+        "title": "Trabalhamos Mais e Produzimos Menos",
+        "human_label": "REJECT",
+        "wins": 0,
+        "losses": 0,
+        "ties": 0,
+        "neither": 4,
+        "win_rate_excluding_ties": 0.0,
+        "win_rate_including_neither": 0.0
+      },
+      {
+        "candidate_id": "cand_0022",
+        "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+        "title": "Por Que o Brasil Parou de Produzir em 1980?",
+        "human_label": "REJECT",
+        "wins": 0,
+        "losses": 0,
+        "ties": 0,
+        "neither": 4,
+        "win_rate_excluding_ties": 0.0,
+        "win_rate_including_neither": 0.0
+      },
+      {
+        "candidate_id": "cand_0021",
+        "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+        "title": "A Produtividade Brasileira Teria Sido Demitida",
+        "human_label": "REJECT",
+        "wins": 0,
+        "losses": 0,
+        "ties": 0,
+        "neither": 4,
+        "win_rate_excluding_ties": 0.0,
+        "win_rate_including_neither": 0.0
+      },
+      {
+        "candidate_id": "cand_0031",
+        "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+        "title": "Ninguém Mais Quer Ficar Rico Devagar",
+        "human_label": "GOOD",
+        "wins": 3,
+        "losses": 1,
+        "ties": 0,
+        "neither": 0,
+        "win_rate_excluding_ties": 0.75,
+        "win_rate_including_neither": 0.75
+      },
+      {
+        "candidate_id": "cand_0032",
+        "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+        "title": "A Ilusão dos 20 Anos Multimilionário",
+        "human_label": "MEH",
+        "wins": 0,
+        "losses": 2,
+        "ties": 2,
+        "neither": 0,
+        "win_rate_excluding_ties": 0.0,
+        "win_rate_including_neither": 0.0
+      },
+      {
+        "candidate_id": "cand_0033",
+        "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+        "title": "Calma, Você Só Tem 18 Anos",
+        "human_label": "MEH",
+        "wins": 0,
+        "losses": 2,
+        "ties": 2,
+        "neither": 0,
+        "win_rate_excluding_ties": 0.0,
+        "win_rate_including_neither": 0.0
+      },
+      {
+        "candidate_id": "cand_0034",
+        "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+        "title": "Por Que Todo Mundo Tem Pressa Pra Enriquecer?",
+        "human_label": "LOVE",
+        "wins": 4,
+        "losses": 0,
+        "ties": 0,
+        "neither": 0,
+        "win_rate_excluding_ties": 1.0,
+        "win_rate_including_neither": 1.0
+      },
+      {
+        "candidate_id": "cand_0035",
+        "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+        "title": "A Merda da Ostentação no Instagram",
+        "human_label": "MEH",
+        "wins": 0,
+        "losses": 2,
+        "ties": 2,
+        "neither": 0,
+        "win_rate_excluding_ties": 0.0,
+        "win_rate_including_neither": 0.0
+      },
+      {
+        "candidate_id": "cand_0041",
+        "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+        "title": "Proibir as Bets Resolve Alguma Coisa?",
+        "human_label": "GOOD",
+        "wins": 3,
+        "losses": 0,
+        "ties": 1,
+        "neither": 0,
+        "win_rate_excluding_ties": 1.0,
+        "win_rate_including_neither": 0.75
+      },
+      {
+        "candidate_id": "cand_0042",
+        "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+        "title": "A Ilusão de Que Proibir Faz Desaparecer",
+        "human_label": "GOOD",
+        "wins": 3,
+        "losses": 0,
+        "ties": 1,
+        "neither": 0,
+        "win_rate_excluding_ties": 1.0,
+        "win_rate_including_neither": 0.75
+      },
+      {
+        "candidate_id": "cand_0043",
+        "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+        "title": "A Regra Bizarra Que o Mercado Não Quer Discutir",
+        "human_label": "BAD",
+        "wins": 0,
+        "losses": 2,
+        "ties": 2,
+        "neither": 0,
+        "win_rate_excluding_ties": 0.0,
+        "win_rate_including_neither": 0.0
+      },
+      {
+        "candidate_id": "cand_0044",
+        "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+        "title": "A Ilusão Coletiva Que Todo Mundo Comprou",
+        "human_label": "BAD",
+        "wins": 0,
+        "losses": 2,
+        "ties": 2,
+        "neither": 0,
+        "win_rate_excluding_ties": 0.0,
+        "win_rate_including_neither": 0.0
+      },
+      {
+        "candidate_id": "cand_0045",
+        "job_id": "2026-09-26_22-44-37_2026-09-30_235230",
+        "title": "Por Que as Bets Dominaram a Cabeça do Brasileiro?",
+        "human_label": "BAD",
+        "wins": 0,
+        "losses": 2,
+        "ties": 2,
+        "neither": 0,
+        "win_rate_excluding_ties": 0.0,
+        "win_rate_including_neither": 0.0
+      },
+      {
+        "candidate_id": "cand_0051",
+        "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+        "title": "A Igreja Descobriu o Melhor Marketing do Brasil",
+        "human_label": "LOVE",
+        "wins": 4,
+        "losses": 0,
+        "ties": 0,
+        "neither": 0,
+        "win_rate_excluding_ties": 1.0,
+        "win_rate_including_neither": 1.0
+      },
+      {
+        "candidate_id": "cand_0052",
+        "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+        "title": "O Negócio Que o Mercado Não Consegue Copiar",
+        "human_label": "REJECT",
+        "wins": 0,
+        "losses": 3,
+        "ties": 0,
+        "neither": 1,
+        "win_rate_excluding_ties": 0.0,
+        "win_rate_including_neither": 0.0
+      },
+      {
+        "candidate_id": "cand_0053",
+        "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+        "title": "A Maior Máquina de Vendas Sem Produto do País",
+        "human_label": "REJECT",
+        "wins": 0,
+        "losses": 3,
+        "ties": 0,
+        "neither": 1,
+        "win_rate_excluding_ties": 0.0,
+        "win_rate_including_neither": 0.0
+      },
+      {
+        "candidate_id": "cand_0054",
+        "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+        "title": "Por Que a Igreja Vence Qualquer Fintech no Brasil?",
+        "human_label": "GOOD",
+        "wins": 3,
+        "losses": 1,
+        "ties": 0,
+        "neither": 0,
+        "win_rate_excluding_ties": 0.75,
+        "win_rate_including_neither": 0.75
+      },
+      {
+        "candidate_id": "cand_0055",
+        "job_id": "2026-09-26_23-02-28_2026-09-30_222427",
+        "title": "A Merda da Economia Religiosa Explicada",
+        "human_label": "BAD",
+        "wins": 2,
+        "losses": 2,
+        "ties": 0,
+        "neither": 0,
+        "win_rate_excluding_ties": 0.5,
+        "win_rate_including_neither": 0.5
+      }
+    ]
+  }
+}
