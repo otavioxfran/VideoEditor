@@ -116,3 +116,18 @@ tests/test_phase1_contract.py::test_manifest_observability_recovery_on_lagging_h
 A fundação segura da Fase 1 está concluída e operacional. O sistema está pronto para a **Fase 2 (Mechanical Cuts & Dual-Layer Detection)**:
 - O novo pipeline mecânico (`MechanicalCutFinderVNext`) poderá ser construído em paralelo sem risco de corrupção ou regressão das rotas existentes.
 - Conforme as instruções, o trabalho é interrompido aqui para revisão e aprovação.
+
+---
+
+## 7. Fechamento Final da Fase 1
+
+- **Full Pytest Final (`python -m pytest tests/`):**
+  - **Passed:** 284
+  - **Failed:** 0
+  - **Warnings:** 1 (`StarletteDeprecationWarning`)
+  - **Duração:** 173.25s (0:02:53)
+- **Commit Final da Fase 1:** `671ea15858cfdcf4b9177112ea11ec3f139fb7ba` (curto: `671ea15`)
+- **Mensagem do Commit:** `minimal-v1: complete phase 1 job isolation foundation`
+- **Git Status:** Limpo (`nothing to commit, working tree clean`)
+- **PHASE_1_CLOSED=true**
+
