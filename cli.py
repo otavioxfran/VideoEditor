@@ -36,6 +36,7 @@ def main():
     process.add_argument('--render-now', action='store_true')
     process.add_argument('--no-browser', action='store_true')
     process.add_argument('--automatic',action='store_true',help='Limpa e exporta MP4 + SRT automaticamente')
+    process.add_argument('--evaluation','--experimental',action='store_true',help='Aplica cortes locais experimentais (retakes, falsos começos e pausas)')
     process.add_argument('--send-text',action='store_true',help='Autoriza somente texto ao Gemini gratuito configurado')
     calibrate = sub.add_parser('calibrate',help='Mede lotes de transcrição no seu PC sem editar o raw')
     calibrate.add_argument('video')
@@ -94,7 +95,8 @@ def main():
                 config.refine_uncertain=True
             job = jobs.create(Path(args.video).resolve(), config.model_dump())
             if args.automatic:
-                app.state.automatic.request(job['job_id'],dict(send_text=args.send_text,export=True))
+                mode = 'evaluation' if args.evaluation else 'standard'
+                app.state.automatic.request(job['job_id'],dict(send_text=args.send_text,export=True,mode=mode))
                 worker.queue.join();worker.close()
                 print(app.state.automatic.status(job['job_id']))
                 return

@@ -471,3 +471,35 @@ def test_local_restart_cannot_use_replacement_removed_by_baseline(
     worker.close()
     assert jobs.read(jid, "edit.json")["cuts"] == edit["cuts"]
     assert not service.status(jid)["report"]["applied_cuts"]
+
+
+def test_local_intra_repeat_cut_in_evaluation_mode():
+    tr = normalize(
+        [
+            dict(
+                id="s1",
+                start=1,
+                end=5,
+                text="Ou seja até ou seja até a palavra em inglês.",
+                words=[
+                    dict(word="Ou", start=1.0, end=1.2, probability=0.99),
+                    dict(word="seja", start=1.2, end=1.5, probability=0.99),
+                    dict(word="até", start=1.5, end=1.8, probability=0.99),
+                    dict(word="ou", start=2.2, end=2.4, probability=0.99),
+                    dict(word="seja", start=2.4, end=2.7, probability=0.99),
+                    dict(word="até", start=2.7, end=3.0, probability=0.99),
+                    dict(word="a", start=3.0, end=3.2, probability=0.99),
+                    dict(word="palavra", start=3.2, end=3.7, probability=0.99),
+                    dict(word="em", start=3.7, end=3.9, probability=0.99),
+                    dict(word="inglês.", start=3.9, end=4.5, probability=0.99),
+                ],
+            )
+        ],
+        {},
+    )
+    candidates = find_candidates(tr)
+    decisions = local_decisions(tr, candidates)
+    assert any(d["action"] == "remove" for d in decisions)
+    clean = validate_editorial(dict(decisions=decisions), candidates, tr)
+    assert clean[0]["replacement_proven"] is True
+

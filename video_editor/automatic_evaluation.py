@@ -131,6 +131,30 @@ def local_decisions(transcript, candidates):
     for candidate in candidates:
         if candidate["kind"] not in ("retake", "false_start"):
             continue
+        is_intra = candidate["id"].startswith("intra-") and bool(candidate.get("replacement_word_ids"))
+        words = {w["id"]: w for s in segments for w in s["words"]}
+        removed_words = [words[i] for i in candidate.get("removed_word_ids", []) if i in words]
+        if is_intra:
+            if len(removed_words) < 2 or any(w["probability"] < 0.9 for w in removed_words):
+                continue
+            rem_tokens = tokens(" ".join(w["text"] for w in removed_words))
+            if any(t in ("nao", "nunca", "jamais", "sem", "nem") or any(c.isdigit() for c in t) for t in rem_tokens):
+                continue
+            replacements = candidate.get("replacement_word_ids", [])
+            decisions.append(
+                dict(
+                    suggestion_id=candidate["id"],
+                    action="remove",
+                    replacement_segment_ids=[],
+                    replacement_word_ids=replacements,
+                    information_loss=False,
+                    coherent_join=True,
+                    reason="Repetição literal idêntica dentro da fala com palavras confiáveis.",
+                    origin="local",
+                )
+            )
+            continue
+
         preceding = [s for s in segments if s["end"] <= candidate["start"] + 0.02]
         removed = [
             s
@@ -145,8 +169,6 @@ def local_decisions(transcript, candidates):
         )
         last = removed[-1]["text"].rstrip() if removed else ""
         tail = tokens(last)
-        # Ellipsis after a complete statement can be an expressive pause. Require
-        # an unfinished construction or an explicit interrupted-word marker.
         abandoned = last.endswith("-") or bool(
             last.endswith(("...", "…"))
             and tail
@@ -155,8 +177,6 @@ def local_decisions(transcript, candidates):
         )
         if not (cue or abandoned):
             continue
-        words = {w["id"]: w for s in segments for w in s["words"]}
-        removed_words = [words[i] for i in candidate.get("removed_word_ids", [])]
         if not removed_words:
             removed_words = [w for s in removed for w in s["words"]]
         if not removed_words or any(w["probability"] < 0.9 for w in removed_words):

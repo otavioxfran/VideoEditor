@@ -3,7 +3,11 @@ import re
 import unicodedata
 from difflib import SequenceMatcher
 
-RESETS = ('corta essa parte', 'vou repetir', 'deixa eu repetir', 'vamos de novo', 'corta isso')
+RESETS = (
+    'corta essa parte', 'vou repetir', 'deixa eu repetir', 'vamos de novo',
+    'corta isso', 'vou de novo', 'deixa eu recomecar', 'deixa eu voltar',
+    'vamos recomecar', 'corta ai', 'corta aqui', 'recomecando'
+)
 
 
 def tokens(text):
@@ -24,8 +28,10 @@ def find_candidates(transcript):
         # Intra-segment repeats are shown with word windows and kept by default.
         words = segment['words']
         normalized_words = [' '.join(tokens(w['text'])) for w in words]
-        for i in range(len(words) - 3):
-            for width in range(2, min(9, (len(words) - i) // 2) + 1):
+        i = 0
+        while i < len(words) - 3:
+            matched = False
+            for width in range(min(9, (len(words) - i) // 2), 1, -1):
                 prefix = normalized_words[i:i + width]
                 for j in range(i + width, min(len(words) - width + 1, i + width + 8)):
                     if prefix == normalized_words[j:j + width] and all(prefix):
@@ -35,10 +41,13 @@ def find_candidates(transcript):
                                            removed_word_ids=[w['id'] for w in words[i:j]],
                                            replacement_word_ids=[w['id'] for w in words[j:j+width]],
                                            evidence=[w['id'] for w in words[i:j + width]]))
+                        matched = True
+                        i = j
                         break
-                else:
-                    continue
-                break
+                if matched:
+                    break
+            if not matched:
+                i += 1
         if index + 1 < len(segments):
             other = segments[index + 1]
             a, b = tokens(segment['text']), tokens(other['text'])
@@ -48,7 +57,7 @@ def find_candidates(transcript):
                                    evidence=[segment['id'], other['id']]))
             elif a and b and 1 <= len(a) <= 5 and other['start']-segment['end'] <= 5 and (
                     segment['text'].rstrip().endswith(('...', '…', '-')) or
-                    normalized.startswith(('nao pera','pera deixa','deixa eu recomecar'))):
+                    normalized.startswith(('nao pera','pera deixa','deixa eu recomecar','pera ai','espera ai'))):
                 result.append(dict(id='false-start-'+segment['id'],start=segment['start'],end=segment['end'],
                     kind='false_start',auto=False,reason='Tentativa possivelmente abandonada; preserve até avaliar a substituição.',
                     evidence=[segment['id'],other['id']]))
