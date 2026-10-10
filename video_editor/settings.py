@@ -1,0 +1,9 @@
+"""Only settings consumed by the local Minimal V1 runtime."""
+import os
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+SOURCE_VIDEOS_DIR = Path(os.getenv('SOURCE_VIDEOS_DIR', 'D:/Videos')).resolve()
+JOBS_DIR = Path(os.getenv('JOBS_DIR', str(BASE_DIR / 'jobs'))).resolve()
+SERVER_HOST = os.getenv('SERVER_HOST', '127.0.0.1')
+SERVER_PORT = int(os.getenv('SERVER_PORT', '8765'))

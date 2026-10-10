@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 from typing import Union, Optional
-from config.settings import SOURCE_VIDEOS_DIR, JOBS_DIR
+from video_editor.settings import SOURCE_VIDEOS_DIR, JOBS_DIR
 
 class SourceDirectoryProtectionError(PermissionError):
     """Raised when an operation attempts to write, delete, move, or overwrite inside protected source directories."""
@@ -128,4 +128,3 @@ def safe_move(src: Union[str, Path], dst: Union[str, Path]) -> None:
     s = assert_safe_write_path(src, "movimentação (origem)")
     d = assert_safe_write_path(dst, "movimentação (destino)")
     shutil.move(s, d)
-

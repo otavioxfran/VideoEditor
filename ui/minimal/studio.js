@@ -1,0 +1,18 @@
+import {api,element} from './api.js';
+const message=document.getElementById('message');
+async function loadSettings(){const settings=await api('/api/editorial/settings');document.getElementById('provider-status').textContent=settings.configured?(settings.enabled?'Assistência configurada.':'Chave salva; assistência desativada.'):'Nenhuma chave configurada. A limpeza local continua disponível.';document.getElementById('provider-free').checked=settings.free_tier_confirmed;document.getElementById('provider-consent').checked=settings.text_consent;document.getElementById('provider-enabled').checked=settings.enabled;document.getElementById('automatic-consent').checked=settings.enabled&&settings.text_consent;if(!settings.configured)document.getElementById('provider-setup').open=true;}
+document.getElementById('provider-form').onsubmit=async event=>{event.preventDefault();const send=event.currentTarget.querySelector('button');send.disabled=true;try{const key=document.getElementById('provider-key');const body={enabled:document.getElementById('provider-enabled').checked,free_tier_confirmed:document.getElementById('provider-free').checked,text_consent:document.getElementById('provider-consent').checked};if(key.value.trim())body.api_key=key.value.trim();await api('/api/editorial/settings','POST',body);key.value='';await loadSettings();message.textContent='Configuração salva. Nenhuma gravação foi enviada por essa configuração.';}catch(error){document.getElementById('provider-key').value='';message.textContent=error.message;}finally{send.disabled=false;}};
+async function refresh(){
+  const library=await api('/api/library');
+  const selected=document.getElementById('source').value;
+  const select=document.getElementById('source');select.replaceChildren(element('option','Escolha um vídeo'));select.firstChild.value='';
+  for(const source of library.sources){const option=element('option',source.name);option.value=source.path;select.append(option);}select.value=selected;
+  const list=document.getElementById('jobs');list.replaceChildren();
+  for(const job of library.jobs){const row=element('article',undefined,'job');const info=element('div',undefined,'info');info.append(element('h2',job.name),element('p',`${job.state} · ${job.error||job.source.path}`));const open=element('a',job.legacy?'Abrir job antigo':'Abrir editor');open.href=`/editor.html?job_id=${encodeURIComponent(job.job_id)}`;row.append(info,open);list.append(row);}
+  if(!library.jobs.length)list.append(element('p','Nenhum job preparado. Escolha um raw acima.'));
+}
+document.getElementById('prepare').addEventListener('submit',async event=>{
+  event.preventDefault();const buttons=event.currentTarget.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);message.textContent='Criando job…';
+  try{const source=document.getElementById('path').value.trim()||document.getElementById('source').value;if(!source)throw new Error('Escolha um raw.');const device=document.getElementById('device').value;const automatic=event.submitter?.value!=='manual';const evaluation=document.getElementById('evaluation-mode').checked;const body={source_path:source,config:{device,compute_type:device==='cpu'?'int8':'int8_float16',model:document.getElementById('model').value,refine_uncertain:automatic}};if(automatic)body.automatic={send_text:document.getElementById('automatic-consent').checked,export:true,mode:evaluation?'evaluation':'standard'};const job=await api(automatic?'/api/automatic-jobs':'/api/jobs','POST',body);location.href=`/editor.html?job_id=${encodeURIComponent(job.job_id)}`;}catch(error){message.textContent=error.message;buttons.forEach(b=>b.disabled=false);}
+});
+Promise.all([refresh(),loadSettings()]).catch(error=>message.textContent=error.message);

@@ -3,10 +3,13 @@ __pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
+.ruff_cache/
 *.log
 
 # Environments
 .env
+config/editorial_provider.local.json
+config/asr_calibration.local.json
 venv/
 env/
 ENV/
