@@ -1,0 +1,1876 @@
+[
+  {
+    "review_id": "rev_01",
+    "neutral_video_id": "video_4",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B is the continuation of the sentence started in A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 1.0,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho B é o predicativo que completa sintaticamente a oração iniciada no Trecho A ('Mas ele tá bem fudido, né?')."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_02",
+    "neutral_video_id": "video_1",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "TRUE_RETAKE",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "A is a false start ('Talvez...') replaced by B."
+    },
+    "judge_b": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.95,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é um início hesitante/falso começo abandonado ('Talvez...') e substituído pela construção completa formulada em B."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_03",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Label divergence: Judge A='KEEP_ELABORATION', Judge B='KEEP_SPECIFICATION'"
+    ],
+    "judge_a": {
+      "label": "KEEP_ELABORATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B elaborates on the statement made in A with specific data."
+    },
+    "judge_b": {
+      "label": "KEEP_SPECIFICATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho B quantifica e restringe com dados estatísticos ('5% a 25%') a automatização genérica afirmada em A."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_04",
+    "neutral_video_id": "video_1",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [
+      "AUDIT_SAMPLE: Candidate with high confidence consensus"
+    ],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B completes the sentence 'Porque cara'."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é o conectivo causal que introduz a oração desenvolvida em B ('Porque cara Instagram sequelou geral...')."
+    },
+    "is_audit_sample": true
+  },
+  {
+    "review_id": "rev_05",
+    "neutral_video_id": "video_5",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "TRUE_RETAKE",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "A is an aborted start replaced by B."
+    },
+    "judge_b": {
+      "label": "TRUE_RETAKE",
+      "confidence": 1.0,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é um início truncado ('Segundo...') que foi abandonado e refeito integralmente desde o início em B."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_06",
+    "neutral_video_id": "video_4",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B introduces a contrasting point to A's hypothetical scenario."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho B dá continuidade à linha de raciocínio hipotético introduzida em A ('Beleza, eu vou pedir... Só que tem um pequeno problema...')."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_07",
+    "neutral_video_id": "video_1",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B continues the call to action started in A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 1.0,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é a pergunta de engajamento e Trecho B é o chamado à ação (CTA) consequente ('Gostou? Comenta...')."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_08",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Possible intentional repetition flagged by one or both judges"
+    ],
+    "judge_a": {
+      "label": "KEEP_INTENTIONAL_REPETITION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": true,
+      "reason": "Part of a rhetorical list of problems."
+    },
+    "judge_b": {
+      "label": "KEEP_INTENTIONAL_REPETITION",
+      "confidence": 1.0,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": true,
+      "reason": "Recurso estilístico de paralelismo anafórico listando visões contrapostas ('Problema é o PT. Problema é a direita.')."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_09",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Judge A confidence below 0.85 (0.80)"
+    ],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.8,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B is a natural subsequent interjection to A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A encerra o raciocínio anterior ('É isso.') e Trecho B expressa a reação emocional iniciando o tópico seguinte."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_10",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B smoothly transitions to the next point after A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A conclui a ênfase sobre tarefas repetitivas e B avança para a reflexão sobre IA no fluxo do discurso."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_11",
+    "neutral_video_id": "video_4",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Possible intentional repetition flagged by one or both judges",
+      "TRUE_RETAKE flagged with possible intentional repetition"
+    ],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "B is a clear stutter/retake of the exact phrase in A."
+    },
+    "judge_b": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": true,
+      "reason": "Trecho A é um take preliminar do hook de abertura que foi reiniciado e refeito com mais ênfase em B no início do vídeo."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_12",
+    "neutral_video_id": "video_4",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Label divergence: Judge A='TRUE_RETAKE', Judge B='KEEP_ELABORATION'",
+      "Judge A confidence below 0.85 (0.80)",
+      "Information loss divergence: Judge A=False, Judge B=True",
+      "Replacement relation divergence: Judge A=True, Judge B=False"
+    ],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.8,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "B softens and replaces the profanity in A."
+    },
+    "judge_b": {
+      "label": "KEEP_ELABORATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho B elabora e reforça descritivamente o adjetivo coloquial usado em A ('fudido, né? Tá bem acabado mesmo')."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_13",
+    "neutral_video_id": "video_5",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B continues the narrative started in A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 1.0,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A expõe a aposta de risco do banco e B narra o desfecho cronológico consequente da liquidação."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_14",
+    "neutral_video_id": "video_1",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "TRUE_RETAKE",
+    "escalation_reasons": [
+      "AUDIT_SAMPLE: Control with high confidence consensus"
+    ],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "A is a false start replaced by B."
+    },
+    "judge_b": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.95,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é uma tentativa de exemplo interrompida no meio, abandonada e substituída pela nova formulação em B."
+    },
+    "is_audit_sample": true
+  },
+  {
+    "review_id": "rev_15",
+    "neutral_video_id": "video_4",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Label divergence: Judge A='KEEP_CONTINUATION', Judge B='KEEP_ELABORATION'"
+    ],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B justifies the answer given in A."
+    },
+    "judge_b": {
+      "label": "KEEP_ELABORATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A responde à pergunta retórica ('Não tá') e B fornece os dados estatísticos que justificam e fundamentam a resposta."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_16",
+    "neutral_video_id": "video_4",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B continues the train of thought."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A corrige a empresa envolvida e B conecta com o relato de uma experiência presencial."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_17",
+    "neutral_video_id": "video_4",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B continues the scenario introduced in A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A propõe a analogia cotidiana e B dá continuidade descrevendo os termos da negociação simulada."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_18",
+    "neutral_video_id": "video_5",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B introduces a caveat to A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A introduz o conceito do FGC e B conecta o mecanismo à prática de atração de liquidez do Banco Master."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_19",
+    "neutral_video_id": "video_5",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B follows up on the confirmation in A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A valida a caracterização do banco ('Basicamente') e B levanta a questão intrigante que guia o roteiro."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_20",
+    "neutral_video_id": "video_4",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [
+      "AUDIT_SAMPLE: Candidate with high confidence consensus"
+    ],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B completes the sentence started in A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 1.0,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é a conjunção adversativa ('Mas...') que introduz a oração principal formulada em B ('É original, entendeu?')."
+    },
+    "is_audit_sample": true
+  },
+  {
+    "review_id": "rev_21",
+    "neutral_video_id": "video_4",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Label divergence: Judge A='KEEP_CONTINUATION', Judge B='KEEP_EXAMPLE'"
+    ],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B builds on the premise of A."
+    },
+    "judge_b": {
+      "label": "KEEP_EXAMPLE",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A afirma a autenticidade e B introduz um caso hipotético ilustrativo com alguém especializado avaliando o tênis."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_22",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B is the follow-up sentence."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é uma confirmação interlocutória e B especifica a diretriz do pedido."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_23",
+    "neutral_video_id": "video_1",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Label divergence: Judge A='KEEP_CONTINUATION', Judge B='KEEP_ELABORATION'"
+    ],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B contrasts with A's suggestion."
+    },
+    "judge_b": {
+      "label": "KEEP_ELABORATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A pondera a hipótese do YouTube e B elabora restringindo onde a dinâmica ocorre com mais força."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_24",
+    "neutral_video_id": "video_5",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B affirms A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 1.0,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A adiciona um ativo em tom interrogativo ('E precatória, né?') e B confirma imediatamente a adição ('Também')."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_25",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B completes the date introduced in A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 1.0,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é o adjunto adverbial de tempo ('Ok, em 1950,') e B é o núcleo oracional completo com sujeito e predicado."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_26",
+    "neutral_video_id": "video_1",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B completes the name started in A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 1.0,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho B é o nome próprio que conclui sintaticamente a locução prepositiva iniciada em A ('Que é da Approve?')."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_27",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "TRUE_RETAKE",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "B is a smoother retake of the listing in A."
+    },
+    "judge_b": {
+      "label": "TRUE_RETAKE",
+      "confidence": 1.0,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é uma tentativa incompleta e hesitante de listar as cidades, que foi reiniciada e concluída com o predicado em B."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_28",
+    "neutral_video_id": "video_5",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B continues the narrative from A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho B dá continuidade à narração de A acrescentando a circunstância da festa privada e a reação do autor."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_29",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "TRUE_RETAKE",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "B is a clearer rephrasing of A."
+    },
+    "judge_b": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.98,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A possui formulação sintática defeituosa ('americano, a França') que foi refeita de forma limpa e paralela em B."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_30",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Label divergence: Judge A='KEEP_CONTINUATION', Judge B='KEEP_ELABORATION'"
+    ],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B defines the lesson introduced in A."
+    },
+    "judge_b": {
+      "label": "KEEP_ELABORATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A anuncia que se trata da lição central do vídeo e B elabora explicitando qual é a tese (a produtividade)."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_31",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Possible intentional repetition flagged by one or both judges"
+    ],
+    "judge_a": {
+      "label": "KEEP_INTENTIONAL_REPETITION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": true,
+      "reason": "Rhetorical list of problems."
+    },
+    "judge_b": {
+      "label": "KEEP_INTENTIONAL_REPETITION",
+      "confidence": 1.0,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": true,
+      "reason": "Paralelismo estilístico e anafórico proposital na enumeração retórica ('Problema é a direita. Problema é o fascismo.')."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_32",
+    "neutral_video_id": "video_5",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Label divergence: Judge A='KEEP_CONTINUATION', Judge B='UNCERTAIN'",
+      "Uncertain label by one or both judges",
+      "Information loss divergence: Judge A=True, Judge B=False"
+    ],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B completes the number started in A."
+    },
+    "judge_b": {
+      "label": "UNCERTAIN",
+      "confidence": 0.85,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Ambos os trechos são hesitações/fragmentos truncados de erro de gravação; B não refaz nem substitui A diretamente."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_33",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B adds to the conclusion in A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A fecha o tópico anterior e B introduz uma nova reflexão crítica sobre a pauta dos governantes."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_34",
+    "neutral_video_id": "video_1",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "TRUE_RETAKE",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "B subsumes and repeats the 'Ou seja' from A."
+    },
+    "judge_b": {
+      "label": "TRUE_RETAKE",
+      "confidence": 1.0,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é um início hesitante abandonado ('Ou seja') que foi reiniciado e concluído por inteiro em B."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_35",
+    "neutral_video_id": "video_4",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "TRUE_RETAKE",
+    "escalation_reasons": [
+      "MANDATORY_AUDIT: VNext CUT_AUTO case"
+    ],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "B restarts and completes the thought abandoned in A."
+    },
+    "judge_b": {
+      "label": "TRUE_RETAKE",
+      "confidence": 1.0,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A travou no conectivo 'E' e Trecho B refez a mesma frase desde o início, completando a justificativa."
+    },
+    "is_audit_sample": true
+  },
+  {
+    "review_id": "rev_36",
+    "neutral_video_id": "video_1",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B answers the question in A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 1.0,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Pergunta retórica em A ('Eu vou fazer?') respondida de imediato em B ('Não vou'), compondo a estrutura da hipófora."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_37",
+    "neutral_video_id": "video_1",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_EXAMPLE",
+    "escalation_reasons": [
+      "AUDIT_SAMPLE: Candidate with high confidence consensus"
+    ],
+    "judge_a": {
+      "label": "KEEP_EXAMPLE",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B provides an example for the concept in A."
+    },
+    "judge_b": {
+      "label": "KEEP_EXAMPLE",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A define o princípio geral do engajamento por indignação e B introduz o caso concreto de Ryan Santos como exemplo."
+    },
+    "is_audit_sample": true
+  },
+  {
+    "review_id": "rev_38",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B answers the question in A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 1.0,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é a pergunta interrogativa causal ('Por quê?') e B é a resposta explicativa direta."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_39",
+    "neutral_video_id": "video_2",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_ELABORATION",
+    "escalation_reasons": [
+      "AUDIT_SAMPLE: Control with high confidence consensus"
+    ],
+    "judge_a": {
+      "label": "KEEP_ELABORATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B elaborates on the initial question in A."
+    },
+    "judge_b": {
+      "label": "KEEP_ELABORATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A pergunta o que é o item e B elabora sugerindo uma hipótese irônica sobre o anúncio."
+    },
+    "is_audit_sample": true
+  },
+  {
+    "review_id": "rev_40",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Label divergence: Judge A='KEEP_CONTINUATION', Judge B='KEEP_ELABORATION'"
+    ],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B answers the question in A."
+    },
+    "judge_b": {
+      "label": "KEEP_ELABORATION",
+      "confidence": 1.0,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Pergunta retórica em A seguida da justificativa técnica em B sobre conectividade urbana influenciando a produtividade."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_41",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B contrasts with the statement in A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A complementa o elogio à Linha 4 e B introduz o contraponto com a situação da Linha Vermelha."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_42",
+    "neutral_video_id": "video_1",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B adds positive info despite A's withholding of the name."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A pontua a discrição ao não citar o nome e B equilibra a fala elogiando a evolução do criador."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_43",
+    "neutral_video_id": "video_5",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "TRUE_RETAKE",
+    "escalation_reasons": [
+      "MANDATORY_AUDIT: VNext CUT_AUTO case"
+    ],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "A is an interrupted sentence replaced by B."
+    },
+    "judge_b": {
+      "label": "TRUE_RETAKE",
+      "confidence": 1.0,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A foi interrompido no meio da palavra ('inter...') e Trecho B refez a sentença completa."
+    },
+    "is_audit_sample": true
+  },
+  {
+    "review_id": "rev_44",
+    "neutral_video_id": "video_4",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B elaborates on the subject of A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 1.0,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A apresenta o sujeito ('a Uber, né?') e B é a oração adjetiva explicativa essencial para a frase."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_45",
+    "neutral_video_id": "video_4",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B adds to the list started in A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A cita o exemplo clássico ('Tem o eBay...') e B transita para a abundância de empresas modernas de intermediação."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_46",
+    "neutral_video_id": "video_1",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_ELABORATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_ELABORATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B expands on the sin mentioned in A."
+    },
+    "judge_b": {
+      "label": "KEEP_ELABORATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A identifica o conceito moral ('Orgulho, né?') e B elabora como isso se aplica à venda de marcas de luxo."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_47",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Label divergence: Judge A='KEEP_INTENTIONAL_REPETITION', Judge B='OTHER_KEEP'",
+      "Possible intentional repetition flagged by one or both judges"
+    ],
+    "judge_a": {
+      "label": "KEEP_INTENTIONAL_REPETITION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": true,
+      "reason": "Emphatic repetition."
+    },
+    "judge_b": {
+      "label": "OTHER_KEEP",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": true,
+      "reason": "Expressões espontâneas e sucessivas espantando um gato durante o vídeo; não é um retake de fala planejada."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_48",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "TRUE_RETAKE",
+    "escalation_reasons": [
+      "MANDATORY_AUDIT: VNext CUT_AUTO case"
+    ],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "B completely subsumes and expands A."
+    },
+    "judge_b": {
+      "label": "TRUE_RETAKE",
+      "confidence": 1.0,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é um início incompleto que foi repetido e concluído por inteiro em B com a oração subordinada."
+    },
+    "is_audit_sample": true
+  },
+  {
+    "review_id": "rev_49",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B lists aspects of the topic in A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A ressalta a produtividade e B expande a enumeração dos problemas com infraestrutura e cultura."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_50",
+    "neutral_video_id": "video_1",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Label divergence: Judge A='KEEP_INTENTIONAL_REPETITION', Judge B='KEEP_CONTINUATION'",
+      "Possible intentional repetition flagged by one or both judges"
+    ],
+    "judge_a": {
+      "label": "KEEP_INTENTIONAL_REPETITION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": true,
+      "reason": "Rhetorical rhythmic questions."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 1.0,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Itens consecutivos de um diálogo retórico acelerado negando sucessivamente os pilares de um negócio tradicional."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_51",
+    "neutral_video_id": "video_1",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B begins the answer to A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 1.0,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A faz a pergunta de transição e B inicia a resposta causal no fluxo da fala."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_52",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "TRUE_RETAKE",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "B restarts A dropping a statistic that is abandoned."
+    },
+    "judge_b": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.95,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A introduziu o exemplo apressadamente com dados e foi substituído pelo reinício mais descritivo e contextual em B."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_53",
+    "neutral_video_id": "video_5",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "TRUE_RETAKE",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "B fixes a mispronunciation in A."
+    },
+    "judge_b": {
+      "label": "TRUE_RETAKE",
+      "confidence": 1.0,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A contém erro evidente de dicção ('vor caroide') e Trecho B refez a mesma frase corrigindo a pronúncia."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_54",
+    "neutral_video_id": "video_2",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "TRUE_RETAKE",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "B expands and replaces the generic intro in A."
+    },
+    "judge_b": {
+      "label": "TRUE_RETAKE",
+      "confidence": 1.0,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é um início hesitante abandonado ('então você pega aqui por exemplo, ó') e refeito com a frase completa em B."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_55",
+    "neutral_video_id": "video_5",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B continues the thought."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho B dá continuidade sintática e semântica qualificando o ressarcimento do FGC ('dentro dos limites...')."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_56",
+    "neutral_video_id": "video_2",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B adds to A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A descreve o anúncio em tela e B aponta para a existência de mais anúncios na navegação em tempo real."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_57",
+    "neutral_video_id": "video_1",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B continues the example intro A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 1.0,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A introduz a locução exemplificativa e B complementa com a ação/predicado correspondente."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_58",
+    "neutral_video_id": "video_1",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "TRUE_RETAKE",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "A is a false start."
+    },
+    "judge_b": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.95,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é um início truncado ('Você...') que foi abandonado e substituído pela reformulação direta em B."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_59",
+    "neutral_video_id": "video_2",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Label divergence: Judge A='TRUE_RETAKE', Judge B='KEEP_CONTINUATION'",
+      "Replacement relation divergence: Judge A=True, Judge B=False"
+    ],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "A is an aborted false start."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é um conector discursivo oral ('e é cara') que introduz a afirmação subsequente em B."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_60",
+    "neutral_video_id": "video_4",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B continues the list of rules from A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 1.0,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é a primeira e principal exigência ('PIXO NA HORA') e B elenca as restrições seguintes do vendedor."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_61",
+    "neutral_video_id": "video_1",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "TRUE_RETAKE",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "B repeats and subsumes A."
+    },
+    "judge_b": {
+      "label": "TRUE_RETAKE",
+      "confidence": 1.0,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é um falso começo incompleto ('E a luxúria, né') refeito e expandido com exemplos em B."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_62",
+    "neutral_video_id": "video_1",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Label divergence: Judge A='KEEP_CONTINUATION', Judge B='KEEP_ELABORATION'"
+    ],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B continues A."
+    },
+    "judge_b": {
+      "label": "KEEP_ELABORATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A enuncia a marca da camiseta e B elabora fornecendo uma informação de contexto sobre os donos."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_63",
+    "neutral_video_id": "video_1",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B continues A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A traz o marco temporal e factual da proibição e B desenvolve a análise das consequências comportamentais."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_64",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Label divergence: Judge A='KEEP_CONTINUATION', Judge B='KEEP_ELABORATION'"
+    ],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B concludes A."
+    },
+    "judge_b": {
+      "label": "KEEP_ELABORATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A apresenta a taxa histórica de 2011 e B elabora interpretando o significado econômico dessa taxa."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_65",
+    "neutral_video_id": "video_4",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "TRUE_RETAKE",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "A is a false start for B."
+    },
+    "judge_b": {
+      "label": "TRUE_RETAKE",
+      "confidence": 1.0,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é um falso começo hesitante ('vamos por...') que foi abandonado e refeito com a hipótese completa em B."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_66",
+    "neutral_video_id": "video_2",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Label divergence: Judge A='TRUE_RETAKE', Judge B='KEEP_CONTINUATION'",
+      "Information loss divergence: Judge A=False, Judge B=True",
+      "Replacement relation divergence: Judge A=True, Judge B=False"
+    ],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "A is abandoned and B corrects the story."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.85,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Auto-correção conversacional em que o orador corrige ao vivo em B o aplicativo que havia citado em A."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_67",
+    "neutral_video_id": "video_1",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "TRUE_RETAKE",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "A is a false start."
+    },
+    "judge_b": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.95,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é um tropeço verbal interrompido ('Ou ser'), abandonado e substituído pela pergunta retórica em B."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_68",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "TRUE_RETAKE",
+    "escalation_reasons": [
+      "MANDATORY_AUDIT: VNext CUT_AUTO case"
+    ],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "B expands and corrects the phrasing in A."
+    },
+    "judge_b": {
+      "label": "TRUE_RETAKE",
+      "confidence": 1.0,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é uma tomada incompleta e truncada que foi reiniciada do zero e completada com os dados em B."
+    },
+    "is_audit_sample": true
+  },
+  {
+    "review_id": "rev_69",
+    "neutral_video_id": "video_4",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Label divergence: Judge A='TRUE_RETAKE', Judge B='KEEP_CONTINUATION'",
+      "Information loss divergence: Judge A=False, Judge B=True",
+      "Replacement relation divergence: Judge A=True, Judge B=False"
+    ],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "A is a false start."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A introduz o sujeito da história ('Um cara...') e B adiciona a especificação de que ele era do iFood."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_70",
+    "neutral_video_id": "video_3",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Possible intentional repetition flagged by one or both judges"
+    ],
+    "judge_a": {
+      "label": "KEEP_INTENTIONAL_REPETITION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": true,
+      "reason": "List."
+    },
+    "judge_b": {
+      "label": "KEEP_INTENTIONAL_REPETITION",
+      "confidence": 1.0,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": true,
+      "reason": "Paralelismo retórico e estilístico intencional satirizando polarizações políticas opostas."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_71",
+    "neutral_video_id": "video_4",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_CONTINUATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B continues A."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 1.0,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é a conjunção adversativa ('Mas...') que conecta diretamente com a hipótese enunciada em B."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_72",
+    "neutral_video_id": "video_5",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "TRUE_RETAKE",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "A is an aborted thought replaced by B."
+    },
+    "judge_b": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.95,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é um conectivo adversativo abortado ('Só que,') substituído pela explicação direta das contribuições em B."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_73",
+    "neutral_video_id": "video_2",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "TRUE_RETAKE",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.9,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "A is an aborted word replaced by B."
+    },
+    "judge_b": {
+      "label": "TRUE_RETAKE",
+      "confidence": 0.95,
+      "replacement_relation": true,
+      "information_loss_if_a_removed": false,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A é um verbo incorreto ('aumentando,') abandonado e substituído pela construção em B ('fazendo com que o real valha,')."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_74",
+    "neutral_video_id": "video_5",
+    "adjudication_status": "HIGH_CONFIDENCE_CONSENSUS",
+    "consensus_label": "KEEP_ELABORATION",
+    "escalation_reasons": [],
+    "judge_a": {
+      "label": "KEEP_ELABORATION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "B emphasizes A."
+    },
+    "judge_b": {
+      "label": "KEEP_ELABORATION",
+      "confidence": 0.95,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trecho A fornece a porcentagem exata dos ativos (0,60%) e B a refraseia de modo enfático e coloquial ('nem um por cento')."
+    },
+    "is_audit_sample": false
+  },
+  {
+    "review_id": "rev_75",
+    "neutral_video_id": "video_1",
+    "adjudication_status": "ESCALATED_TO_HUMAN",
+    "consensus_label": null,
+    "escalation_reasons": [
+      "Label divergence: Judge A='KEEP_INTENTIONAL_REPETITION', Judge B='KEEP_CONTINUATION'",
+      "Possible intentional repetition flagged by one or both judges"
+    ],
+    "judge_a": {
+      "label": "KEEP_INTENTIONAL_REPETITION",
+      "confidence": 0.9,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": true,
+      "reason": "List."
+    },
+    "judge_b": {
+      "label": "KEEP_CONTINUATION",
+      "confidence": 1.0,
+      "replacement_relation": false,
+      "information_loss_if_a_removed": true,
+      "intentional_repetition_possible": false,
+      "reason": "Trechos que compõem uma série de perguntas e respostas rápidas; B fecha as negativas e transita para a explicação."
+    },
+    "is_audit_sample": false
+  }
+]

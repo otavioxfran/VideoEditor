@@ -1,0 +1,462 @@
+[
+  {
+    "human_review_id": "human_01",
+    "original_review_id": "rev_17",
+    "audit_category": "CONTROL_AUDIT",
+    "candidate_or_control": "control",
+    "job_id": "2026-09-26_23-13-07_2026-09-30_234813",
+    "neutral_video_id": "video_4",
+    "vnext_metadata": {
+      "candidate_type": null,
+      "suggested_action": null,
+      "signals": null
+    },
+    "legacy_decision": "KEEP",
+    "judge_metadata": {
+      "judge_a_label": "KEEP_CONTINUATION",
+      "judge_a_confidence": 0.9,
+      "judge_b_label": "KEEP_CONTINUATION",
+      "judge_b_confidence": 0.95,
+      "auto_consensus_status": "HIGH_CONFIDENCE_CONSENSUS",
+      "auto_consensus_label": "KEEP_CONTINUATION"
+    }
+  },
+  {
+    "human_review_id": "human_02",
+    "original_review_id": "rev_55",
+    "audit_category": "CONSENSUS_AUDIT",
+    "candidate_or_control": "candidate",
+    "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+    "neutral_video_id": "video_5",
+    "vnext_metadata": {
+      "candidate_type": "FALSE_START",
+      "suggested_action": "SEMANTIC_REVIEW_REQUIRED",
+      "signals": {
+        "lexical_overlap": 0.0,
+        "jaccard_overlap": 0.0,
+        "prefix_overlap": 0.0,
+        "prefix_match_count": 0,
+        "time_gap_ms": 1200,
+        "reset_marker": null,
+        "previous_word_count": 1,
+        "current_word_count": 33
+      }
+    },
+    "legacy_decision": "KEEP",
+    "judge_metadata": {
+      "judge_a_label": "KEEP_CONTINUATION",
+      "judge_a_confidence": 0.9,
+      "judge_b_label": "KEEP_CONTINUATION",
+      "judge_b_confidence": 0.95,
+      "auto_consensus_status": "HIGH_CONFIDENCE_CONSENSUS",
+      "auto_consensus_label": "KEEP_CONTINUATION"
+    }
+  },
+  {
+    "human_review_id": "human_03",
+    "original_review_id": "rev_47",
+    "audit_category": "AMBIGUOUS_AUDIT",
+    "candidate_or_control": "candidate",
+    "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+    "neutral_video_id": "video_3",
+    "vnext_metadata": {
+      "candidate_type": "FALSE_START",
+      "suggested_action": "POSSIBLE_CUT",
+      "signals": {
+        "lexical_overlap": 0.5,
+        "jaccard_overlap": 0.5,
+        "prefix_overlap": 0.5,
+        "prefix_match_count": 1,
+        "time_gap_ms": 1850,
+        "reset_marker": null,
+        "previous_word_count": 2,
+        "current_word_count": 2
+      }
+    },
+    "legacy_decision": "KEEP",
+    "judge_metadata": {
+      "judge_a_label": "KEEP_INTENTIONAL_REPETITION",
+      "judge_a_confidence": 0.9,
+      "judge_b_label": "OTHER_KEEP",
+      "judge_b_confidence": 0.95,
+      "auto_consensus_status": "ESCALATED_TO_HUMAN",
+      "auto_consensus_label": null
+    }
+  },
+  {
+    "human_review_id": "human_04",
+    "original_review_id": "rev_35",
+    "audit_category": "CUT_AUTO_AUDIT",
+    "candidate_or_control": "candidate",
+    "job_id": "2026-09-26_23-13-07_2026-09-30_234813",
+    "neutral_video_id": "video_4",
+    "vnext_metadata": {
+      "candidate_type": "PREFIX_RESTART",
+      "suggested_action": "CUT_AUTO",
+      "signals": {
+        "lexical_overlap": 0.457,
+        "jaccard_overlap": 0.333,
+        "prefix_overlap": 0.889,
+        "prefix_match_count": 8,
+        "time_gap_ms": 2110,
+        "reset_marker": null,
+        "previous_word_count": 9,
+        "current_word_count": 26
+      }
+    },
+    "legacy_decision": "KEEP",
+    "judge_metadata": {
+      "judge_a_label": "TRUE_RETAKE",
+      "judge_a_confidence": 0.9,
+      "judge_b_label": "TRUE_RETAKE",
+      "judge_b_confidence": 1.0,
+      "auto_consensus_status": "HIGH_CONFIDENCE_CONSENSUS",
+      "auto_consensus_label": "TRUE_RETAKE"
+    }
+  },
+  {
+    "human_review_id": "human_05",
+    "original_review_id": "rev_07",
+    "audit_category": "CONSENSUS_AUDIT",
+    "candidate_or_control": "candidate",
+    "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+    "neutral_video_id": "video_1",
+    "vnext_metadata": {
+      "candidate_type": "FALSE_START",
+      "suggested_action": "SEMANTIC_REVIEW_REQUIRED",
+      "signals": {
+        "lexical_overlap": 0.0,
+        "jaccard_overlap": 0.0,
+        "prefix_overlap": 0.0,
+        "prefix_match_count": 0,
+        "time_gap_ms": 200,
+        "reset_marker": null,
+        "previous_word_count": 3,
+        "current_word_count": 10
+      }
+    },
+    "legacy_decision": "KEEP",
+    "judge_metadata": {
+      "judge_a_label": "KEEP_CONTINUATION",
+      "judge_a_confidence": 0.9,
+      "judge_b_label": "KEEP_CONTINUATION",
+      "judge_b_confidence": 1.0,
+      "auto_consensus_status": "HIGH_CONFIDENCE_CONSENSUS",
+      "auto_consensus_label": "KEEP_CONTINUATION"
+    }
+  },
+  {
+    "human_review_id": "human_06",
+    "original_review_id": "rev_28",
+    "audit_category": "CONTROL_AUDIT",
+    "candidate_or_control": "control",
+    "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+    "neutral_video_id": "video_5",
+    "vnext_metadata": {
+      "candidate_type": null,
+      "suggested_action": null,
+      "signals": null
+    },
+    "legacy_decision": "KEEP",
+    "judge_metadata": {
+      "judge_a_label": "KEEP_CONTINUATION",
+      "judge_a_confidence": 0.9,
+      "judge_b_label": "KEEP_CONTINUATION",
+      "judge_b_confidence": 0.95,
+      "auto_consensus_status": "HIGH_CONFIDENCE_CONSENSUS",
+      "auto_consensus_label": "KEEP_CONTINUATION"
+    }
+  },
+  {
+    "human_review_id": "human_07",
+    "original_review_id": "rev_70",
+    "audit_category": "AMBIGUOUS_AUDIT",
+    "candidate_or_control": "candidate",
+    "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+    "neutral_video_id": "video_3",
+    "vnext_metadata": {
+      "candidate_type": "FALSE_START",
+      "suggested_action": "SEMANTIC_REVIEW_REQUIRED",
+      "signals": {
+        "lexical_overlap": 0.333,
+        "jaccard_overlap": 0.2,
+        "prefix_overlap": 0.0,
+        "prefix_match_count": 0,
+        "time_gap_ms": 640,
+        "reset_marker": null,
+        "previous_word_count": 3,
+        "current_word_count": 3
+      }
+    },
+    "legacy_decision": "KEEP",
+    "judge_metadata": {
+      "judge_a_label": "KEEP_INTENTIONAL_REPETITION",
+      "judge_a_confidence": 0.9,
+      "judge_b_label": "KEEP_INTENTIONAL_REPETITION",
+      "judge_b_confidence": 1.0,
+      "auto_consensus_status": "ESCALATED_TO_HUMAN",
+      "auto_consensus_label": null
+    }
+  },
+  {
+    "human_review_id": "human_08",
+    "original_review_id": "rev_63",
+    "audit_category": "CONTROL_AUDIT",
+    "candidate_or_control": "control",
+    "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+    "neutral_video_id": "video_1",
+    "vnext_metadata": {
+      "candidate_type": null,
+      "suggested_action": null,
+      "signals": null
+    },
+    "legacy_decision": "KEEP",
+    "judge_metadata": {
+      "judge_a_label": "KEEP_CONTINUATION",
+      "judge_a_confidence": 0.9,
+      "judge_b_label": "KEEP_CONTINUATION",
+      "judge_b_confidence": 0.95,
+      "auto_consensus_status": "HIGH_CONFIDENCE_CONSENSUS",
+      "auto_consensus_label": "KEEP_CONTINUATION"
+    }
+  },
+  {
+    "human_review_id": "human_09",
+    "original_review_id": "rev_41",
+    "audit_category": "CONSENSUS_AUDIT",
+    "candidate_or_control": "candidate",
+    "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+    "neutral_video_id": "video_3",
+    "vnext_metadata": {
+      "candidate_type": "FALSE_START",
+      "suggested_action": "SEMANTIC_REVIEW_REQUIRED",
+      "signals": {
+        "lexical_overlap": 0.125,
+        "jaccard_overlap": 0.067,
+        "prefix_overlap": 0.0,
+        "prefix_match_count": 0,
+        "time_gap_ms": 400,
+        "reset_marker": null,
+        "previous_word_count": 3,
+        "current_word_count": 13
+      }
+    },
+    "legacy_decision": "KEEP",
+    "judge_metadata": {
+      "judge_a_label": "KEEP_CONTINUATION",
+      "judge_a_confidence": 0.9,
+      "judge_b_label": "KEEP_CONTINUATION",
+      "judge_b_confidence": 0.95,
+      "auto_consensus_status": "HIGH_CONFIDENCE_CONSENSUS",
+      "auto_consensus_label": "KEEP_CONTINUATION"
+    }
+  },
+  {
+    "human_review_id": "human_10",
+    "original_review_id": "rev_26",
+    "audit_category": "CONSENSUS_AUDIT",
+    "candidate_or_control": "candidate",
+    "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+    "neutral_video_id": "video_1",
+    "vnext_metadata": {
+      "candidate_type": "FALSE_START",
+      "suggested_action": "SEMANTIC_REVIEW_REQUIRED",
+      "signals": {
+        "lexical_overlap": 0.0,
+        "jaccard_overlap": 0.0,
+        "prefix_overlap": 0.0,
+        "prefix_match_count": 0,
+        "time_gap_ms": 1690,
+        "reset_marker": null,
+        "previous_word_count": 3,
+        "current_word_count": 1
+      }
+    },
+    "legacy_decision": "KEEP",
+    "judge_metadata": {
+      "judge_a_label": "KEEP_CONTINUATION",
+      "judge_a_confidence": 0.9,
+      "judge_b_label": "KEEP_CONTINUATION",
+      "judge_b_confidence": 1.0,
+      "auto_consensus_status": "HIGH_CONFIDENCE_CONSENSUS",
+      "auto_consensus_label": "KEEP_CONTINUATION"
+    }
+  },
+  {
+    "human_review_id": "human_11",
+    "original_review_id": "rev_48",
+    "audit_category": "CUT_AUTO_AUDIT",
+    "candidate_or_control": "candidate",
+    "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+    "neutral_video_id": "video_3",
+    "vnext_metadata": {
+      "candidate_type": "PREFIX_RESTART",
+      "suggested_action": "CUT_AUTO",
+      "signals": {
+        "lexical_overlap": 0.4,
+        "jaccard_overlap": 0.158,
+        "prefix_overlap": 1.0,
+        "prefix_match_count": 6,
+        "time_gap_ms": 2110,
+        "reset_marker": null,
+        "previous_word_count": 6,
+        "current_word_count": 24
+      }
+    },
+    "legacy_decision": "KEEP",
+    "judge_metadata": {
+      "judge_a_label": "TRUE_RETAKE",
+      "judge_a_confidence": 0.9,
+      "judge_b_label": "TRUE_RETAKE",
+      "judge_b_confidence": 1.0,
+      "auto_consensus_status": "HIGH_CONFIDENCE_CONSENSUS",
+      "auto_consensus_label": "TRUE_RETAKE"
+    }
+  },
+  {
+    "human_review_id": "human_12",
+    "original_review_id": "rev_21",
+    "audit_category": "AMBIGUOUS_AUDIT",
+    "candidate_or_control": "candidate",
+    "job_id": "2026-09-26_23-13-07_2026-09-30_234813",
+    "neutral_video_id": "video_4",
+    "vnext_metadata": {
+      "candidate_type": "FALSE_START",
+      "suggested_action": "SEMANTIC_REVIEW_REQUIRED",
+      "signals": {
+        "lexical_overlap": 0.0,
+        "jaccard_overlap": 0.0,
+        "prefix_overlap": 0.0,
+        "prefix_match_count": 0,
+        "time_gap_ms": 500,
+        "reset_marker": null,
+        "previous_word_count": 3,
+        "current_word_count": 20
+      }
+    },
+    "legacy_decision": "KEEP",
+    "judge_metadata": {
+      "judge_a_label": "KEEP_CONTINUATION",
+      "judge_a_confidence": 0.9,
+      "judge_b_label": "KEEP_EXAMPLE",
+      "judge_b_confidence": 0.95,
+      "auto_consensus_status": "ESCALATED_TO_HUMAN",
+      "auto_consensus_label": null
+    }
+  },
+  {
+    "human_review_id": "human_13",
+    "original_review_id": "rev_43",
+    "audit_category": "CUT_AUTO_AUDIT",
+    "candidate_or_control": "candidate",
+    "job_id": "2026-09-26_21-22-22_2026-10-01_000634",
+    "neutral_video_id": "video_5",
+    "vnext_metadata": {
+      "candidate_type": "PREFIX_RESTART",
+      "suggested_action": "CUT_AUTO",
+      "signals": {
+        "lexical_overlap": 0.326,
+        "jaccard_overlap": 0.219,
+        "prefix_overlap": 0.875,
+        "prefix_match_count": 7,
+        "time_gap_ms": 740,
+        "reset_marker": null,
+        "previous_word_count": 8,
+        "current_word_count": 35
+      }
+    },
+    "legacy_decision": "KEEP",
+    "judge_metadata": {
+      "judge_a_label": "TRUE_RETAKE",
+      "judge_a_confidence": 0.9,
+      "judge_b_label": "TRUE_RETAKE",
+      "judge_b_confidence": 1.0,
+      "auto_consensus_status": "HIGH_CONFIDENCE_CONSENSUS",
+      "auto_consensus_label": "TRUE_RETAKE"
+    }
+  },
+  {
+    "human_review_id": "human_14",
+    "original_review_id": "rev_31",
+    "audit_category": "AMBIGUOUS_AUDIT",
+    "candidate_or_control": "candidate",
+    "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+    "neutral_video_id": "video_3",
+    "vnext_metadata": {
+      "candidate_type": "SEMANTIC_REVIEW_REQUIRED",
+      "suggested_action": "SEMANTIC_REVIEW_REQUIRED",
+      "signals": {
+        "lexical_overlap": 0.5,
+        "jaccard_overlap": 0.333,
+        "prefix_overlap": 0.5,
+        "prefix_match_count": 2,
+        "time_gap_ms": 560,
+        "reset_marker": null,
+        "previous_word_count": 4,
+        "current_word_count": 4
+      }
+    },
+    "legacy_decision": "KEEP",
+    "judge_metadata": {
+      "judge_a_label": "KEEP_INTENTIONAL_REPETITION",
+      "judge_a_confidence": 0.9,
+      "judge_b_label": "KEEP_INTENTIONAL_REPETITION",
+      "judge_b_confidence": 1.0,
+      "auto_consensus_status": "ESCALATED_TO_HUMAN",
+      "auto_consensus_label": null
+    }
+  },
+  {
+    "human_review_id": "human_15",
+    "original_review_id": "rev_68",
+    "audit_category": "CUT_AUTO_AUDIT",
+    "candidate_or_control": "candidate",
+    "job_id": "2026-09-26_21-53-36_2026-09-30_235949",
+    "neutral_video_id": "video_3",
+    "vnext_metadata": {
+      "candidate_type": "PREFIX_RESTART",
+      "suggested_action": "CUT_AUTO",
+      "signals": {
+        "lexical_overlap": 0.762,
+        "jaccard_overlap": 0.615,
+        "prefix_overlap": 1.0,
+        "prefix_match_count": 8,
+        "time_gap_ms": 2360,
+        "reset_marker": null,
+        "previous_word_count": 8,
+        "current_word_count": 13
+      }
+    },
+    "legacy_decision": "KEEP",
+    "judge_metadata": {
+      "judge_a_label": "TRUE_RETAKE",
+      "judge_a_confidence": 0.9,
+      "judge_b_label": "TRUE_RETAKE",
+      "judge_b_confidence": 1.0,
+      "auto_consensus_status": "HIGH_CONFIDENCE_CONSENSUS",
+      "auto_consensus_label": "TRUE_RETAKE"
+    }
+  },
+  {
+    "human_review_id": "human_16",
+    "original_review_id": "rev_14",
+    "audit_category": "CONTROL_AUDIT",
+    "candidate_or_control": "control",
+    "job_id": "2026-09-26_22-22-22_2026-09-30_235518",
+    "neutral_video_id": "video_1",
+    "vnext_metadata": {
+      "candidate_type": null,
+      "suggested_action": null,
+      "signals": null
+    },
+    "legacy_decision": "KEEP",
+    "judge_metadata": {
+      "judge_a_label": "TRUE_RETAKE",
+      "judge_a_confidence": 0.9,
+      "judge_b_label": "TRUE_RETAKE",
+      "judge_b_confidence": 0.95,
+      "auto_consensus_status": "HIGH_CONFIDENCE_CONSENSUS",
+      "auto_consensus_label": "TRUE_RETAKE"
+    }
+  }
+]

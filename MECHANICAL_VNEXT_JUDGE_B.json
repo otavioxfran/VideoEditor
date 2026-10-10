@@ -1,0 +1,677 @@
+[
+  {
+    "review_id": "rev_01",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho B é o predicativo que completa sintaticamente a oração iniciada no Trecho A ('Mas ele tá bem fudido, né?')."
+  },
+  {
+    "review_id": "rev_02",
+    "label": "TRUE_RETAKE",
+    "replacement_relation": true,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A é um início hesitante/falso começo abandonado ('Talvez...') e substituído pela construção completa formulada em B."
+  },
+  {
+    "review_id": "rev_03",
+    "label": "KEEP_SPECIFICATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho B quantifica e restringe com dados estatísticos ('5% a 25%') a automatização genérica afirmada em A."
+  },
+  {
+    "review_id": "rev_04",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A é o conectivo causal que introduz a oração desenvolvida em B ('Porque cara Instagram sequelou geral...')."
+  },
+  {
+    "review_id": "rev_05",
+    "label": "TRUE_RETAKE",
+    "replacement_relation": true,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A é um início truncado ('Segundo...') que foi abandonado e refeito integralmente desde o início em B."
+  },
+  {
+    "review_id": "rev_06",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho B dá continuidade à linha de raciocínio hipotético introduzida em A ('Beleza, eu vou pedir... Só que tem um pequeno problema...')."
+  },
+  {
+    "review_id": "rev_07",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A é a pergunta de engajamento e Trecho B é o chamado à ação (CTA) consequente ('Gostou? Comenta...')."
+  },
+  {
+    "review_id": "rev_08",
+    "label": "KEEP_INTENTIONAL_REPETITION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": true,
+    "confidence": 1.0,
+    "reason": "Recurso estilístico de paralelismo anafórico listando visões contrapostas ('Problema é o PT. Problema é a direita.')."
+  },
+  {
+    "review_id": "rev_09",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A encerra o raciocínio anterior ('É isso.') e Trecho B expressa a reação emocional iniciando o tópico seguinte."
+  },
+  {
+    "review_id": "rev_10",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A conclui a ênfase sobre tarefas repetitivas e B avança para a reflexão sobre IA no fluxo do discurso."
+  },
+  {
+    "review_id": "rev_11",
+    "label": "TRUE_RETAKE",
+    "replacement_relation": true,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": true,
+    "confidence": 0.9,
+    "reason": "Trecho A é um take preliminar do hook de abertura que foi reiniciado e refeito com mais ênfase em B no início do vídeo."
+  },
+  {
+    "review_id": "rev_12",
+    "label": "KEEP_ELABORATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho B elabora e reforça descritivamente o adjetivo coloquial usado em A ('fudido, né? Tá bem acabado mesmo')."
+  },
+  {
+    "review_id": "rev_13",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A expõe a aposta de risco do banco e B narra o desfecho cronológico consequente da liquidação."
+  },
+  {
+    "review_id": "rev_14",
+    "label": "TRUE_RETAKE",
+    "replacement_relation": true,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A é uma tentativa de exemplo interrompida no meio, abandonada e substituída pela nova formulação em B."
+  },
+  {
+    "review_id": "rev_15",
+    "label": "KEEP_ELABORATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A responde à pergunta retórica ('Não tá') e B fornece os dados estatísticos que justificam e fundamentam a resposta."
+  },
+  {
+    "review_id": "rev_16",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A corrige a empresa envolvida e B conecta com o relato de uma experiência presencial."
+  },
+  {
+    "review_id": "rev_17",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A propõe a analogia cotidiana e B dá continuidade descrevendo os termos da negociação simulada."
+  },
+  {
+    "review_id": "rev_18",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A introduz o conceito do FGC e B conecta o mecanismo à prática de atração de liquidez do Banco Master."
+  },
+  {
+    "review_id": "rev_19",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A valida a caracterização do banco ('Basicamente') e B levanta a questão intrigante que guia o roteiro."
+  },
+  {
+    "review_id": "rev_20",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A é a conjunção adversativa ('Mas...') que introduz a oração principal formulada em B ('É original, entendeu?')."
+  },
+  {
+    "review_id": "rev_21",
+    "label": "KEEP_EXAMPLE",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A afirma a autenticidade e B introduz um caso hipotético ilustrativo com alguém especializado avaliando o tênis."
+  },
+  {
+    "review_id": "rev_22",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A é uma confirmação interlocutória e B especifica a diretriz do pedido."
+  },
+  {
+    "review_id": "rev_23",
+    "label": "KEEP_ELABORATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A pondera a hipótese do YouTube e B elabora restringindo onde a dinâmica ocorre com mais força."
+  },
+  {
+    "review_id": "rev_24",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A adiciona um ativo em tom interrogativo ('E precatória, né?') e B confirma imediatamente a adição ('Também')."
+  },
+  {
+    "review_id": "rev_25",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A é o adjunto adverbial de tempo ('Ok, em 1950,') e B é o núcleo oracional completo com sujeito e predicado."
+  },
+  {
+    "review_id": "rev_26",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho B é o nome próprio que conclui sintaticamente a locução prepositiva iniciada em A ('Que é da Approve?')."
+  },
+  {
+    "review_id": "rev_27",
+    "label": "TRUE_RETAKE",
+    "replacement_relation": true,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A é uma tentativa incompleta e hesitante de listar as cidades, que foi reiniciada e concluída com o predicado em B."
+  },
+  {
+    "review_id": "rev_28",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho B dá continuidade à narração de A acrescentando a circunstância da festa privada e a reação do autor."
+  },
+  {
+    "review_id": "rev_29",
+    "label": "TRUE_RETAKE",
+    "replacement_relation": true,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 0.98,
+    "reason": "Trecho A possui formulação sintática defeituosa ('americano, a França') que foi refeita de forma limpa e paralela em B."
+  },
+  {
+    "review_id": "rev_30",
+    "label": "KEEP_ELABORATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A anuncia que se trata da lição central do vídeo e B elabora explicitando qual é a tese (a produtividade)."
+  },
+  {
+    "review_id": "rev_31",
+    "label": "KEEP_INTENTIONAL_REPETITION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": true,
+    "confidence": 1.0,
+    "reason": "Paralelismo estilístico e anafórico proposital na enumeração retórica ('Problema é a direita. Problema é o fascismo.')."
+  },
+  {
+    "review_id": "rev_32",
+    "label": "UNCERTAIN",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 0.85,
+    "reason": "Ambos os trechos são hesitações/fragmentos truncados de erro de gravação; B não refaz nem substitui A diretamente."
+  },
+  {
+    "review_id": "rev_33",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A fecha o tópico anterior e B introduz uma nova reflexão crítica sobre a pauta dos governantes."
+  },
+  {
+    "review_id": "rev_34",
+    "label": "TRUE_RETAKE",
+    "replacement_relation": true,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A é um início hesitante abandonado ('Ou seja') que foi reiniciado e concluído por inteiro em B."
+  },
+  {
+    "review_id": "rev_35",
+    "label": "TRUE_RETAKE",
+    "replacement_relation": true,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A travou no conectivo 'E' e Trecho B refez a mesma frase desde o início, completando a justificativa."
+  },
+  {
+    "review_id": "rev_36",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Pergunta retórica em A ('Eu vou fazer?') respondida de imediato em B ('Não vou'), compondo a estrutura da hipófora."
+  },
+  {
+    "review_id": "rev_37",
+    "label": "KEEP_EXAMPLE",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A define o princípio geral do engajamento por indignação e B introduz o caso concreto de Ryan Santos como exemplo."
+  },
+  {
+    "review_id": "rev_38",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A é a pergunta interrogativa causal ('Por quê?') e B é a resposta explicativa direta."
+  },
+  {
+    "review_id": "rev_39",
+    "label": "KEEP_ELABORATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A pergunta o que é o item e B elabora sugerindo uma hipótese irônica sobre o anúncio."
+  },
+  {
+    "review_id": "rev_40",
+    "label": "KEEP_ELABORATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Pergunta retórica em A seguida da justificativa técnica em B sobre conectividade urbana influenciando a produtividade."
+  },
+  {
+    "review_id": "rev_41",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A complementa o elogio à Linha 4 e B introduz o contraponto com a situação da Linha Vermelha."
+  },
+  {
+    "review_id": "rev_42",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A pontua a discrição ao não citar o nome e B equilibra a fala elogiando a evolução do criador."
+  },
+  {
+    "review_id": "rev_43",
+    "label": "TRUE_RETAKE",
+    "replacement_relation": true,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A foi interrompido no meio da palavra ('inter...') e Trecho B refez a sentença completa."
+  },
+  {
+    "review_id": "rev_44",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A apresenta o sujeito ('a Uber, né?') e B é a oração adjetiva explicativa essencial para a frase."
+  },
+  {
+    "review_id": "rev_45",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.9,
+    "reason": "Trecho A cita o exemplo clássico ('Tem o eBay...') e B transita para a abundância de empresas modernas de intermediação."
+  },
+  {
+    "review_id": "rev_46",
+    "label": "KEEP_ELABORATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A identifica o conceito moral ('Orgulho, né?') e B elabora como isso se aplica à venda de marcas de luxo."
+  },
+  {
+    "review_id": "rev_47",
+    "label": "OTHER_KEEP",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": true,
+    "confidence": 0.95,
+    "reason": "Expressões espontâneas e sucessivas espantando um gato durante o vídeo; não é um retake de fala planejada."
+  },
+  {
+    "review_id": "rev_48",
+    "label": "TRUE_RETAKE",
+    "replacement_relation": true,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A é um início incompleto que foi repetido e concluído por inteiro em B com a oração subordinada."
+  },
+  {
+    "review_id": "rev_49",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A ressalta a produtividade e B expande a enumeração dos problemas com infraestrutura e cultura."
+  },
+  {
+    "review_id": "rev_50",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Itens consecutivos de um diálogo retórico acelerado negando sucessivamente os pilares de um negócio tradicional."
+  },
+  {
+    "review_id": "rev_51",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A faz a pergunta de transição e B inicia a resposta causal no fluxo da fala."
+  },
+  {
+    "review_id": "rev_52",
+    "label": "TRUE_RETAKE",
+    "replacement_relation": true,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A introduziu o exemplo apressadamente com dados e foi substituído pelo reinício mais descritivo e contextual em B."
+  },
+  {
+    "review_id": "rev_53",
+    "label": "TRUE_RETAKE",
+    "replacement_relation": true,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A contém erro evidente de dicção ('vor caroide') e Trecho B refez a mesma frase corrigindo a pronúncia."
+  },
+  {
+    "review_id": "rev_54",
+    "label": "TRUE_RETAKE",
+    "replacement_relation": true,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A é um início hesitante abandonado ('então você pega aqui por exemplo, ó') e refeito com a frase completa em B."
+  },
+  {
+    "review_id": "rev_55",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho B dá continuidade sintática e semântica qualificando o ressarcimento do FGC ('dentro dos limites...')."
+  },
+  {
+    "review_id": "rev_56",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A descreve o anúncio em tela e B aponta para a existência de mais anúncios na navegação em tempo real."
+  },
+  {
+    "review_id": "rev_57",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A introduz a locução exemplificativa e B complementa com a ação/predicado correspondente."
+  },
+  {
+    "review_id": "rev_58",
+    "label": "TRUE_RETAKE",
+    "replacement_relation": true,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A é um início truncado ('Você...') que foi abandonado e substituído pela reformulação direta em B."
+  },
+  {
+    "review_id": "rev_59",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 0.9,
+    "reason": "Trecho A é um conector discursivo oral ('e é cara') que introduz a afirmação subsequente em B."
+  },
+  {
+    "review_id": "rev_60",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A é a primeira e principal exigência ('PIXO NA HORA') e B elenca as restrições seguintes do vendedor."
+  },
+  {
+    "review_id": "rev_61",
+    "label": "TRUE_RETAKE",
+    "replacement_relation": true,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A é um falso começo incompleto ('E a luxúria, né') refeito e expandido com exemplos em B."
+  },
+  {
+    "review_id": "rev_62",
+    "label": "KEEP_ELABORATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A enuncia a marca da camiseta e B elabora fornecendo uma informação de contexto sobre os donos."
+  },
+  {
+    "review_id": "rev_63",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A traz o marco temporal e factual da proibição e B desenvolve a análise das consequências comportamentais."
+  },
+  {
+    "review_id": "rev_64",
+    "label": "KEEP_ELABORATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A apresenta a taxa histórica de 2011 e B elabora interpretando o significado econômico dessa taxa."
+  },
+  {
+    "review_id": "rev_65",
+    "label": "TRUE_RETAKE",
+    "replacement_relation": true,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A é um falso começo hesitante ('vamos por...') que foi abandonado e refeito com a hipótese completa em B."
+  },
+  {
+    "review_id": "rev_66",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.85,
+    "reason": "Auto-correção conversacional em que o orador corrige ao vivo em B o aplicativo que havia citado em A."
+  },
+  {
+    "review_id": "rev_67",
+    "label": "TRUE_RETAKE",
+    "replacement_relation": true,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A é um tropeço verbal interrompido ('Ou ser'), abandonado e substituído pela pergunta retórica em B."
+  },
+  {
+    "review_id": "rev_68",
+    "label": "TRUE_RETAKE",
+    "replacement_relation": true,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A é uma tomada incompleta e truncada que foi reiniciada do zero e completada com os dados em B."
+  },
+  {
+    "review_id": "rev_69",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.9,
+    "reason": "Trecho A introduz o sujeito da história ('Um cara...') e B adiciona a especificação de que ele era do iFood."
+  },
+  {
+    "review_id": "rev_70",
+    "label": "KEEP_INTENTIONAL_REPETITION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": true,
+    "confidence": 1.0,
+    "reason": "Paralelismo retórico e estilístico intencional satirizando polarizações políticas opostas."
+  },
+  {
+    "review_id": "rev_71",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trecho A é a conjunção adversativa ('Mas...') que conecta diretamente com a hipótese enunciada em B."
+  },
+  {
+    "review_id": "rev_72",
+    "label": "TRUE_RETAKE",
+    "replacement_relation": true,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A é um conectivo adversativo abortado ('Só que,') substituído pela explicação direta das contribuições em B."
+  },
+  {
+    "review_id": "rev_73",
+    "label": "TRUE_RETAKE",
+    "replacement_relation": true,
+    "information_loss_if_a_removed": false,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A é um verbo incorreto ('aumentando,') abandonado e substituído pela construção em B ('fazendo com que o real valha,')."
+  },
+  {
+    "review_id": "rev_74",
+    "label": "KEEP_ELABORATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 0.95,
+    "reason": "Trecho A fornece a porcentagem exata dos ativos (0,60%) e B a refraseia de modo enfático e coloquial ('nem um por cento')."
+  },
+  {
+    "review_id": "rev_75",
+    "label": "KEEP_CONTINUATION",
+    "replacement_relation": false,
+    "information_loss_if_a_removed": true,
+    "intentional_repetition_possible": false,
+    "confidence": 1.0,
+    "reason": "Trechos que compõem uma série de perguntas e respostas rápidas; B fecha as negativas e transita para a explicação."
+  }
+]
