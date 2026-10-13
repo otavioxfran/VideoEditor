@@ -70,3 +70,25 @@ def test_missing_legacy_mtime_compares_actual_raw_and_copy(jobs, ready):
 def test_job_path_validation(jobs, job_id):
     with pytest.raises((ValueError, OSError)):
         jobs.directory(job_id)
+
+
+def test_job_lock_cleans_up_memory_leak(jobs, ready):
+    from video_editor.core.job_lock import _THREAD_LOCKS, _LOCK_REFS
+    job = ready()
+    jid = job['job_id']
+    with jobs.lock(jid):
+        assert jid in _THREAD_LOCKS
+        assert _LOCK_REFS[jid] == 1
+    assert jid not in _THREAD_LOCKS
+    assert jid not in _LOCK_REFS
+
+
+def test_worker_close_timeout_and_idempotent():
+    from video_editor.worker import Worker, BusyError
+    w = Worker()
+    f = w.submit(lambda: 42)
+    assert f.result() == 42
+    w.close(timeout=1.0)
+    w.close(timeout=1.0)  # idempotent
+    with pytest.raises(BusyError):
+        w.submit(lambda: 99)

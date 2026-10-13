@@ -23,6 +23,12 @@ class Jobs:
         self.root, self.source_dir = Path(root).resolve(), Path(source_dir).resolve()
         if self.root == self.source_dir or self.root.is_relative_to(self.source_dir):
             raise PermissionError("Workspace precisa ficar fora da filmoteca.")
+        self._sources_cache = None
+
+    def protected_sources(self):
+        if self._sources_cache is None:
+            self._sources_cache = [j['source']['path'] for j in self.list() if 'source' in j]
+        return self._sources_cache
 
     def directory(self, job_id):
         return job_directory(self.root, job_id)
@@ -30,21 +36,18 @@ class Jobs:
     def runtime_lock(self):
         assert_safe_write_path(self.root, 'workspace local')
         self.root.mkdir(parents=True, exist_ok=True)
-        destination(self.root / '.job.lock',self.root,
-                    [j['source']['path'] for j in self.list() if 'source' in j])
+        destination(self.root / '.job.lock', self.root, self.protected_sources())
         runtime_id = 'runtime_' + digest(str(self.root))[:16]
-        return job_lock(SimpleNamespace(job_id=runtime_id,job_dir=self.root),timeout=.5)
+        return job_lock(SimpleNamespace(job_id=runtime_id, job_dir=self.root), timeout=.5)
 
     def path(self, job_id, relative):
         directory = self.directory(job_id)
         # A raw registered outside D:/Videos receives the same write protection.
-        sources = [info['source']['path'] for info in self.list() if 'source' in info]
-        return destination(directory / relative, directory, sources)
+        return destination(directory / relative, directory, self.protected_sources())
 
     def lock(self, job_id):
         directory = self.directory(job_id)
-        destination(directory / '.job.lock', directory,
-                    [j['source']['path'] for j in self.list() if 'source' in j])
+        destination(directory / '.job.lock', directory, self.protected_sources())
         return job_lock(SimpleNamespace(job_id=job_id, job_dir=directory))
 
     def read(self, job_id, relative):
@@ -70,7 +73,9 @@ class Jobs:
                         result.append(info)
                     except (FileNotFoundError, ValueError, KeyError, OSError):
                         continue
-        return sorted(result, key=lambda x: x.get('created_at', ''), reverse=True)
+        ordered = sorted(result, key=lambda x: x.get('created_at', ''), reverse=True)
+        self._sources_cache = [j['source']['path'] for j in ordered if 'source' in j]
+        return ordered
 
     def sources(self):
         if not self.source_dir.exists():
@@ -79,13 +84,15 @@ class Jobs:
                 for p in sorted(self.source_dir.iterdir())
                 if p.is_file() and p.suffix.lower() in ('.mp4', '.mov', '.mkv')]
 
-    def create(self, source_path, config):
+    def create(self, source_path, config, allow_external=False):
         identity = source_identity(source_path)
         path = Path(identity['path'])
         if path.suffix.lower() not in ('.mp4', '.mov', '.mkv'):
             raise ValueError('Selecione uma gravação MP4, MOV ou MKV.')
         if path.is_relative_to(self.root):
             raise PermissionError("Selecione um raw fora do workspace de jobs.")
+        if not allow_external and not path.is_relative_to(self.source_dir):
+            raise PermissionError(f"Gravações da biblioteca web devem estar dentro de {self.source_dir}.")
         assert_safe_write_path(self.root, 'workspace local')
         self.root.mkdir(parents=True, exist_ok=True)
         job_id = uuid4().hex
@@ -95,6 +102,8 @@ class Jobs:
                     created_at=storage.now(), config=config, state='created', stage='created',
                     error=None, media=None, timings={})
         self.write(job_id, 'job.json', info)
+        if self._sources_cache is not None and identity['path'] not in self._sources_cache:
+            self._sources_cache.append(identity['path'])
         return info
 
     def update(self, job_id, **changes):
@@ -201,4 +210,6 @@ class Jobs:
             validate_source(identity)
             # Commit marker last: interrupted migration is safe to repeat.
             self.write(job_id, 'job.json', info)
+            if self._sources_cache is not None and identity['path'] not in self._sources_cache:
+                self._sources_cache.append(identity['path'])
             return info

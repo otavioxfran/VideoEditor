@@ -25,16 +25,33 @@ from video_editor.core.security import assert_safe_job_id, assert_safe_write_pat
 
 logger = logging.getLogger(__name__)
 
-# In-process per-job locks to ensure thread safety within the same Python interpreter
+# In-process per-job locks with ref-counting to eliminate unbounded memory growth
 _THREAD_LOCKS: Dict[str, threading.Lock] = {}
+_LOCK_REFS: Dict[str, int] = {}
 _REGISTRY_LOCK = threading.Lock()
 
 
-def _get_thread_lock_for_job(job_id: str) -> threading.Lock:
+def _acquire_thread_lock(job_id: str) -> threading.Lock:
     with _REGISTRY_LOCK:
         if job_id not in _THREAD_LOCKS:
             _THREAD_LOCKS[job_id] = threading.Lock()
+            _LOCK_REFS[job_id] = 0
+        _LOCK_REFS[job_id] += 1
         return _THREAD_LOCKS[job_id]
+
+
+def _release_thread_lock(job_id: str, lock: threading.Lock, was_acquired: bool = True) -> None:
+    if was_acquired:
+        try:
+            lock.release()
+        except RuntimeError:
+            pass
+    with _REGISTRY_LOCK:
+        if job_id in _LOCK_REFS:
+            _LOCK_REFS[job_id] -= 1
+            if _LOCK_REFS[job_id] <= 0:
+                _LOCK_REFS.pop(job_id, None)
+                _THREAD_LOCKS.pop(job_id, None)
 
 
 class JobLockTimeoutError(Exception):
@@ -77,12 +94,13 @@ def job_lock(
     lock_file = job_dir / ".job.lock"
     assert_safe_write_path(lock_file, "arquivo de lock do job")
 
-    thread_lock = _get_thread_lock_for_job(job_id)
+    thread_lock = _acquire_thread_lock(job_id)
 
     # 1. Acquire thread lock
     start_time = time.time()
     acquired_thread = thread_lock.acquire(timeout=timeout)
     if not acquired_thread:
+        _release_thread_lock(job_id, thread_lock, was_acquired=False)
         raise JobLockTimeoutError(
             f"Timeout ({timeout}s) waiting for thread lock on job '{job_id}'"
         )
@@ -144,4 +162,4 @@ def job_lock(
                 except Exception:
                     pass
 
-        thread_lock.release()
+        _release_thread_lock(job_id, thread_lock, was_acquired=True)

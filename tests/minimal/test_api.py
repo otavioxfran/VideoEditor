@@ -72,7 +72,7 @@ def test_server_reads_and_ranges_while_worker_is_busy(jobs, ready):
             release.set()
 
 
-def test_revision_mandatory_and_queries_pure(jobs, ready):
+def test_revision_mandatory_and_queries_pure(jobs, ready, tmp_path):
     job = ready()
     app = create_app(jobs.root, jobs.source_dir, recover=False)
     with TestClient(app) as client:
@@ -89,6 +89,13 @@ def test_revision_mandatory_and_queries_pure(jobs, ready):
         assert client.post(prefix+'/edit',json=payload).status_code == 409
         assert client.post(prefix+'/edit', json=dict(payload, expected_revision=1),
                            headers={'Origin':'https://outside.example'}).status_code == 403
+        assert client.post(prefix+'/edit', json=dict(payload, expected_revision=1),
+                           headers={'Sec-Fetch-Site':'cross-site'}).status_code == 403
+        assert client.post(prefix+'/edit', json=dict(payload, expected_revision=1),
+                           headers={'Referer':'https://outside.example/evil'}).status_code == 403
+        external_raw = tmp_path / 'external.mp4'
+        external_raw.write_bytes(b'raw')
+        assert client.post('/api/jobs', json={'source_path': str(external_raw)}).status_code == 403
         assert client.get('/api/project').status_code == 404
         assert client.get('/static/blind_review.html').status_code == 404
 

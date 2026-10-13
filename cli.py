@@ -93,7 +93,7 @@ def main():
                 from video_editor.settings import BASE_DIR
                 config.batch_size=selected_batch(BASE_DIR/'config/asr_calibration.local.json')
                 config.refine_uncertain=True
-            job = jobs.create(Path(args.video).resolve(), config.model_dump())
+            job = jobs.create(Path(args.video).resolve(), config.model_dump(), allow_external=True)
             if args.automatic:
                 mode = 'evaluation' if args.evaluation else 'standard'
                 app.state.automatic.request(job['job_id'],dict(send_text=args.send_text,export=True,mode=mode))

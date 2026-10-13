@@ -18,20 +18,23 @@ class Worker:
 
     def start(self):
         with self._start_lock:
-            if self.thread is None:
+            if self.thread is None and not self._closing:
                 self.thread = Thread(target=self._run, name='video-editor-worker', daemon=True)
                 self.thread.start()
 
     def submit(self, function, *args):
-        if self._closing:
-            raise BusyError('Worker encerrando; inicie outra sessão.')
-        future = Future()
-        try:
-            self.queue.put_nowait((future, function, args))
-        except Full:
-            raise BusyError("Fila local cheia. Aguarde uma tarefa terminar.") from None
-        self.start()
-        return future
+        with self._start_lock:
+            if self._closing:
+                raise BusyError('Worker encerrando; inicie outra sessão.')
+            future = Future()
+            try:
+                self.queue.put_nowait((future, function, args))
+            except Full:
+                raise BusyError("Fila local cheia. Aguarde uma tarefa terminar.") from None
+            if self.thread is None:
+                self.thread = Thread(target=self._run, name='video-editor-worker', daemon=True)
+                self.thread.start()
+            return future
 
     def _run(self):
         while True:
@@ -49,10 +52,20 @@ class Worker:
             finally:
                 self.queue.task_done()
 
-    def close(self):
+    def close(self, timeout=10.0):
         # Finish accepted tasks before shutdown; no partial operation is silently abandoned.
-        if self.thread is not None:
+        with self._start_lock:
+            if self._closing:
+                return
             self._closing = True
-            self.queue.put(None)
-            self.thread.join()
-            self.thread = None
+            thread = self.thread
+        if thread is not None:
+            try:
+                self.queue.put(None, timeout=2.0)
+            except Full:
+                pass
+            thread.join(timeout=timeout)
+            if thread.is_alive():
+                logging.getLogger(__name__).warning("Worker thread did not terminate within %s seconds", timeout)
+            with self._start_lock:
+                self.thread = None

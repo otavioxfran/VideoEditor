@@ -79,9 +79,17 @@ def create_app(jobs_dir=JOBS_DIR, source_dir=SOURCE_VIDEOS_DIR, pipeline=None, r
 
     @application.middleware('http')
     async def local_origin(request: Request, call_next):
-        origin = request.headers.get('origin')
-        if request.method not in ('GET', 'HEAD', 'OPTIONS') and origin and origin != str(request.base_url).rstrip('/'):
-            return JSONResponse({'detail': 'Origem externa bloqueada.'}, status_code=403)
+        if request.method not in ('GET', 'HEAD', 'OPTIONS'):
+            base_url = str(request.base_url).rstrip('/')
+            sec_fetch_site = request.headers.get('sec-fetch-site')
+            origin = request.headers.get('origin')
+            referer = request.headers.get('referer')
+            if sec_fetch_site == 'cross-site':
+                return JSONResponse({'detail': 'Origem externa bloqueada.'}, status_code=403)
+            if origin and origin != base_url:
+                return JSONResponse({'detail': 'Origem externa bloqueada.'}, status_code=403)
+            if not origin and referer and not referer.startswith(base_url):
+                return JSONResponse({'detail': 'Origem externa bloqueada.'}, status_code=403)
         response = await call_next(request)
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['Content-Security-Policy'] = "default-src 'self'; script-src 'self'; style-src 'self'; media-src 'self'; img-src 'self' data:; frame-ancestors 'none'"
