@@ -6,6 +6,7 @@ from video_editor import storage
 from video_editor.core.job_lock import job_lock
 from video_editor.core.security import assert_safe_write_path
 from video_editor.safety import destination, job_directory, source_identity, validate_source
+from video_editor.settings import ALLOWED_VIDEO_EXTENSIONS
 from video_editor.timeline import digest
 
 
@@ -82,12 +83,12 @@ class Jobs:
             return []
         return [dict(path=str(p.resolve()), name=p.name, size=p.stat().st_size)
                 for p in sorted(self.source_dir.iterdir())
-                if p.is_file() and p.suffix.lower() in ('.mp4', '.mov', '.mkv')]
+                if p.is_file() and p.suffix.lower() in ALLOWED_VIDEO_EXTENSIONS]
 
     def create(self, source_path, config, allow_external=False):
         identity = source_identity(source_path)
         path = Path(identity['path'])
-        if path.suffix.lower() not in ('.mp4', '.mov', '.mkv'):
+        if path.suffix.lower() not in ALLOWED_VIDEO_EXTENSIONS:
             raise ValueError('Selecione uma gravação MP4, MOV ou MKV.')
         if path.is_relative_to(self.root):
             raise PermissionError("Selecione um raw fora do workspace de jobs.")
