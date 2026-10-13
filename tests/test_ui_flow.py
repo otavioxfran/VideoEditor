@@ -12,8 +12,8 @@ from video_editor.timeline import build_timeline
 
 @pytest.mark.skipif(not shutil.which('node'),reason='Node requerido para contrato JS')
 def test_player_consumes_backend_timeline_and_context_can_play_removed_range(tmp_path):
-    ui=Path(__file__).resolve().parents[2]/'ui/minimal'
-    for name in ('player.js','api.js'):
+    ui = Path(__file__).resolve().parents[1] / 'ui/minimal'
+    for name in ('player.js', 'api.js'):
         (tmp_path/name).write_text((ui/name).read_text(encoding='utf-8'),encoding='utf-8')
     (tmp_path/'package.json').write_text('{"type":"module"}',encoding='utf-8')
     timeline=build_timeline(20,[dict(start=3,end=8)])
@@ -44,7 +44,7 @@ console.log('PLAYER_CONTRACT_OK');
 
 @pytest.mark.skipif(not shutil.which('node'), reason='Node requerido para contrato JS')
 def test_rough_cut_does_not_seek_forever_at_quantized_frame_boundary(tmp_path):
-    ui = Path(__file__).resolve().parents[2] / 'ui/minimal'
+    ui = Path(__file__).resolve().parents[1] / 'ui/minimal'
     for name in ('player.js', 'api.js'):
         (tmp_path / name).write_text((ui / name).read_text(encoding='utf-8'), encoding='utf-8')
     (tmp_path / 'package.json').write_text('{"type":"module"}', encoding='utf-8')
@@ -78,8 +78,8 @@ assert.equal(video.paused,true,'The real end of the timeline still stops playbac
 
 @pytest.mark.skipif(not shutil.which('node'),reason='Node requerido para contrato JS')
 def test_audition_restores_real_timeline_and_never_changes_the_edit(tmp_path):
-    ui=Path(__file__).resolve().parents[2]/'ui/minimal'
-    for name in ('player.js','api.js'):
+    ui = Path(__file__).resolve().parents[1] / 'ui/minimal'
+    for name in ('player.js', 'api.js'):
         (tmp_path/name).write_text((ui/name).read_text(encoding='utf-8'),encoding='utf-8')
     (tmp_path/'package.json').write_text('{"type":"module"}',encoding='utf-8')
     actual=build_timeline(20,[dict(start=3,end=8)])
