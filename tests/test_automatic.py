@@ -83,6 +83,34 @@ def test_visual_boundaries_use_normalized_video_origin(monkeypatch):
     assert result["state"] == "measured" and not result["abrupt"]
 
 
+def test_visual_context_caches_repeated_frame_seeks(monkeypatch):
+    from types import SimpleNamespace
+
+    calls = []
+
+    def decode(command, **kwargs):
+        seek = float(command[command.index("-ss") + 1])
+        calls.append(seek)
+        return SimpleNamespace(returncode=0, stdout=bytes(96 * 54 * 3))
+
+    monkeypatch.setattr("video_editor.automatic.subprocess.run", decode)
+    cache = {}
+    info = dict(duration=10, timing_contract=2, origin=1.5)
+    res1 = visual_context("source.mov", info, 2, 4, cache=cache)
+    assert len(calls) == 2
+    assert res1["state"] == "measured"
+
+    # Repeated query on identical boundaries uses cache (0 additional subprocess calls)
+    res2 = visual_context("source.mov", info, 2, 4, cache=cache)
+    assert len(calls) == 2
+    assert res2 == res1
+
+    # Shifted end boundary decodes only the new right boundary (1 additional subprocess call)
+    res3 = visual_context("source.mov", info, 2, 5, cache=cache)
+    assert len(calls) == 3
+    assert res3["state"] == "measured"
+
+
 def test_aligned_cut_protects_replacement_evidence_in_same_sentence():
     tr = normalize(
         [

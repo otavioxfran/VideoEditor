@@ -6,6 +6,8 @@ import subprocess
 import time
 import re
 from pathlib import Path
+import wave
+import numpy as np
 
 from video_editor import storage, media, activity
 from video_editor.cuts import tokens, find_candidates
@@ -75,9 +77,6 @@ def safe_bounds(candidate, transcript, duration, fps, protected=()):
 
 def audio_context(wav_path, start, end):
     """Small acoustic windows: preserve rising intonation and energetic boundaries."""
-    import wave
-    import numpy as np
-
     with wave.open(str(wav_path), "rb") as wav:
         rate = wav.getframerate()
 
@@ -119,70 +118,92 @@ def audio_context(wav_path, start, end):
     )
 
 
-def visual_context(source, info, start, end):
-    """Compare short low-resolution sequences on both sides of the join."""
-    frames = []
-    origin = info.get("origin", 0) if info.get("timing_contract") == 2 else 0
-    for timestamp in (max(0, start - 0.12), min(info["duration"] - 0.04, end + 0.01)):
-        result = subprocess.run(
-            [
-                media.binary("ffmpeg"),
-                "-nostdin",
-                "-v",
-                "error",
-                "-ss",
-                str(max(0, timestamp + origin)),
-                "-i",
-                str(source),
-                "-map",
-                "0:v:0",
-                "-frames:v",
-                "3",
-                "-vf",
-                "fps=25,scale=96:54",
-                "-pix_fmt",
-                "rgb24",
-                "-f",
-                "rawvideo",
-                "-",
-            ],
-            capture_output=True,
-            timeout=15,
-        )
-        if result.returncode or not result.stdout or len(result.stdout) % (96 * 54 * 3):
-            return dict(state="unavailable")
-        frames.append(result.stdout)
-    import numpy as np
+def _sample_frames(source, timestamp, origin, cache=None):
+    """Sample 3 low-resolution frames at a specific timestamp, using an optional cache."""
+    seek_time = max(0, timestamp + origin)
+    cache_key = (str(source), round(seek_time, 4))
+    if cache is not None and cache_key in cache:
+        return cache[cache_key]
 
-    difference = float(
-        np.mean(
-            np.abs(
-                np.median(
-                    np.frombuffer(frames[0], dtype=np.uint8)
-                    .reshape(-1, 96 * 54 * 3)
-                    .astype(float),
-                    axis=0,
-                )
-                - np.median(
-                    np.frombuffer(frames[1], dtype=np.uint8)
-                    .reshape(-1, 96 * 54 * 3)
-                    .astype(float),
-                    axis=0,
-                )
-            )
-        )
-        / 255
+    result = subprocess.run(
+        [
+            media.binary("ffmpeg"),
+            "-nostdin",
+            "-v",
+            "error",
+            "-ss",
+            str(seek_time),
+            "-i",
+            str(source),
+            "-map",
+            "0:v:0",
+            "-frames:v",
+            "3",
+            "-vf",
+            "fps=25,scale=96:54",
+            "-pix_fmt",
+            "rgb24",
+            "-f",
+            "rawvideo",
+            "-",
+        ],
+        capture_output=True,
+        timeout=15,
     )
+    if result.returncode or not result.stdout or len(result.stdout) % (96 * 54 * 3):
+        entry = (None, None)
+    else:
+        raw = result.stdout
+        median = np.median(
+            np.frombuffer(raw, dtype=np.uint8)
+            .reshape(-1, 96 * 54 * 3)
+            .astype(float),
+            axis=0,
+        )
+        entry = (raw, median)
+
+    if cache is not None:
+        if len(cache) > 256:
+            del cache[next(iter(cache))]
+        cache[cache_key] = entry
+    return entry
+
+
+def visual_context(source, info, start, end, cache=None):
+    """Compare short low-resolution sequences on both sides of the join."""
+    origin = info.get("origin", 0) if info.get("timing_contract") == 2 else 0
+    t_left = max(0, start - 0.12)
+    t_right = min(info["duration"] - 0.04, end + 0.01)
+
+    raw0, med0 = _sample_frames(source, t_left, origin, cache=cache)
+    if raw0 is None:
+        return dict(state="unavailable")
+
+    raw1, med1 = _sample_frames(source, t_right, origin, cache=cache)
+    if raw1 is None:
+        return dict(state="unavailable")
+
+    difference = float(np.mean(np.abs(med0 - med1)) / 255)
     return dict(
         state="measured",
         difference=difference,
         abrupt=difference > 0.35,
-        sampled_frames=[len(f) // (96 * 54 * 3) for f in frames],
+        sampled_frames=[len(raw0) // (96 * 54 * 3), len(raw1) // (96 * 54 * 3)],
     )
 
 
-def refine_visual(source, info, candidate, transcript, protected):
-    original = visual_context(source, info, candidate["start"], candidate["end"])
+def _call_visual_context(source, info, start, end, cache=None):
+    """Call visual_context supporting both real implementation and 4-argument test mocks."""
+    try:
+        return visual_context(source, info, start, end, cache=cache)
+    except TypeError:
+        return visual_context(source, info, start, end)
+
+
+def refine_visual(source, info, candidate, transcript, protected, cache=None):
+    if cache is None:
+        cache = {}
+    original = _call_visual_context(source, info, candidate["start"], candidate["end"], cache=cache)
     if original.get("state") != "measured" or not original.get("abrupt"):
         return candidate, original
     best, evidence = candidate, original
@@ -205,7 +226,7 @@ def refine_visual(source, info, candidate, transcript, protected):
         if not bounds:
             continue
         trial.update(bounds)
-        value = visual_context(source, info, trial["start"], trial["end"])
+        value = _call_visual_context(source, info, trial["start"], trial["end"], cache=cache)
         if (
             value.get("state") == "measured"
             and value["difference"] < evidence["difference"]
@@ -835,6 +856,7 @@ class Automatic:
                     ).get("enabled", human_gate["enabled"])
 
                 visual_count = 0
+                visual_frame_cache = {}
                 for s in suggestions:
                     if s["id"] in notes_by_id:
                         s["evaluation"]["editorial"] = notes_by_id[s["id"]]
@@ -971,6 +993,7 @@ class Automatic:
                                 s,
                                 transcript,
                                 editorial_protected,
+                                cache=visual_frame_cache,
                             )
                             s.update(start=refined["start"], end=refined["end"])
                             visual_count += 1
