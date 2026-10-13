@@ -9,13 +9,14 @@ from pathlib import Path
 import wave
 import numpy as np
 
-from video_editor import storage, media, activity
+from video_editor import storage, media, activity, acceptance, contextual
 from video_editor.cuts import tokens, find_candidates
 from video_editor.cut_policy import apply_policy
 from video_editor.editing import load_edit, require_revision, RevisionConflict
 from video_editor.timeline import build_timeline, digest, source_to_output
 from video_editor.editorial import llm_client
-from video_editor import acceptance
+from video_editor.noise_profile import analyze as analyze_noise_profile
+from video_editor.automatic_evaluation import local_decisions
 
 POLICY_VERSION = 3
 NEW_CLASSES = (
@@ -656,6 +657,704 @@ class Automatic:
             raise
         return value
 
+    def _prepare_run(self, job_id, state, stage):
+        jobs = self.jobs
+        stage("preparing")
+        if jobs.info(job_id)["state"] != "ready":
+            self.pipeline.prepare(job_id)
+
+        contextual.finish_refinement(jobs, job_id)
+        job, edit, transcript = load_edit(jobs, job_id)
+        refinement = dict(state="not_requested")
+        refinement_wav = jobs.path(job_id, "audio/extracted_16k.wav")
+        if (
+            state["options"]["send_text"]
+            and refinement_wav.exists()
+            and state.get("resume_revision") is None
+        ):
+            stage("analyzing_takes")
+            refinement = contextual.refine_job(
+                jobs, job_id, transcript, edit, refinement_wav
+            )
+            job, edit, transcript = load_edit(jobs, job_id)
+            state["input_edit_hash"] = digest(edit)
+        if state.get("input_edit_hash") is None:
+            state["input_edit_hash"] = digest(edit)
+        revision = edit["revision"]
+        resume = state.get("resume_revision")
+        if resume is not None and resume != revision:
+            raise RevisionConflict(
+                "Edição humana mudou após a interrupção; preserve os ajustes e solicite novamente."
+            )
+        return job, edit, transcript, revision, refinement
+
+    def _detect_candidates(self, job_id, job, edit, transcript):
+        jobs = self.jobs
+        wav = jobs.path(job_id, "audio/extracted_16k.wav")
+        found = jobs.read(job_id, "suggestions.json")
+        if wav.exists() and job.get("render_audio"):
+            found = [s for s in found if s["kind"] == "legacy"] + apply_policy(
+                transcript,
+                find_candidates(transcript),
+                job["media"]["duration"],
+                job["media"]["fps"],
+            )
+            path = jobs.path(job_id, "audio/activity.json")
+            if path.exists():
+                found += activity.silence_candidates(
+                    transcript,
+                    jobs.read(job_id, "audio/activity.json"),
+                    job["media"]["duration"],
+                )
+            found += activity.adaptive_for_job(
+                jobs, job_id, transcript, job["media"]["duration"]
+            )
+        profile = dict(state="not_available")
+        if wav.exists() and job.get("render_audio"):
+            proposals, profile = analyze_noise_profile(
+                transcript, wav, found, job["render_audio"]["path"]
+            )
+            found = [
+                s for s in found if s["kind"] != "adaptive_silence"
+            ] + proposals
+            jobs.write(job_id, "audio/background_profile.json", profile)
+        suggestions = classify(
+            transcript,
+            found,
+            job["media"]["duration"],
+            job["media"]["fps"],
+            wav if wav.exists() else None,
+            edit["protected"],
+        )
+        return found, suggestions, profile
+
+    def _resolve_contextual_and_editorial(
+        self, job_id, job, transcript, edit, found, suggestions, state, stage
+    ):
+        jobs = self.jobs
+        wav = jobs.path(job_id, "audio/extracted_16k.wav")
+        notes = []
+        provider = "disabled"
+        context_report = dict(state="disabled", protected=[])
+        contextual_suggestions = []
+        editorial_protected = list(edit["protected"])
+        if state["options"]["send_text"]:
+            contextual_suggestions, editorial_protected, context_report = (
+                contextual.plan(
+                    jobs,
+                    job_id,
+                    transcript,
+                    self.config_path,
+                    edit["protected"],
+                    stage,
+                )
+            )
+            suggestions = classify(
+                transcript,
+                found,
+                job["media"]["duration"],
+                job["media"]["fps"],
+                wav if wav.exists() else None,
+                editorial_protected,
+            )
+            for item in contextual_suggestions:
+                item["evaluation"] = dict(
+                    policy=POLICY_VERSION, editorial=item.pop("editorial")
+                )
+                suggestions.append(item)
+        # Cached summaries from explicit briefings are context only, never cut authority.
+        brief = jobs.path(job_id, "editorial/brief.json")
+        previous = (
+            jobs.read(job_id, "editorial/brief.json")
+            if brief.exists()
+            else None
+        )
+        if previous and previous["transcript_hash"] == digest(transcript):
+            summary = previous["summary"]
+        else:
+            # Every sentence is represented; never pretend a sampled outline covers the whole argument.
+            summary = "\n".join(
+                f"{s['id']} ({s['start']:.2f}–{s['end']:.2f}): {s['text']}"
+                for s in transcript["segments"]
+            )
+            jobs.write(
+                job_id,
+                "editorial/automatic_context.json",
+                dict(transcript_hash=digest(transcript), text=summary),
+            )
+        ambiguous = [
+            s
+            for s in suggestions
+            if s["kind"] in ("retake", "false_start", "correction")
+        ]
+        if (
+            state["options"]["send_text"]
+            and ambiguous
+            and len(summary) <= 120000
+            and context_report["state"] != "complete"
+        ):
+            for left in range(0, len(ambiguous), 20):
+                batch = ambiguous[left : left + 20]
+                packet = editorial_packet(transcript, batch, summary)
+                cache = (
+                    "editorial/automatic/"
+                    + digest(
+                        dict(
+                            prompt=packet,
+                            policy=POLICY_VERSION,
+                            provider=llm_client.cache_signature(
+                                self.config_path
+                            ),
+                        )
+                    )
+                    + ".json"
+                )
+                try:
+                    path = jobs.path(job_id, cache)
+                    result = (
+                        jobs.read(job_id, cache)
+                        if path.exists()
+                        else llm_client.generate(self.config_path, packet)
+                    )
+                    decisions = validate_editorial(result, batch, transcript)
+                    jobs.write(job_id, cache, result)
+                    notes.extend(decisions)
+                    provider = "complete"
+                except Exception:
+                    provider = "unavailable_or_invalid"
+                    break
+        elif state["options"]["send_text"] and len(summary) > 120000:
+            provider = "context_too_large_preserved"
+        notes_by_id = {n["suggestion_id"]: n for n in notes}
+
+        local = local_decisions(transcript, suggestions)
+        if local:
+            local_notes = validate_editorial(
+                dict(decisions=local), suggestions, transcript
+            )
+            for note in local_notes:
+                note["origin"] = "local"
+                notes_by_id.setdefault(note["suggestion_id"], note)
+            notes = list(notes_by_id.values())
+        return suggestions, editorial_protected, context_report, notes_by_id, provider
+
+    def _validate_and_refine(
+        self,
+        job_id,
+        job,
+        transcript,
+        edit,
+        suggestions,
+        notes_by_id,
+        editorial_protected,
+        context_report,
+        evaluation_mode,
+        state,
+        stage,
+    ):
+        jobs = self.jobs
+        human_gate = acceptance.gate(jobs)
+        stage("validating")
+
+        def allowed(kind):
+            if kind == "contextual_restart":
+                return evaluation_mode or human_gate.get("classes", {}).get(
+                    kind, {}
+                ).get("enabled", False)
+            return evaluation_mode or human_gate.get("classes", {}).get(
+                kind, {}
+            ).get("enabled", human_gate["enabled"])
+
+        visual_count = 0
+        visual_frame_cache = {}
+        for s in suggestions:
+            if s["id"] in notes_by_id:
+                s["evaluation"]["editorial"] = notes_by_id[s["id"]]
+            if s["kind"] in NEW_CLASSES:
+                decision = notes_by_id.get(s["id"], {})
+                if s["kind"] == "contextual_restart":
+                    decision = s["evaluation"]["editorial"]
+                    notes_by_id[s["id"]] = decision
+                s["evaluation"]["human_gate"] = (
+                    "evaluation_only"
+                    if evaluation_mode
+                    else human_gate["state"]
+                )
+                if s["kind"] == "adaptive_silence" and allowed(s["kind"]):
+                    proof = s["evidence"]
+                    evaluation = s["evaluation"]
+                    if (
+                        proof.get("native_clear")
+                        and proof.get("vad_clear")
+                        and proof.get("background_match")
+                        and not evaluation.get("expressive_pause")
+                        and not evaluation.get("rhythm_keep")
+                        and not evaluation.get("acoustic_context", {}).get(
+                            "rising_intonation"
+                        )
+                    ):
+                        bounds = safe_bounds(
+                            s,
+                            transcript,
+                            job["media"]["duration"],
+                            job["media"]["fps"],
+                            edit["protected"],
+                        )
+                        if bounds:
+                            s.update(bounds, auto=True)
+                if s["kind"] == "contextual_restart" and allowed(s["kind"]):
+                    removed_ids = set(s["removed_word_ids"])
+                    removed = [
+                        w
+                        for seg in transcript["segments"]
+                        for w in seg["words"]
+                        if w["id"] in removed_ids
+                    ]
+                    proposed = dict(
+                        s,
+                        start=max(0, removed[0]["start"] - 0.06),
+                        end=min(
+                            job["media"]["duration"], removed[-1]["end"] + 0.06
+                        ),
+                    )
+                    bounds = safe_bounds(
+                        proposed,
+                        transcript,
+                        job["media"]["duration"],
+                        job["media"]["fps"],
+                        editorial_protected,
+                    )
+                    if bounds:
+                        s.update(bounds, auto=True)
+                    else:
+                        s["reason"] = (
+                            "Limite de frame toca fala ou proteção editorial; preservado."
+                        )
+                if s["kind"] != "contextual_restart" and (
+                    allowed(s["kind"])
+                    and decision.get("action") == "remove"
+                    and decision.get("replacement_proven")
+                ):
+                    target = [
+                        x
+                        for x in transcript["segments"]
+                        if x["start"] == s["start"] and x["end"] == s["end"]
+                    ]
+                    if (
+                        len(target) == 1
+                        and target[0]["words"]
+                        and all(
+                            w["probability"] >= 0.9 for w in target[0]["words"]
+                        )
+                        and tokens(
+                            " ".join(w["text"] for w in target[0]["words"])
+                        )
+                        == tokens(target[0]["text"])
+                    ):
+                        proposed = dict(
+                            s,
+                            evidence=[target[0]["id"]],
+                            start=max(0, target[0]["words"][0]["start"] - 0.06),
+                            end=min(
+                                job["media"]["duration"],
+                                target[0]["words"][-1]["end"] + 0.06,
+                            ),
+                        )
+                        bounds = safe_bounds(
+                            proposed,
+                            transcript,
+                            job["media"]["duration"],
+                            job["media"]["fps"],
+                            editorial_protected,
+                        )
+                        if bounds:
+                            s.update(bounds, auto=True)
+                    elif s.get("removed_word_ids"):
+                        words = {
+                            w["id"]: w
+                            for x in transcript["segments"]
+                            for w in x["words"]
+                        }
+                        removed = [words[i] for i in s["removed_word_ids"]]
+                        if all(w["probability"] >= 0.9 for w in removed):
+                            proposed = dict(
+                                s,
+                                evidence=s["removed_word_ids"],
+                                start=max(0, removed[0]["start"] - 0.06),
+                                end=min(
+                                    job["media"]["duration"],
+                                    removed[-1]["end"] + 0.06,
+                                ),
+                            )
+                            bounds = safe_bounds(
+                                proposed,
+                                transcript,
+                                job["media"]["duration"],
+                                job["media"]["fps"],
+                                editorial_protected,
+                            )
+                            if bounds:
+                                s.update(bounds, auto=True)
+            if s.get("auto"):
+                try:
+                    refined, visual = refine_visual(
+                        jobs.validate(job_id),
+                        job["media"],
+                        s,
+                        transcript,
+                        editorial_protected,
+                        cache=visual_frame_cache,
+                    )
+                    s.update(start=refined["start"], end=refined["end"])
+                    visual_count += 1
+                except (RuntimeError, subprocess.TimeoutExpired):
+                    visual = dict(state="unavailable")
+                s["evaluation"]["visual"] = visual
+                if visual.get("abrupt") or (
+                    s["kind"] in NEW_CLASSES and visual["state"] != "measured"
+                ):
+                    s.update(
+                        auto=False,
+                        reason="Emenda visual abrupta; trecho preservado para revisão.",
+                    )
+        # Simulate the final joins: a replacement must still be present after all proposals.
+        for s in suggestions:
+            if s.get("auto") and s["kind"] in (
+                "retake",
+                "false_start",
+                "correction",
+                "contextual_restart",
+            ):
+                replacements = notes_by_id[s["id"]]["replacement_segment_ids"]
+                present = [
+                    x for x in transcript["segments"] if x["id"] in replacements
+                ]
+                word_ids = notes_by_id[s["id"]].get("replacement_word_ids", [])
+                present.extend(
+                    w
+                    for x in transcript["segments"]
+                    for w in x["words"]
+                    if w["id"] in word_ids
+                )
+                if any(
+                    overlap(cut, replacement)
+                    for cut in edit["cuts"]
+                    for replacement in present
+                ):
+                    s.update(
+                        auto=False,
+                        reason="A edição anterior já remove parte da tomada substituta; conteúdo preservado.",
+                    )
+                    continue
+                if any(
+                    overlap(other, r)
+                    for r in present
+                    for other in suggestions
+                    if other["id"] != s["id"] and other.get("auto")
+                ):
+                    s.update(
+                        auto=False,
+                        reason="A tomada substituta também seria removida; conteúdo preservado.",
+                    )
+        # No proposal may remove an editorially protected span, including
+        # local/mechanical cuts generated before the semantic map existed.
+        for s in suggestions:
+            if s.get("auto") and any(
+                overlap(s, p) for p in editorial_protected
+            ):
+                s.update(
+                    auto=False,
+                    reason="Proteção editorial ou humana; trecho preservado.",
+                )
+        human_decisions = any(
+            h["action"]
+            in ("cut", "restore", "protect", "undo", "legacy_import")
+            for h in edit["history"]
+        )
+        if human_decisions:
+            for s in suggestions:
+                if s.get("auto"):
+                    s.update(
+                        auto=False,
+                        reason="Decisões humanas preservadas; nenhuma reaplicação automática.",
+                    )
+        fixed_baseline = (
+            edit["cuts"]
+            if human_decisions
+            else [
+                c
+                for c in edit["cuts"]
+                if c["origin"] not in ("automatic", "mechanical")
+            ]
+        )
+        sequence_audit = dict(state="not_requested", restored=[])
+        if context_report["state"] == "complete":
+            sequence_audit = contextual.audit(
+                jobs,
+                job_id,
+                transcript,
+                suggestions,
+                fixed_baseline,
+                self.config_path,
+                context_report,
+                stage,
+            )
+            if (
+                sequence_audit["state"] == "complete"
+                and sequence_audit["restored"]
+            ):
+                first_restored = sequence_audit["restored"]
+                sequence_audit = contextual.audit(
+                    jobs,
+                    job_id,
+                    transcript,
+                    suggestions,
+                    fixed_baseline,
+                    self.config_path,
+                    context_report,
+                    stage,
+                )
+                sequence_audit["previously_restored"] = first_restored
+                if (
+                    sequence_audit["state"] == "complete"
+                    and sequence_audit["restored"]
+                ):
+                    for s in suggestions:
+                        if s["kind"] == "contextual_restart":
+                            s.update(
+                                auto=False,
+                                reason="Conferência não estabilizou; reinício contextual preservado.",
+                            )
+                    sequence_audit["state"] = "restored_to_local"
+        return suggestions, human_gate, sequence_audit, allowed
+
+    def _apply_cuts_and_report(
+        self,
+        job_id,
+        job,
+        transcript,
+        revision,
+        suggestions,
+        notes_by_id,
+        human_gate,
+        allowed,
+        provider,
+        profile,
+        context_report,
+        sequence_audit,
+        refinement,
+        state,
+        evaluation_mode,
+    ):
+        jobs = self.jobs
+        with jobs.lock(job_id):
+            jobs.validate(job_id)
+            _, latest, _ = load_edit(jobs, job_id)
+            require_revision(latest, revision)
+            # Replace only unreviewed initial mechanical cuts. Human decisions always win.
+            mechanical_ids = {
+                c.get("suggestion_id")
+                for c in latest["cuts"]
+                if c["origin"] in ("mechanical", "automatic")
+            }
+            before = {
+                k: copy.deepcopy(latest[k])
+                for k in ("cuts", "markers", "protected")
+            }
+            human_edits = any(
+                h["action"]
+                in ("cut", "restore", "protect", "undo", "legacy_import")
+                for h in latest["history"]
+            )
+            if not human_edits:
+                latest["cuts"] = [
+                    c
+                    for c in latest["cuts"]
+                    if c["origin"] not in ("mechanical", "automatic")
+                ]
+            for s in suggestions:
+                if (
+                    s.get("auto")
+                    and (
+                        s["id"] in mechanical_ids
+                        or (
+                            s["kind"] in NEW_CLASSES
+                            and allowed(s["kind"])
+                            and not human_edits
+                        )
+                    )
+                    and not human_edits
+                    and not any(overlap(s, c) for c in latest["cuts"])
+                ):
+                    latest["cuts"].append(
+                        dict(
+                            start=s["start"],
+                            end=s["end"],
+                            origin="automatic",
+                            suggestion_id=s["id"],
+                            kind=s["kind"],
+                            experimental=evaluation_mode,
+                        )
+                    )
+            if latest["cuts"] != before["cuts"]:
+                latest["undo"] = (latest["undo"] + [before])[-100:]
+                latest["revision"] += 1
+                latest["history"].append(
+                    dict(
+                        action="automatic_clean",
+                        at=storage.now(),
+                        policy=POLICY_VERSION,
+                    )
+                )
+            timeline = build_timeline(
+                job["media"]["duration"], latest["cuts"], job["media"]["fps"]
+            )
+            jobs.write(job_id, "edit.json", latest)
+            jobs.write(job_id, "suggestions.json", suggestions)
+            revision = latest["revision"]
+            report = dict(
+                schema=1,
+                policy=POLICY_VERSION,
+                policy_hash=self.policy_hash,
+                revision=revision,
+                transcript_hash=digest(transcript),
+                provider=provider,
+                applied=len(latest["cuts"]),
+                uncertain=sum(not s["auto"] for s in suggestions),
+                source_seconds=job["media"]["duration"],
+                output_seconds=timeline["duration"],
+                removed_seconds=job["media"]["duration"] - timeline["duration"],
+                human_validation=human_gate["state"],
+                suggestions=suggestions,
+                notes=list(notes_by_id.values()),
+                mode=state["options"].get("mode", "standard"),
+                background_profile=profile,
+                contextual=context_report,
+                sequence_audit=sequence_audit,
+                contextual_refinement=refinement,
+                coherence="strict_replacements_preserve_original_order",
+                performance=dict(
+                    preparation=job.get("timings"),
+                    asr=transcript.get("actual_config"),
+                ),
+            )
+            applied = []
+            for cut in latest["cuts"]:
+                suggestion = next(
+                    (
+                        s
+                        for s in suggestions
+                        if s["id"] == cut.get("suggestion_id")
+                    ),
+                    None,
+                )
+                if not suggestion or cut["origin"] != "automatic":
+                    continue
+                start, end = build_timeline(
+                    job["media"]["duration"], [cut], job["media"]["fps"]
+                )["cuts"][0]
+                words = [
+                    w for seg in transcript["segments"] for w in seg["words"]
+                ]
+                applied.append(
+                    dict(
+                        id=suggestion["id"],
+                        kind=suggestion["kind"],
+                        start=start,
+                        end=end,
+                        join_output_seconds=source_to_output(timeline, start),
+                        reason=suggestion["reason"],
+                        before=" ".join(
+                            w["text"]
+                            for w in [w for w in words if w["end"] <= start][
+                                -8:
+                            ]
+                        ),
+                        after=" ".join(
+                            w["text"]
+                            for w in [w for w in words if w["start"] >= end][:8]
+                        ),
+                        replacement=suggestion["evaluation"].get(
+                            "editorial", {}
+                        ),
+                        intact=[start, end]
+                        == build_timeline(
+                            job["media"]["duration"],
+                            [suggestion],
+                            job["media"]["fps"],
+                        )["cuts"][0],
+                    )
+                )
+            report["applied_cuts"] = applied
+            report["result"] = "cuts_applied" if applied else "no_safe_cuts"
+            report["message"] = (
+                "Edição experimental pronta para avaliação."
+                if applied and evaluation_mode
+                else (
+                    "Cortes aplicados."
+                    if applied
+                    else "Nenhum corte seguro encontrado"
+                )
+            )
+            if state["options"]["send_text"] and provider != "complete":
+                report["message"] = (
+                    "Assistência editorial indisponível; limpeza local concluída. "
+                    + report["message"]
+                )
+            report["contextual_applied"] = sum(
+                c["kind"] == "contextual_restart" for c in applied
+            )
+            report["contextual_result"] = (
+                "not_requested"
+                if not state["options"]["send_text"]
+                else "not_available"
+                if provider != "complete"
+                else "cuts_applied"
+                if report["contextual_applied"]
+                else "no_safe_restarts"
+            )
+            if report["contextual_result"] == "no_safe_restarts":
+                report["message"] += (
+                    " Nenhum reinício contextual seguro encontrado."
+                )
+            report["editorial_delivery"] = (
+                "context_checked" if provider == "complete" else "local_cleanup"
+            )
+            jobs.write(job_id, "automatic_report.json", report)
+            jobs.write(
+                job_id,
+                "automatic/checkpoint.json",
+                dict(
+                    policy_hash=self.policy_hash,
+                    input_signature=state.get("input_signature"),
+                    revision=revision,
+                    edit_hash=digest(latest),
+                    transcript_hash=digest(transcript),
+                    report_hash=digest(report),
+                ),
+            )
+        return revision
+
+    def _export_if_requested(self, job_id, revision, state, stage, timings):
+        if state["options"]["export"]:
+            stage("exporting")
+            tick = time.monotonic()
+            item = next(
+                (
+                    e
+                    for e in self.exports.list(job_id)
+                    if e["state"] == "complete" and e["status"] == "current"
+                ),
+                None,
+            )
+            if item:
+                stage("exporting", render_id=item["render_id"], reused_export=True)
+            else:
+                item = self.exports.request(job_id, revision, enqueue=False)
+                stage("exporting", render_id=item["render_id"], reused_export=False)
+                self.exports.execute(job_id, item["render_id"])
+            timings["export"] = time.monotonic() - tick
+
     def run(self, job_id):
         jobs = self.jobs
         state = jobs.read(job_id, "automatic.json")
@@ -668,456 +1367,43 @@ class Automatic:
             jobs.write(job_id, "automatic.json", state)
 
         try:
-            stage("preparing")
-            if jobs.info(job_id)["state"] != "ready":
-                self.pipeline.prepare(job_id)
-            from video_editor import contextual
-
-            contextual.finish_refinement(jobs, job_id)
-            job, edit, transcript = load_edit(jobs, job_id)
-            refinement = dict(state="not_requested")
-            refinement_wav = jobs.path(job_id, "audio/extracted_16k.wav")
-            if (
-                state["options"]["send_text"]
-                and refinement_wav.exists()
-                and state.get("resume_revision") is None
-            ):
-                stage("analyzing_takes")
-                refinement = contextual.refine_job(
-                    jobs, job_id, transcript, edit, refinement_wav
-                )
-                job, edit, transcript = load_edit(jobs, job_id)
-                state["input_edit_hash"] = digest(edit)
-            if state.get("input_edit_hash") is None:
-                state["input_edit_hash"] = digest(edit)
-            revision = edit["revision"]
+            job, edit, transcript, revision, refinement = self._prepare_run(
+                job_id, state, stage
+            )
             resume = state.get("resume_revision")
-            if resume is not None and resume != revision:
-                raise RevisionConflict(
-                    "Edição humana mudou após a interrupção; preserve os ajustes e solicite novamente."
-                )
             if resume is None:
                 stage("analyzing")
                 tick = time.monotonic()
-                wav = jobs.path(job_id, "audio/extracted_16k.wav")
-                found = jobs.read(job_id, "suggestions.json")
-                if wav.exists() and job.get("render_audio"):
-                    found = [s for s in found if s["kind"] == "legacy"] + apply_policy(
-                        transcript,
-                        find_candidates(transcript),
-                        job["media"]["duration"],
-                        job["media"]["fps"],
-                    )
-                    path = jobs.path(job_id, "audio/activity.json")
-                    if path.exists():
-                        found += activity.silence_candidates(
-                            transcript,
-                            jobs.read(job_id, "audio/activity.json"),
-                            job["media"]["duration"],
-                        )
-                    found += activity.adaptive_for_job(
-                        jobs, job_id, transcript, job["media"]["duration"]
-                    )
-                profile = dict(state="not_available")
-                if wav.exists() and job.get("render_audio"):
-                    from video_editor.noise_profile import analyze
-
-                    proposals, profile = analyze(
-                        transcript, wav, found, job["render_audio"]["path"]
-                    )
-                    found = [
-                        s for s in found if s["kind"] != "adaptive_silence"
-                    ] + proposals
-                    jobs.write(job_id, "audio/background_profile.json", profile)
-                suggestions = classify(
+                found, suggestions, profile = self._detect_candidates(
+                    job_id, job, edit, transcript
+                )
+                (
+                    suggestions,
+                    editorial_protected,
+                    context_report,
+                    notes_by_id,
+                    provider,
+                ) = self._resolve_contextual_and_editorial(
+                    job_id, job, transcript, edit, found, suggestions, state, stage
+                )
+                (
+                    suggestions,
+                    human_gate,
+                    sequence_audit,
+                    allowed,
+                ) = self._validate_and_refine(
+                    job_id,
+                    job,
                     transcript,
-                    found,
-                    job["media"]["duration"],
-                    job["media"]["fps"],
-                    wav if wav.exists() else None,
-                    edit["protected"],
+                    edit,
+                    suggestions,
+                    notes_by_id,
+                    editorial_protected,
+                    context_report,
+                    evaluation_mode,
+                    state,
+                    stage,
                 )
-                notes = []
-                provider = "disabled"
-                context_report = dict(state="disabled", protected=[])
-                contextual_suggestions = []
-                editorial_protected = list(edit["protected"])
-                if state["options"]["send_text"]:
-                    from video_editor import contextual
-
-                    contextual_suggestions, editorial_protected, context_report = (
-                        contextual.plan(
-                            jobs,
-                            job_id,
-                            transcript,
-                            self.config_path,
-                            edit["protected"],
-                            stage,
-                        )
-                    )
-                    suggestions = classify(
-                        transcript,
-                        found,
-                        job["media"]["duration"],
-                        job["media"]["fps"],
-                        wav if wav.exists() else None,
-                        editorial_protected,
-                    )
-                    for item in contextual_suggestions:
-                        item["evaluation"] = dict(
-                            policy=POLICY_VERSION, editorial=item.pop("editorial")
-                        )
-                        suggestions.append(item)
-                # Cached summaries from explicit briefings are context only, never cut authority.
-                brief = jobs.path(job_id, "editorial/brief.json")
-                previous = (
-                    jobs.read(job_id, "editorial/brief.json")
-                    if brief.exists()
-                    else None
-                )
-                if previous and previous["transcript_hash"] == digest(transcript):
-                    summary = previous["summary"]
-                else:
-                    # Every sentence is represented; never pretend a sampled outline covers the whole argument.
-                    summary = "\n".join(
-                        f"{s['id']} ({s['start']:.2f}–{s['end']:.2f}): {s['text']}"
-                        for s in transcript["segments"]
-                    )
-                    jobs.write(
-                        job_id,
-                        "editorial/automatic_context.json",
-                        dict(transcript_hash=digest(transcript), text=summary),
-                    )
-                ambiguous = [
-                    s
-                    for s in suggestions
-                    if s["kind"] in ("retake", "false_start", "correction")
-                ]
-                if (
-                    state["options"]["send_text"]
-                    and ambiguous
-                    and len(summary) <= 120000
-                    and context_report["state"] != "complete"
-                ):
-                    for left in range(0, len(ambiguous), 20):
-                        batch = ambiguous[left : left + 20]
-                        packet = editorial_packet(transcript, batch, summary)
-                        cache = (
-                            "editorial/automatic/"
-                            + digest(
-                                dict(
-                                    prompt=packet,
-                                    policy=POLICY_VERSION,
-                                    provider=llm_client.cache_signature(
-                                        self.config_path
-                                    ),
-                                )
-                            )
-                            + ".json"
-                        )
-                        try:
-                            path = jobs.path(job_id, cache)
-                            result = (
-                                jobs.read(job_id, cache)
-                                if path.exists()
-                                else llm_client.generate(self.config_path, packet)
-                            )
-                            decisions = validate_editorial(result, batch, transcript)
-                            jobs.write(job_id, cache, result)
-                            notes.extend(decisions)
-                            provider = "complete"
-                        except Exception:
-                            provider = "unavailable_or_invalid"
-                            break
-                elif state["options"]["send_text"] and len(summary) > 120000:
-                    provider = "context_too_large_preserved"
-                notes_by_id = {n["suggestion_id"]: n for n in notes}
-                from video_editor.automatic_evaluation import local_decisions
-
-                local = local_decisions(transcript, suggestions)
-                if local:
-                    local_notes = validate_editorial(
-                        dict(decisions=local), suggestions, transcript
-                    )
-                    for note in local_notes:
-                        note["origin"] = "local"
-                        notes_by_id.setdefault(note["suggestion_id"], note)
-                    notes = list(notes_by_id.values())
-                human_gate = acceptance.gate(jobs)
-                stage("validating")
-
-                def allowed(kind):
-                    if kind == "contextual_restart":
-                        return evaluation_mode or human_gate.get("classes", {}).get(
-                            kind, {}
-                        ).get("enabled", False)
-                    return evaluation_mode or human_gate.get("classes", {}).get(
-                        kind, {}
-                    ).get("enabled", human_gate["enabled"])
-
-                visual_count = 0
-                visual_frame_cache = {}
-                for s in suggestions:
-                    if s["id"] in notes_by_id:
-                        s["evaluation"]["editorial"] = notes_by_id[s["id"]]
-                    if s["kind"] in NEW_CLASSES:
-                        decision = notes_by_id.get(s["id"], {})
-                        if s["kind"] == "contextual_restart":
-                            decision = s["evaluation"]["editorial"]
-                            notes_by_id[s["id"]] = decision
-                        s["evaluation"]["human_gate"] = (
-                            "evaluation_only"
-                            if evaluation_mode
-                            else human_gate["state"]
-                        )
-                        if s["kind"] == "adaptive_silence" and allowed(s["kind"]):
-                            proof = s["evidence"]
-                            evaluation = s["evaluation"]
-                            if (
-                                proof.get("native_clear")
-                                and proof.get("vad_clear")
-                                and proof.get("background_match")
-                                and not evaluation.get("expressive_pause")
-                                and not evaluation.get("rhythm_keep")
-                                and not evaluation.get("acoustic_context", {}).get(
-                                    "rising_intonation"
-                                )
-                            ):
-                                bounds = safe_bounds(
-                                    s,
-                                    transcript,
-                                    job["media"]["duration"],
-                                    job["media"]["fps"],
-                                    edit["protected"],
-                                )
-                                if bounds:
-                                    s.update(bounds, auto=True)
-                        if s["kind"] == "contextual_restart" and allowed(s["kind"]):
-                            removed_ids = set(s["removed_word_ids"])
-                            removed = [
-                                w
-                                for seg in transcript["segments"]
-                                for w in seg["words"]
-                                if w["id"] in removed_ids
-                            ]
-                            proposed = dict(
-                                s,
-                                start=max(0, removed[0]["start"] - 0.06),
-                                end=min(
-                                    job["media"]["duration"], removed[-1]["end"] + 0.06
-                                ),
-                            )
-                            bounds = safe_bounds(
-                                proposed,
-                                transcript,
-                                job["media"]["duration"],
-                                job["media"]["fps"],
-                                editorial_protected,
-                            )
-                            if bounds:
-                                s.update(bounds, auto=True)
-                            else:
-                                s["reason"] = (
-                                    "Limite de frame toca fala ou proteção editorial; preservado."
-                                )
-                        if s["kind"] != "contextual_restart" and (
-                            allowed(s["kind"])
-                            and decision.get("action") == "remove"
-                            and decision.get("replacement_proven")
-                        ):
-                            target = [
-                                x
-                                for x in transcript["segments"]
-                                if x["start"] == s["start"] and x["end"] == s["end"]
-                            ]
-                            if (
-                                len(target) == 1
-                                and target[0]["words"]
-                                and all(
-                                    w["probability"] >= 0.9 for w in target[0]["words"]
-                                )
-                                and tokens(
-                                    " ".join(w["text"] for w in target[0]["words"])
-                                )
-                                == tokens(target[0]["text"])
-                            ):
-                                proposed = dict(
-                                    s,
-                                    evidence=[target[0]["id"]],
-                                    start=max(0, target[0]["words"][0]["start"] - 0.06),
-                                    end=min(
-                                        job["media"]["duration"],
-                                        target[0]["words"][-1]["end"] + 0.06,
-                                    ),
-                                )
-                                bounds = safe_bounds(
-                                    proposed,
-                                    transcript,
-                                    job["media"]["duration"],
-                                    job["media"]["fps"],
-                                    editorial_protected,
-                                )
-                                if bounds:
-                                    s.update(bounds, auto=True)
-                            elif s.get("removed_word_ids"):
-                                words = {
-                                    w["id"]: w
-                                    for x in transcript["segments"]
-                                    for w in x["words"]
-                                }
-                                removed = [words[i] for i in s["removed_word_ids"]]
-                                if all(w["probability"] >= 0.9 for w in removed):
-                                    proposed = dict(
-                                        s,
-                                        evidence=s["removed_word_ids"],
-                                        start=max(0, removed[0]["start"] - 0.06),
-                                        end=min(
-                                            job["media"]["duration"],
-                                            removed[-1]["end"] + 0.06,
-                                        ),
-                                    )
-                                    bounds = safe_bounds(
-                                        proposed,
-                                        transcript,
-                                        job["media"]["duration"],
-                                        job["media"]["fps"],
-                                        editorial_protected,
-                                    )
-                                    if bounds:
-                                        s.update(bounds, auto=True)
-                    if s.get("auto"):
-                        try:
-                            refined, visual = refine_visual(
-                                jobs.validate(job_id),
-                                job["media"],
-                                s,
-                                transcript,
-                                editorial_protected,
-                                cache=visual_frame_cache,
-                            )
-                            s.update(start=refined["start"], end=refined["end"])
-                            visual_count += 1
-                        except (RuntimeError, subprocess.TimeoutExpired):
-                            visual = dict(state="unavailable")
-                        s["evaluation"]["visual"] = visual
-                        if visual.get("abrupt") or (
-                            s["kind"] in NEW_CLASSES and visual["state"] != "measured"
-                        ):
-                            s.update(
-                                auto=False,
-                                reason="Emenda visual abrupta; trecho preservado para revisão.",
-                            )
-                # Simulate the final joins: a replacement must still be present after all proposals.
-                for s in suggestions:
-                    if s.get("auto") and s["kind"] in (
-                        "retake",
-                        "false_start",
-                        "correction",
-                        "contextual_restart",
-                    ):
-                        replacements = notes_by_id[s["id"]]["replacement_segment_ids"]
-                        present = [
-                            x for x in transcript["segments"] if x["id"] in replacements
-                        ]
-                        word_ids = notes_by_id[s["id"]].get("replacement_word_ids", [])
-                        present.extend(
-                            w
-                            for x in transcript["segments"]
-                            for w in x["words"]
-                            if w["id"] in word_ids
-                        )
-                        if any(
-                            overlap(cut, replacement)
-                            for cut in edit["cuts"]
-                            for replacement in present
-                        ):
-                            s.update(
-                                auto=False,
-                                reason="A edição anterior já remove parte da tomada substituta; conteúdo preservado.",
-                            )
-                            continue
-                        if any(
-                            overlap(other, r)
-                            for r in present
-                            for other in suggestions
-                            if other["id"] != s["id"] and other.get("auto")
-                        ):
-                            s.update(
-                                auto=False,
-                                reason="A tomada substituta também seria removida; conteúdo preservado.",
-                            )
-                # No proposal may remove an editorially protected span, including
-                # local/mechanical cuts generated before the semantic map existed.
-                for s in suggestions:
-                    if s.get("auto") and any(
-                        overlap(s, p) for p in editorial_protected
-                    ):
-                        s.update(
-                            auto=False,
-                            reason="Proteção editorial ou humana; trecho preservado.",
-                        )
-                human_decisions = any(
-                    h["action"]
-                    in ("cut", "restore", "protect", "undo", "legacy_import")
-                    for h in edit["history"]
-                )
-                if human_decisions:
-                    for s in suggestions:
-                        if s.get("auto"):
-                            s.update(
-                                auto=False,
-                                reason="Decisões humanas preservadas; nenhuma reaplicação automática.",
-                            )
-                fixed_baseline = (
-                    edit["cuts"]
-                    if human_decisions
-                    else [
-                        c
-                        for c in edit["cuts"]
-                        if c["origin"] not in ("automatic", "mechanical")
-                    ]
-                )
-                sequence_audit = dict(state="not_requested", restored=[])
-                if context_report["state"] == "complete":
-                    from video_editor import contextual
-
-                    sequence_audit = contextual.audit(
-                        jobs,
-                        job_id,
-                        transcript,
-                        suggestions,
-                        fixed_baseline,
-                        self.config_path,
-                        context_report,
-                        stage,
-                    )
-                    if (
-                        sequence_audit["state"] == "complete"
-                        and sequence_audit["restored"]
-                    ):
-                        first_restored = sequence_audit["restored"]
-                        sequence_audit = contextual.audit(
-                            jobs,
-                            job_id,
-                            transcript,
-                            suggestions,
-                            fixed_baseline,
-                            self.config_path,
-                            context_report,
-                            stage,
-                        )
-                        sequence_audit["previously_restored"] = first_restored
-                        if (
-                            sequence_audit["state"] == "complete"
-                            and sequence_audit["restored"]
-                        ):
-                            for s in suggestions:
-                                if s["kind"] == "contextual_restart":
-                                    s.update(
-                                        auto=False,
-                                        reason="Conferência não estabilizou; reinício contextual preservado.",
-                                    )
-                            sequence_audit["state"] = "restored_to_local"
                 if state["options"]["send_text"]:
                     provider = (
                         "complete"
@@ -1126,211 +1412,26 @@ class Automatic:
                         else "unavailable_or_invalid"
                     )
                 timings["analysis"] = time.monotonic() - tick
-                with jobs.lock(job_id):
-                    jobs.validate(job_id)
-                    _, latest, _ = load_edit(jobs, job_id)
-                    require_revision(latest, revision)
-                    # Replace only unreviewed initial mechanical cuts. Human decisions always win.
-                    mechanical_ids = {
-                        c.get("suggestion_id")
-                        for c in latest["cuts"]
-                        if c["origin"] in ("mechanical", "automatic")
-                    }
-                    before = {
-                        k: copy.deepcopy(latest[k])
-                        for k in ("cuts", "markers", "protected")
-                    }
-                    human_edits = any(
-                        h["action"]
-                        in ("cut", "restore", "protect", "undo", "legacy_import")
-                        for h in latest["history"]
-                    )
-                    if not human_edits:
-                        latest["cuts"] = [
-                            c
-                            for c in latest["cuts"]
-                            if c["origin"] not in ("mechanical", "automatic")
-                        ]
-                    for s in suggestions:
-                        if (
-                            s.get("auto")
-                            and (
-                                s["id"] in mechanical_ids
-                                or (
-                                    s["kind"] in NEW_CLASSES
-                                    and allowed(s["kind"])
-                                    and not human_edits
-                                )
-                            )
-                            and not human_edits
-                            and not any(overlap(s, c) for c in latest["cuts"])
-                        ):
-                            latest["cuts"].append(
-                                dict(
-                                    start=s["start"],
-                                    end=s["end"],
-                                    origin="automatic",
-                                    suggestion_id=s["id"],
-                                    kind=s["kind"],
-                                    experimental=evaluation_mode,
-                                )
-                            )
-                    if latest["cuts"] != before["cuts"]:
-                        latest["undo"] = (latest["undo"] + [before])[-100:]
-                        latest["revision"] += 1
-                        latest["history"].append(
-                            dict(
-                                action="automatic_clean",
-                                at=storage.now(),
-                                policy=POLICY_VERSION,
-                            )
-                        )
-                    timeline = build_timeline(
-                        job["media"]["duration"], latest["cuts"], job["media"]["fps"]
-                    )
-                    jobs.write(job_id, "edit.json", latest)
-                    jobs.write(job_id, "suggestions.json", suggestions)
-                    revision = latest["revision"]
-                    report = dict(
-                        schema=1,
-                        policy=POLICY_VERSION,
-                        policy_hash=self.policy_hash,
-                        revision=revision,
-                        transcript_hash=digest(transcript),
-                        provider=provider,
-                        applied=len(latest["cuts"]),
-                        uncertain=sum(not s["auto"] for s in suggestions),
-                        source_seconds=job["media"]["duration"],
-                        output_seconds=timeline["duration"],
-                        removed_seconds=job["media"]["duration"] - timeline["duration"],
-                        human_validation=human_gate["state"],
-                        suggestions=suggestions,
-                        notes=list(notes_by_id.values()),
-                        mode=state["options"].get("mode", "standard"),
-                        background_profile=profile,
-                        contextual=context_report,
-                        sequence_audit=sequence_audit,
-                        contextual_refinement=refinement,
-                        coherence="strict_replacements_preserve_original_order",
-                        performance=dict(
-                            preparation=job.get("timings"),
-                            asr=transcript.get("actual_config"),
-                        ),
-                    )
-                    applied = []
-                    for cut in latest["cuts"]:
-                        suggestion = next(
-                            (
-                                s
-                                for s in suggestions
-                                if s["id"] == cut.get("suggestion_id")
-                            ),
-                            None,
-                        )
-                        if not suggestion or cut["origin"] != "automatic":
-                            continue
-                        start, end = build_timeline(
-                            job["media"]["duration"], [cut], job["media"]["fps"]
-                        )["cuts"][0]
-                        words = [
-                            w for seg in transcript["segments"] for w in seg["words"]
-                        ]
-                        applied.append(
-                            dict(
-                                id=suggestion["id"],
-                                kind=suggestion["kind"],
-                                start=start,
-                                end=end,
-                                join_output_seconds=source_to_output(timeline, start),
-                                reason=suggestion["reason"],
-                                before=" ".join(
-                                    w["text"]
-                                    for w in [w for w in words if w["end"] <= start][
-                                        -8:
-                                    ]
-                                ),
-                                after=" ".join(
-                                    w["text"]
-                                    for w in [w for w in words if w["start"] >= end][:8]
-                                ),
-                                replacement=suggestion["evaluation"].get(
-                                    "editorial", {}
-                                ),
-                                intact=[start, end]
-                                == build_timeline(
-                                    job["media"]["duration"],
-                                    [suggestion],
-                                    job["media"]["fps"],
-                                )["cuts"][0],
-                            )
-                        )
-                    report["applied_cuts"] = applied
-                    report["result"] = "cuts_applied" if applied else "no_safe_cuts"
-                    report["message"] = (
-                        "Edição experimental pronta para avaliação."
-                        if applied and evaluation_mode
-                        else (
-                            "Cortes aplicados."
-                            if applied
-                            else "Nenhum corte seguro encontrado"
-                        )
-                    )
-                    if state["options"]["send_text"] and provider != "complete":
-                        report["message"] = (
-                            "Assistência editorial indisponível; limpeza local concluída. "
-                            + report["message"]
-                        )
-                    report["contextual_applied"] = sum(
-                        c["kind"] == "contextual_restart" for c in applied
-                    )
-                    report["contextual_result"] = (
-                        "not_requested"
-                        if not state["options"]["send_text"]
-                        else "not_available"
-                        if provider != "complete"
-                        else "cuts_applied"
-                        if report["contextual_applied"]
-                        else "no_safe_restarts"
-                    )
-                    if report["contextual_result"] == "no_safe_restarts":
-                        report["message"] += (
-                            " Nenhum reinício contextual seguro encontrado."
-                        )
-                    report["editorial_delivery"] = (
-                        "context_checked" if provider == "complete" else "local_cleanup"
-                    )
-                    jobs.write(job_id, "automatic_report.json", report)
-                    jobs.write(
-                        job_id,
-                        "automatic/checkpoint.json",
-                        dict(
-                            policy_hash=self.policy_hash,
-                            input_signature=state.get("input_signature"),
-                            revision=revision,
-                            edit_hash=digest(latest),
-                            transcript_hash=digest(transcript),
-                            report_hash=digest(report),
-                        ),
-                    )
-                stage("analyzing", applied_revision=revision)
-            if state["options"]["export"]:
-                stage("exporting")
-                tick = time.monotonic()
-                item = next(
-                    (
-                        e
-                        for e in self.exports.list(job_id)
-                        if e["state"] == "complete" and e["status"] == "current"
-                    ),
-                    None,
+                revision = self._apply_cuts_and_report(
+                    job_id,
+                    job,
+                    transcript,
+                    revision,
+                    suggestions,
+                    notes_by_id,
+                    human_gate,
+                    allowed,
+                    provider,
+                    profile,
+                    context_report,
+                    sequence_audit,
+                    refinement,
+                    state,
+                    evaluation_mode,
                 )
-                if item:
-                    stage("exporting", render_id=item["render_id"], reused_export=True)
-                else:
-                    item = self.exports.request(job_id, revision, enqueue=False)
-                    stage("exporting", render_id=item["render_id"], reused_export=False)
-                    self.exports.execute(job_id, item["render_id"])
-                timings["export"] = time.monotonic() - tick
+                stage("analyzing", applied_revision=revision)
+
+            self._export_if_requested(job_id, revision, state, stage, timings)
             timings["total"] = time.monotonic() - started
             stage("complete", completed_at=storage.now())
         except Exception as error:
