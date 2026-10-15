@@ -74,6 +74,8 @@ class Pipeline:
             suggestions = apply_policy(transcript, find_candidates(transcript), info['duration'], info['fps'])
             suggestions += activity.silence_candidates(transcript, silences, info['duration'])
             suggestions += activity.adaptive_for_job(jobs,job_id,transcript,info['duration'])
+            from video_editor.channel_profile import detect_speech_gaps
+            suggestions += detect_speech_gaps(transcript, info['duration'])
             # Silence bounds are also validated after alignment, against all words.
             from video_editor.automatic import safe_bounds
             for s in suggestions:

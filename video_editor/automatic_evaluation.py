@@ -135,12 +135,16 @@ def local_decisions(transcript, candidates):
         words = {w["id"]: w for s in segments for w in s["words"]}
         removed_words = [words[i] for i in candidate.get("removed_word_ids", []) if i in words]
         if is_intra:
-            if len(removed_words) < 2 or any(w["probability"] < 0.9 for w in removed_words):
+            probs = [w["probability"] for w in removed_words]
+            if len(removed_words) < 2 or sum(probs) / len(probs) < 0.65 or min(probs) < 0.25:
                 continue
             rem_tokens = tokens(" ".join(w["text"] for w in removed_words))
-            if any(t in ("nao", "nunca", "jamais", "sem", "nem") or any(c.isdigit() for c in t) for t in rem_tokens):
+            if any(t in ("nunca", "jamais", "sem", "nem") or any(c.isdigit() for c in t) for t in rem_tokens):
                 continue
             replacements = candidate.get("replacement_word_ids", [])
+            rep_tokens = tokens(" ".join(words[wid]["text"] for wid in replacements if wid in words))
+            if "nao" in rem_tokens and "nao" not in rep_tokens:
+                continue
             decisions.append(
                 dict(
                     suggestion_id=candidate["id"],
@@ -179,7 +183,10 @@ def local_decisions(transcript, candidates):
             continue
         if not removed_words:
             removed_words = [w for s in removed for w in s["words"]]
-        if not removed_words or any(w["probability"] < 0.9 for w in removed_words):
+        if not removed_words:
+            continue
+        p_vals = [w["probability"] for w in removed_words]
+        if sum(p_vals) / len(p_vals) < 0.65 or min(p_vals) < 0.25:
             continue
         replacements = candidate.get("replacement_word_ids", [])
         target = next((s for s in segments if s["start"] >= candidate["end"]), None)

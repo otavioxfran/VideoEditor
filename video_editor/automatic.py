@@ -7,6 +7,7 @@ import time
 import re
 from pathlib import Path
 import wave
+import math
 import numpy as np
 
 from video_editor import storage, media, activity, acceptance, contextual
@@ -44,18 +45,21 @@ def overlap(a, b):
 def safe_bounds(candidate, transcript, duration, fps, protected=()):
     """Check *final* frame-aligned boundaries, including words without timestamps."""
     start, end = build_timeline(duration, [candidate], fps)["cuts"][0]
-    evidence = candidate.get("removed_word_ids", candidate.get("evidence", []))
-    evidence = set(evidence) if isinstance(evidence, list) else set()
-    # Evidence includes the replacement take too. Only the original requested
-    # removal may be touched; frame expansion must protect retained evidence.
-    target = {
-        item["id"]
-        for segment in transcript["segments"]
-        for item in [segment, *segment["words"]]
-        if item["id"] in evidence
-        and item["start"] >= candidate["start"]
-        and item["end"] <= candidate["end"]
-    }
+    if candidate.get("removed_word_ids"):
+        target = set(candidate["removed_word_ids"])
+    else:
+        evidence = candidate.get("evidence", [])
+        evidence = set(evidence) if isinstance(evidence, list) else set()
+        # Evidence includes the replacement take too. Only the original requested
+        # removal may be touched; frame expansion must protect retained evidence.
+        target = {
+            item["id"]
+            for segment in transcript["segments"]
+            for item in [segment, *segment["words"]]
+            if item["id"] in evidence
+            and item["start"] >= candidate["start"]
+            and item["end"] <= candidate["end"]
+        }
     span = dict(start=start, end=end)
     for segment in transcript["segments"]:
         for word in segment["words"]:
@@ -277,14 +281,18 @@ def classify(transcript, suggestions, duration, fps, wav=None, protected=()):
             preceding = " ".join(w["text"] for w in left[-12:])
             continuation = " ".join(w["text"] for w in right[:12])
             sentence = re.split(r"[.!?…]", preceding.rstrip(".!?…"))[-1]
+            pause_dur = candidate["end"] - candidate["start"]
             expressive = (
-                not previous
-                or not following
-                or previous["text"].rstrip().endswith(("?", "!", "...", "…"))
-                or (len(tokens(sentence)) <= 4)
-                or any(any(c.isdigit() for c in t) for t in tokens(preceding)[-6:])
-                or " ".join(tokens(continuation)).startswith(
-                    ("mas ", "porem ", "so que ", "por exemplo ")
+                pause_dur <= 2.0
+                and (
+                    not previous
+                    or not following
+                    or previous["text"].rstrip().endswith(("?", "!", "...", "…"))
+                    or (len(tokens(sentence)) <= 4)
+                    or any(any(c.isdigit() for c in t) for t in tokens(preceding)[-6:])
+                    or " ".join(tokens(continuation)).startswith(
+                        ("mas ", "porem ", "so que ", "por exemplo ")
+                    )
                 )
             )
             features = (
@@ -709,6 +717,8 @@ class Automatic:
             found += activity.adaptive_for_job(
                 jobs, job_id, transcript, job["media"]["duration"]
             )
+            from video_editor.channel_profile import detect_speech_gaps
+            found += detect_speech_gaps(transcript, job["media"]["duration"])
         profile = dict(state="not_available")
         if wav.exists() and job.get("render_audio"):
             proposals, profile = analyze_noise_profile(
@@ -857,11 +867,19 @@ class Automatic:
         stage("validating")
 
         def allowed(kind):
+            if evaluation_mode:
+                return True
+            from video_editor.channel_profile import load_profile
+            prof = load_profile()
+            if kind in ("retake", "false_start") and prof.get("auto_cut_retakes", True):
+                return True
+            if kind == "adaptive_silence" and prof.get("auto_cut_silence", True):
+                return True
             if kind == "contextual_restart":
-                return evaluation_mode or human_gate.get("classes", {}).get(
+                return human_gate.get("classes", {}).get(
                     kind, {}
                 ).get("enabled", False)
-            return evaluation_mode or human_gate.get("classes", {}).get(
+            return human_gate.get("classes", {}).get(
                 kind, {}
             ).get("enabled", human_gate["enabled"])
 
@@ -975,16 +993,22 @@ class Automatic:
                             for x in transcript["segments"]
                             for w in x["words"]
                         }
-                        removed = [words[i] for i in s["removed_word_ids"]]
-                        if all(w["probability"] >= 0.9 for w in removed):
+                        removed = [words[i] for i in s["removed_word_ids"] if i in words]
+                        if removed:
+                            all_words = sorted([w for x in transcript["segments"] for w in x["words"]], key=lambda w: w["start"])
+                            first_idx = next((i for i, w in enumerate(all_words) if w["id"] == removed[0]["id"]), None)
+                            last_idx = next((i for i, w in enumerate(all_words) if w["id"] == removed[-1]["id"]), None)
+                            prev_end = all_words[first_idx - 1]["end"] if first_idx is not None and first_idx > 0 else 0.0
+                            next_start = all_words[last_idx + 1]["start"] if last_idx is not None and last_idx + 1 < len(all_words) else job["media"]["duration"]
+                            fps = job["media"]["fps"]
+                            st = math.ceil(max(prev_end, removed[0]["start"] - 0.04) * fps) / fps
+                            en = math.floor(min(next_start, removed[-1]["end"] + 0.04) * fps) / fps
                             proposed = dict(
                                 s,
                                 evidence=s["removed_word_ids"],
-                                start=max(0, removed[0]["start"] - 0.06),
-                                end=min(
-                                    job["media"]["duration"],
-                                    removed[-1]["end"] + 0.06,
-                                ),
+                                removed_word_ids=s["removed_word_ids"],
+                                start=st,
+                                end=en,
                             )
                             bounds = safe_bounds(
                                 proposed,
@@ -1177,6 +1201,7 @@ class Automatic:
                     s.get("auto")
                     and (
                         s["id"] in mechanical_ids
+                        or s["id"].startswith("gap-")
                         or (
                             s["kind"] in NEW_CLASSES
                             and allowed(s["kind"])

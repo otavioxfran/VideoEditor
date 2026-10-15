@@ -96,6 +96,11 @@ def mutate(jobs, job_id, request):
                     edit['cuts'] = subtract(edit['cuts'], start, end)
                     if action == 'protect':
                         edit['protected'].append(dict(start=start, end=end))
+                try:
+                    from video_editor.channel_profile import record_feedback
+                    record_feedback(action, dict(start=start, end=end, suggestion_id=sid))
+                except Exception:
+                    pass
         if action != 'undo':
             edit['undo'] = (edit['undo'] + [before])[-100:]
         # Validate before the single atomic commit, including edits that remove all content.
