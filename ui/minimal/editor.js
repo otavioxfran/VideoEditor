@@ -9,7 +9,7 @@ const classNames={retake:'reinícios',false_start:'tentativas abandonadas',corre
 const player=new Player($('video'),$('seek'),$('clock'));
 let current=null,busy=false,polling=false,editorial=null,editorialSignature='',automaticSignature='',mediaIdentity='';
 let deliveryIdentity='',deliveryCurrent=false;
-let deliveryReport=null,deliveryCutSignature='';
+let deliveryReport=null,deliveryCutSignature='',prolixityData=null;
 function message(text){$('message').textContent=text;}
 const productivity=setupProductivity($('productivity'),base,()=>current,message);
 $('productivity-panel').addEventListener('toggle',()=>{if($('productivity-panel').open)action(()=>productivity.refresh());});
@@ -66,7 +66,7 @@ function render(){player.setTimeline(current.timeline);$('duration').textContent
   for(const s of current.suggestions){const row=element('div',undefined,'item');const applied=current.edit.cuts.some(c=>c.suggestion_id===s.id);row.append(element('span',applied?'Aplicado':s.auto?'Automático restaurado':'Revisar','badge'),element('p',`${time(s.start)} → ${time(s.end)} · ${s.reason}`));const controls=element('div',undefined,'toolbar');controls.append(button('Ouvir com contexto',()=>review(s.start,s.end)),button('Aplicar corte',()=>edit({action:'cut',suggestion_id:s.id})),button('Restaurar',()=>edit({action:'restore',suggestion_id:s.id})),button('Proteger',()=>edit({action:'protect',suggestion_id:s.id})));row.append(controls);$('cuts').append(row);}
   if(!current.suggestions.length)$('cuts').append(element('p','Nenhuma sugestão mecânica. Cortes manuais continuam disponíveis.'));
   $('markers').replaceChildren();for(const marker of current.markers){const row=element('div',undefined,'item');row.append(element('p',`Raw ${time(marker.source_time)} · virtual ${time(marker.output_time)} · ${marker.label}`),button('Ouvir',()=>review(marker.source_time,marker.source_time+1)),button('Excluir',()=>edit({action:'delete_marker',marker_id:marker.id})));$('markers').append(row);}
-  $('download-prompt').href=base+'/editorial/prompt';enable();
+  $('download-prompt').href=base+'/editorial/prompt';enable();renderProlixity();
 }
 async function loadExports(){const values=await api(base+'/exports');
   const completed=values.find(item=>item.state==='complete'&&item.status==='current');deliveryCurrent=!!completed;
@@ -78,7 +78,7 @@ async function refresh(){if(polling)return;polling=true;try{const info=await api
     $('evaluation-parent').hidden=!info.evaluation_parent;if(info.evaluation_parent)$('evaluation-parent').href='/editor.html?job_id='+encodeURIComponent(info.evaluation_parent.job_id);
     if(info.preview&&mediaIdentity!==info.preview.identity){mediaIdentity=info.preview.identity;$('video').src=base+'/media?preview='+encodeURIComponent(mediaIdentity);}
     if(!info.legacy)await loadAutomatic();
-    await loadExports();if(info.state==='ready'){const data=await api(base+'/edit');if(!current||(!busy&&(current.edit.revision!==data.edit.revision||JSON.stringify(current.suggestions)!==JSON.stringify(data.suggestions)))){const first=!current;current=data;render();if(first){player.setVirtual(true);$('mode').textContent='Ver original';}}if($('editorial-panel').open)await loadEditorial();}
+    await loadExports();if(info.state==='ready'){const data=await api(base+'/edit');if(!current||(!busy&&(current.edit.revision!==data.edit.revision||JSON.stringify(current.suggestions)!==JSON.stringify(data.suggestions)))){const first=!current;current=data;render();if(first){player.setVirtual(true);$('mode').textContent='Ver original';if($('prolixity-panel').open)action(loadProlixity);}}if($('editorial-panel').open)await loadEditorial();}
     if(current&&$('productivity-panel').open)await productivity.refresh();
   }catch(error){message(error.message);}finally{polling=false;}}
 async function action(callback){try{await callback();}catch(error){message(error.message);}}
@@ -123,5 +123,56 @@ async function loadEditorial(){editorial=await api(base+'/editorial');const sign
   $('brief').append(element('h3','Claims'));for(const claim of brief.claims){const row=element('div',undefined,'item');row.append(element('p',`${claim.status} · ${claim.text} · ${contentState(claim)}`),element('p',`Trecho: ${claim.quote}`));const references=current.transcript.segments.filter(s=>claim.segment_ids.includes(s.id));if(references.length)row.append(button('Ouvir referência',()=>review(references[0].start,references.at(-1).end)));const search=element('a','Pesquisar fonte');search.href='https://www.google.com/search?q='+encodeURIComponent(claim.text);search.target='_blank';search.rel='noopener noreferrer';row.append(search);
     const url=element('input');url.placeholder='URL da fonte';url.setAttribute('aria-label','URL da fonte '+claim.id);const excerpt=element('textarea');excerpt.placeholder='Trecho da evidência (manual)';excerpt.setAttribute('aria-label','Evidência '+claim.id);const select=element('select');select.setAttribute('aria-label','Estado '+claim.id);for(const status of ['NEEDS_VERIFICATION','SUPPORTED','CONTRADICTED','INCONCLUSIVE','NOT_CHECKABLE']){const option=element('option',status);option.value=status;select.append(option);}select.value=claim.status;const label=element('label','Confirmei a relação entre fonte e claim ');const confirm=element('input');confirm.type='checkbox';label.append(confirm);row.append(url,excerpt,select,label,button('Registrar evidência',async()=>{await api(base+'/editorial/evidence','POST',{expected_revision:brief.revision,claim_id:claim.id,status:select.value,url:url.value,excerpt:excerpt.value,human_confirmed:confirm.checked});await loadEditorial();}));for(const evidence of claim.evidence)row.append(element('p',`${evidence.origin}: ${evidence.url} · ${evidence.excerpt}`));$('brief').append(row);}
 }
+async function loadProlixity(){
+  if(!current)return;
+  $('prolixity-status').textContent='Analisando roteiro e ritmo...';
+  try{
+    const data=await api(base+'/editorial/anti-prolixity');
+    prolixityData=data.issues||[];
+    $('prolixity-badge').textContent=prolixityData.length?`(${prolixityData.length} alertas)`:'(0 alertas)';
+    $('prolixity-status').textContent=prolixityData.length?`${prolixityData.length} trechos prolixos identificados`:'Ritmo excelente! Nenhum trecho prolixo detectado.';
+    renderProlixity();
+  }catch(err){$('prolixity-status').textContent='Erro ao analisar: '+err.message;}
+}
+function renderProlixity(){
+  if(!current||!$('prolixity-list'))return;
+  $('prolixity-list').replaceChildren();
+  if(!prolixityData||!prolixityData.length){
+    $('prolixity-list').append(element('p',prolixityData===null?'Clique em "Analisar Ritmo & Roteiro" para verificar trechos arrastados.':'Nenhum trecho prolixo detectado. O roteiro está conciso e direto.'));
+    return;
+  }
+  for(const issue of prolixityData){
+    const row=element('div',undefined,'item');
+    const dur=issue.end-issue.start;
+    const cutOverlap=current.timeline.cuts.reduce((sum,[a,b])=>sum+Math.max(0,Math.min(b,issue.end)-Math.max(a,issue.start)),0);
+    const isCut=dur>0&&cutOverlap>=dur*0.85;
+    const badge=element('span',isCut?'Cortado':`~${issue.saved_seconds}s de gordura`,'badge');
+    badge.style.background=isCut?'#244b2d':'#592828';
+    badge.style.color=isCut?'#98f3ac':'#ffb5b5';
+    badge.style.fontWeight='600';
+    badge.style.marginRight='8px';
+
+    const headerRow=element('div',undefined,'toolbar');
+    headerRow.append(badge,element('h3',issue.title));
+    row.append(
+      headerRow,
+      element('p',`${time(issue.start)} → ${time(issue.end)} · Economia estimada: ~${issue.saved_seconds}s`),
+      element('p',issue.issue),
+      element('p',`💡 Recomendação: ${issue.recommendation}`),
+      element('p',`« ${issue.preview_quote} »`)
+    );
+    const toolbar=element('div',undefined,'toolbar');
+    toolbar.append(button('▶ Ouvir trecho',()=>review(issue.start,issue.end)));
+    if(isCut){
+      toolbar.append(button('↩ Restaurar trecho',()=>edit({action:'restore',start:issue.start,end:issue.end})));
+    }else{
+      toolbar.append(button('✂ Cortar trecho prolixo',()=>edit({action:'cut',start:issue.start,end:issue.end})));
+    }
+    row.append(toolbar);
+    $('prolixity-list').append(row);
+  }
+}
+$('analyze-prolixity').onclick=()=>action(loadProlixity);
+$('prolixity-panel').addEventListener('toggle',()=>{if($('prolixity-panel').open&&!prolixityData&&current)action(loadProlixity);});
 api('/api/editorial/settings').then(settings=>{$('evaluation-consent').checked=settings.enabled&&settings.text_consent;}).catch(()=>{});
 if(!jobId){message('Abra um job pela filmoteca.');}else{$('video').src=base+'/media';refresh();setInterval(refresh,1200);}

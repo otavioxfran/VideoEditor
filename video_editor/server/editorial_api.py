@@ -134,4 +134,12 @@ def router(jobs, worker, config_path):
             raise ValueError('Claim inexistente.')
         return {'url': 'https://www.google.com/search?q=' + quote(claim['text'])}
 
+    @api.get('/anti-prolixity')
+    def get_anti_prolixity(job_id: str):
+        current = view(jobs, job_id)
+        from pathlib import Path
+        from video_editor.editorial.anti_prolixity import analyze_transcript
+        issues = analyze_transcript(current['transcript'], Path(config_path) if config_path else None)
+        return dict(issues=issues, count=len(issues))
+
     return api
