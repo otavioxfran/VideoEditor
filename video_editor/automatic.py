@@ -303,7 +303,7 @@ def classify(transcript, suggestions, duration, fps, wav=None, protected=()):
             candidate["evaluation"].update(
                 expressive_pause=expressive, acoustic_context=features
             )
-            if expressive or features.get("rising_intonation"):
+            if expressive or (pause_dur <= 2.0 and features.get("rising_intonation")):
                 candidate.update(
                     auto=False,
                     reason="Pausa possivelmente expressiva; preservada para manter seu ritmo.",
@@ -907,8 +907,11 @@ class Automatic:
                         and proof.get("background_match")
                         and not evaluation.get("expressive_pause")
                         and not evaluation.get("rhythm_keep")
-                        and not evaluation.get("acoustic_context", {}).get(
-                            "rising_intonation"
+                        and not (
+                            (s["end"] - s["start"] <= 2.0)
+                            and evaluation.get("acoustic_context", {}).get(
+                                "rising_intonation"
+                            )
                         )
                     ):
                         bounds = safe_bounds(

@@ -117,3 +117,17 @@ def test_anti_prolixity_analyzer_detects_lecture_and_tangents(benchmark_transcri
     assert news is not None, "Must detect news reading tangent"
     assert news["saved_seconds"] >= 30.0
     assert "lagoinha" in news["title"].lower() or "not" in news["title"].lower()
+
+
+def test_empty_chair_and_long_absence_never_classified_as_expressive(benchmark_transcript):
+    """A 24s pause where creator leaves the chair cannot be preserved as expressive, even with rising pitch."""
+    from video_editor.channel_profile import detect_speech_gaps
+    from video_editor.automatic import classify
+
+    gaps = detect_speech_gaps(benchmark_transcript, 599.4)
+    classified = classify(benchmark_transcript, gaps, 599.4, 30.0)
+    gap_chair = next((c for c in classified if c["start"] <= 65.5 and c["end"] >= 88.0), None)
+    assert gap_chair is not None, "24s gap where creator left the chair must be present"
+    assert gap_chair["auto"] is True, f"Empty chair gap must be auto=True, got {gap_chair.get('auto')}"
+    assert gap_chair["end"] - gap_chair["start"] >= 23.0
+
