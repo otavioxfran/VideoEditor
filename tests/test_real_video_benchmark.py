@@ -15,7 +15,7 @@ from video_editor.cuts import find_candidates, tokens
 from video_editor.timeline import build_timeline
 from video_editor.automatic import overlap, safe_bounds
 
-DATA_PATH = Path(__file__).parent / "data" / "otavio_benchmark_transcript.json"
+DATA_PATH = Path(__file__).parent / "data" / "sample_benchmark_transcript.json"
 
 
 @pytest.fixture

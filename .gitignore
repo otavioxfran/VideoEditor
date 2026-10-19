@@ -13,14 +13,22 @@ config/asr_calibration.local.json
 venv/
 env/
 ENV/
+.coverage
+htmlcov/
 
 # Large media & datasets
 *.mp4
 *.wav
+*.mov
+*.mkv
+*.srt
+videos/
 jobs/
 editor_memory/
 scratch/
+scratch_*
 
 # OS artifacts
 .DS_Store
 Thumbs.db
+

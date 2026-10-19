@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "channel": "OTÁVIO",
+  "channel": "DEFAULT_CREATOR",
   "cadence_pause_seconds": 0.55,
-  "min_silence_gap": 0.8,
+  "min_silence_gap": 1.05,
   "max_expressive_pause": 1.8,
   "noise_floor_db": -53.6,
   "speech_margin_lead": 0.22,
@@ -10,7 +10,260 @@
   "min_word_prob": 0.45,
   "auto_cut_silence": true,
   "auto_cut_retakes": true,
-  "feedback_count": 0,
-  "restored_intervals": [],
-  "manual_cuts": []
+  "feedback_count": 48,
+  "restored_intervals": [
+    {
+      "start": 4.0,
+      "end": 8.0,
+      "duration": 4.0,
+      "reason": ""
+    },
+    {
+      "start": 1.0,
+      "end": 2.0,
+      "duration": 1.0,
+      "reason": ""
+    },
+    {
+      "start": 5.0,
+      "end": 6.0,
+      "duration": 1.0,
+      "reason": ""
+    },
+    {
+      "start": 3.0,
+      "end": 4.0,
+      "duration": 1.0,
+      "reason": ""
+    },
+    {
+      "start": 3.0,
+      "end": 12.0,
+      "duration": 9.0,
+      "reason": ""
+    },
+    {
+      "start": 4.0,
+      "end": 8.0,
+      "duration": 4.0,
+      "reason": ""
+    },
+    {
+      "start": 1.0,
+      "end": 2.0,
+      "duration": 1.0,
+      "reason": ""
+    },
+    {
+      "start": 5.0,
+      "end": 6.0,
+      "duration": 1.0,
+      "reason": ""
+    },
+    {
+      "start": 3.0,
+      "end": 4.0,
+      "duration": 1.0,
+      "reason": ""
+    },
+    {
+      "start": 3.0,
+      "end": 12.0,
+      "duration": 9.0,
+      "reason": ""
+    }
+  ],
+  "manual_cuts": [
+    {
+      "start": 3.0,
+      "end": 8.0,
+      "duration": 5.0
+    },
+    {
+      "start": 3.0,
+      "end": 8.0,
+      "duration": 5.0
+    },
+    {
+      "start": 0.2,
+      "end": 2.2,
+      "duration": 2.0
+    },
+    {
+      "start": 6.2,
+      "end": 8.2,
+      "duration": 2.0
+    },
+    {
+      "start": 3.0,
+      "end": 8.0,
+      "duration": 5.0
+    },
+    {
+      "start": 3.0,
+      "end": 8.0,
+      "duration": 5.0
+    },
+    {
+      "start": 1.0,
+      "end": 2.0,
+      "duration": 1.0
+    },
+    {
+      "start": 1.0,
+      "end": 2.0,
+      "duration": 1.0
+    },
+    {
+      "start": 1.0,
+      "end": 2.0,
+      "duration": 1.0
+    },
+    {
+      "start": 1.0,
+      "end": 2.0,
+      "duration": 1.0
+    },
+    {
+      "start": 0.2,
+      "end": 0.267,
+      "duration": 0.067
+    },
+    {
+      "start": 0.7,
+      "end": 0.767,
+      "duration": 0.067
+    },
+    {
+      "start": 1.2,
+      "end": 1.267,
+      "duration": 0.067
+    },
+    {
+      "start": 1.7,
+      "end": 1.767,
+      "duration": 0.067
+    },
+    {
+      "start": 2.2,
+      "end": 2.267,
+      "duration": 0.067
+    },
+    {
+      "start": 2.7,
+      "end": 2.767,
+      "duration": 0.067
+    },
+    {
+      "start": 3.2,
+      "end": 3.267,
+      "duration": 0.067
+    },
+    {
+      "start": 3.7,
+      "end": 3.767,
+      "duration": 0.067
+    },
+    {
+      "start": 3.0,
+      "end": 8.0,
+      "duration": 5.0
+    },
+    {
+      "start": 3.0,
+      "end": 8.0,
+      "duration": 5.0
+    },
+    {
+      "start": 3.0,
+      "end": 8.0,
+      "duration": 5.0
+    },
+    {
+      "start": 0.2,
+      "end": 2.2,
+      "duration": 2.0
+    },
+    {
+      "start": 6.2,
+      "end": 8.2,
+      "duration": 2.0
+    },
+    {
+      "start": 3.0,
+      "end": 8.0,
+      "duration": 5.0
+    },
+    {
+      "start": 3.0,
+      "end": 8.0,
+      "duration": 5.0
+    },
+    {
+      "start": 1.0,
+      "end": 2.0,
+      "duration": 1.0
+    },
+    {
+      "start": 1.0,
+      "end": 2.0,
+      "duration": 1.0
+    },
+    {
+      "start": 1.0,
+      "end": 2.0,
+      "duration": 1.0
+    },
+    {
+      "start": 1.0,
+      "end": 2.0,
+      "duration": 1.0
+    },
+    {
+      "start": 0.2,
+      "end": 0.267,
+      "duration": 0.067
+    },
+    {
+      "start": 0.7,
+      "end": 0.767,
+      "duration": 0.067
+    },
+    {
+      "start": 1.2,
+      "end": 1.267,
+      "duration": 0.067
+    },
+    {
+      "start": 1.7,
+      "end": 1.767,
+      "duration": 0.067
+    },
+    {
+      "start": 2.2,
+      "end": 2.267,
+      "duration": 0.067
+    },
+    {
+      "start": 2.7,
+      "end": 2.767,
+      "duration": 0.067
+    },
+    {
+      "start": 3.2,
+      "end": 3.267,
+      "duration": 0.067
+    },
+    {
+      "start": 3.7,
+      "end": 3.767,
+      "duration": 0.067
+    },
+    {
+      "start": 3.0,
+      "end": 8.0,
+      "duration": 5.0
+    }
+  ],
+  "protected_phrases": []
 }
