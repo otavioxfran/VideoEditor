@@ -43,7 +43,7 @@ class Jobs:
 
     def path(self, job_id, relative):
         directory = self.directory(job_id)
-        # A raw registered outside D:/Videos receives the same write protection.
+        # A raw registered outside the source folder receives the same write protection.
         return destination(directory / relative, directory, self.protected_sources())
 
     def lock(self, job_id):

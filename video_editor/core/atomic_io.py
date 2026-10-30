@@ -4,7 +4,7 @@ video_editor.core.atomic_io
 Atomic, crash-safe, write-guarded I/O operations.
 
 Guarantees:
-1. Security: Every write path passes assert_safe_write_path (never writes to D:\\Videos).
+1. Security: Every write path passes assert_safe_write_path (never writes to the source folder).
 2. Atomicity: Writes first to a hidden temporary file in the same directory, flushes, fsyncs,
    closes, and renames with os.replace.
 3. Resilience: If an error or power loss occurs mid-write, the target file is never truncated

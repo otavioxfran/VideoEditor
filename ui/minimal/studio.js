@@ -12,6 +12,7 @@ import {
 } from "./ui.js";
 
 const $ = (id) => document.getElementById(id);
+let sourceDir = "";
 const PROCESSING = new Set([
   "created",
   "queued",
@@ -208,7 +209,7 @@ function renderJobs(allJobs) {
     box.append(
       element(
         "p",
-        "Escolha uma gravação em D:\\Videos. O raw fica intocado; o estúdio cria um job separado.",
+        `Escolha uma gravação em ${sourceDir || "sua pasta de vídeos"}. O raw fica intocado; o estúdio cria um job separado.`,
         "hint"
       )
     );
@@ -244,6 +245,8 @@ async function refresh() {
     if ([...select.options].some((option) => option.value === selected)) {
       select.value = selected;
     }
+    sourceDir = library.source_dir || "";
+    if (sourceDir && $("source-dir")) $("source-dir").textContent = sourceDir;
     renderJobs(library.jobs || []);
   } catch (error) {
     showMessage(error.message, "error");

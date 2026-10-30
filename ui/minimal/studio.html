@@ -103,7 +103,7 @@
             <div class="form-grid">
               <label class="field">
                 <span class="field-label">Caminho completo</span>
-                <input class="input" id="path" placeholder="D:\Videos\video.mp4" spellcheck="false">
+                <input class="input" id="path" placeholder="C:\Users\voce\Videos\video.mp4" spellcheck="false">
               </label>
               <label class="field">
                 <span class="field-label">Dispositivo</span>
@@ -158,7 +158,7 @@
     <div class="dialog-body settings-stack">
       <section class="settings-section">
         <h3>Transcrição</h3>
-        <p class="hint">O modelo padrão é <span class="mono">large-v3-turbo</span>, local. Pesos ficam em <span class="mono">D:\HuggingFace</span>.</p>
+        <p class="hint">O modelo padrão é <span class="mono">large-v3-turbo</span>, local. Os pesos são baixados uma vez e ficam no cache do Hugging Face (<span class="mono">HF_HOME</span>).</p>
         <div class="provider-status">
           <span class="badge success">Local</span>
           <span>Whisper + VAD no seu PC</span>
@@ -198,7 +198,7 @@
 
       <section class="settings-section">
         <h3>Caminhos</h3>
-        <p class="hint">Raws em <span class="mono">D:\Videos</span>; jobs em <span class="mono">jobs\</span>. A fonte é somente leitura.</p>
+        <p class="hint">Raws em <span class="mono" id="source-dir">pasta de vídeos</span>; jobs em <span class="mono">jobs\</span>. A fonte é somente leitura.</p>
       </section>
     </div>
     <div class="dialog-actions">

@@ -1,8 +1,8 @@
 @echo off
 cd /d "%~dp0"
-rem Raw recordings live here (read-only). Define SOURCE_VIDEOS_DIR beforehand to use another folder.
-if not defined SOURCE_VIDEOS_DIR set "SOURCE_VIDEOS_DIR=D:\Videos"
-rem Whisper weights live on D: so the system SSD does not fill up.
-if not defined HF_HOME set "HF_HOME=D:\HuggingFace"
+rem Personal paths go in start-studio.local.cmd (not versioned); see start-studio.local.example.cmd.
+if exist "start-studio.local.cmd" call "start-studio.local.cmd"
+rem Raw recordings are read-only. Default: the Windows Videos folder.
+if not defined SOURCE_VIDEOS_DIR set "SOURCE_VIDEOS_DIR=%USERPROFILE%\Videos"
 python cli.py studio
 pause

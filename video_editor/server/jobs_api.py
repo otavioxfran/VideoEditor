@@ -133,7 +133,7 @@ def router(jobs, worker, pipeline, exports, automatic=None):
             best['export'] = None if best.get('legacy') else latest_export(best['job_id'])
             result.append(best)
         result.sort(key=lambda item: item.get('created_at') or '', reverse=True)
-        return dict(sources=jobs.sources(), jobs=result)
+        return dict(sources=jobs.sources(), source_dir=str(jobs.source_dir), jobs=result)
 
     @api.get('/jobs')
     def list_jobs():

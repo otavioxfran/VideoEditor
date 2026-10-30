@@ -34,3 +34,8 @@ scratch_*
 .DS_Store
 Thumbs.db
 .claude/
+
+# Personal channel notes and research artifacts: kept locally, never published.
+PERSONA.md
+private/
+start-studio.local.cmd

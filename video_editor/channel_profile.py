@@ -13,7 +13,7 @@ from video_editor.settings import BASE_DIR
 
 DEFAULT_PROFILE = {
     "version": 1,
-    "channel": "OTÁVIO",
+    "channel": "Meu canal",
     "cadence_pause_seconds": 0.55,
     "min_silence_gap": 0.8,
     "max_expressive_pause": 1.8,

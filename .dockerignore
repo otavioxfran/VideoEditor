@@ -19,3 +19,6 @@ scratch/
 scratch_*
 *.local.json
 .env
+private/
+PERSONA.md
+.claude/

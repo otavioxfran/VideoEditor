@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "video-editor"
-version = "1.0.0"
-description = "Local, text-based rough-cut video editor for essay and commentary channels"
+version = "1.1.0"
+description = "Local rough-cut editor for talking-head videos: removes silences, stumbles and repeated takes, leaves doubtful cuts for review"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [
-    { name = "VideoEditor" }
+    { name = "otavioxfran" }
 ]
 dependencies = [
     "faster-whisper==1.2.1",
@@ -20,6 +20,11 @@ dependencies = [
     "numpy==2.4.6",
     "opencv-python-headless>=4.8",
 ]
+
+[project.urls]
+Homepage = "https://github.com/otavioxfran/VideoEditor"
+Issues = "https://github.com/otavioxfran/VideoEditor/issues"
+Changelog = "https://github.com/otavioxfran/VideoEditor/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = [

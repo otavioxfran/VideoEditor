@@ -1,4 +1,8 @@
-"""Automated quality benchmark and self-learning tests using real recording data."""
+"""Automated quality benchmark and self-learning tests.
+
+The fixture keeps the timings of a real 10-minute recording; its content words were replaced
+by pseudo-words (the same word always maps to the same pseudo-word, so retakes still repeat).
+"""
 
 import json
 from pathlib import Path
