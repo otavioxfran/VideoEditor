@@ -150,3 +150,44 @@ def test_mono_phase_cancellation_does_not_authorize_native_silence(tmp_path):
     assert result and result[0]['vad_clear']
     assert result[0]['peak_db']==-120
     assert not result[0]['strict_clear']
+
+
+def test_encoder_sets_bounded_constant_quality():
+    from video_editor.export.renderer import _encoder, max_bitrate
+    hd60 = dict(width=1920, height=1080, fps=60)
+    nvenc = _encoder('h264_nvenc', DEFAULT_CONFIG, hd60)
+    assert nvenc[nvenc.index('-cq') + 1] == '21'
+    assert nvenc[nvenc.index('-maxrate') + 1] == '20000000'
+    assert '-pix_fmt' not in nvenc  # CUDA frames from hardware decode go straight in
+    x264 = _encoder('libx264', DEFAULT_CONFIG, hd60)
+    assert x264[x264.index('-crf') + 1] == '20' and x264[x264.index('-pix_fmt') + 1] == 'yuv420p'
+    # The cap follows pixel rate, within bounds; missing legacy dimensions use the reference.
+    assert max_bitrate(DEFAULT_CONFIG, dict(width=1920, height=1080, fps=30)) == 10_000_000
+    assert max_bitrate(DEFAULT_CONFIG, dict(width=3840, height=2160, fps=60)) == 80_000_000
+    assert max_bitrate(DEFAULT_CONFIG, dict(width=640, height=360, fps=30)) == 6_000_000
+    assert max_bitrate(DEFAULT_CONFIG, dict(fps=30)) == 20_000_000
+
+
+def test_punch_in_export_keeps_size_duration_and_sync(jobs, ready, pulse_video):
+    job = ready('pulses.mp4', duration=6, segments=[dict(start=p, end=p+.12, text=f'Pulso {i}',
+               words=[dict(word=f'Pulso {i}', start=p, end=p+.12)]) for i, p in enumerate([.5, 2.5, 5])])
+    jid = job['job_id']
+    jobs.update(jid, media=dict(job['media'], width=160, height=90))
+    from video_editor.editing import mutate
+    mutate(jobs, jid, dict(expected_revision=0, action='cut', start=2.4, end=2.7))  # removes speech
+    worker = Worker()
+    exports = Exports(jobs, worker, config=dict(DEFAULT_CONFIG, video_codec='libx264',
+                                                punch_in=dict(enabled=True, scale=1.2)))
+    item = exports.request(jid, 1)
+    worker.queue.join()
+    worker.close()
+    exported = exports.get(jid, item['render_id'])
+    assert exported['state'] == 'complete' and exported['punch_in_changes'] == 1
+    graph = jobs.path(jid, f"exports/{item['render_id']}/filtergraph.txt").read_text(encoding='utf-8')
+    assert graph.count('crop=') == 1 and 'scale=160:90' in graph
+    output = jobs.path(jid, f"exports/{item['render_id']}/video.mp4")
+    info = media.probe(output)
+    assert (info['width'], info['height']) == (160, 90)
+    assert info['duration'] == pytest.approx(5.7, abs=1/30 * 2)
+    flashes, sounds = _signals(output, output.parent)
+    assert flashes == pytest.approx([.5, 4.7], abs=1/30) and sounds == pytest.approx(flashes, abs=1/30)

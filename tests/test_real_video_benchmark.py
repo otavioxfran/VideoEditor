@@ -100,25 +100,6 @@ def test_channel_profile_self_learning_from_studio_actions(tmp_path, monkeypatch
     assert len(updated2["manual_cuts"]) == 1
 
 
-def test_anti_prolixity_analyzer_detects_lecture_and_tangents(benchmark_transcript):
-    """The editorial advisor identifies narrative drag, academic lectures, and news tangents."""
-    from video_editor.editorial.anti_prolixity import analyze_transcript
-    issues = analyze_transcript(benchmark_transcript)
-    assert len(issues) >= 2, f"Expected at least 2 prolixity issues, got {len(issues)}"
-
-    # 1. Churn rate lecture mode detection
-    lecture = next((i for i in issues if i["type"] == "lecture_mode"), None)
-    assert lecture is not None, "Must detect lecture mode explanation of churn"
-    assert lecture["saved_seconds"] >= 30.0
-    assert "churn" in lecture["title"].lower()
-
-    # 2. News/teleprompter tangent
-    news = next((i for i in issues if i["type"] == "news_tangent"), None)
-    assert news is not None, "Must detect news reading tangent"
-    assert news["saved_seconds"] >= 30.0
-    assert "lagoinha" in news["title"].lower() or "not" in news["title"].lower()
-
-
 def test_empty_chair_and_long_absence_never_classified_as_expressive(benchmark_transcript):
     """A 24s pause where creator leaves the chair cannot be preserved as expressive, even with rising pitch."""
     from video_editor.channel_profile import detect_speech_gaps

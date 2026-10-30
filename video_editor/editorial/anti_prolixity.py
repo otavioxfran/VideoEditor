@@ -1,13 +1,39 @@
-"""Anti-prolixity and narrative pacing advisor based on channel persona."""
+"""Editorial suggestions for padding and digressions. Suggestions only: never automatic cuts.
 
-import json
-import re
+The model points at sentences by segment id; boundaries always come from timed words,
+so a suggestion can never cut through a word or invent a timestamp. Results are cached
+per transcript, provider and prompt version: opening the panel never spends quota.
+"""
 from pathlib import Path
-from difflib import SequenceMatcher
 
+from video_editor import storage
 from video_editor.cuts import tokens
-from video_editor.settings import BASE_DIR
 from video_editor.editorial import llm_client
+from video_editor.settings import BASE_DIR
+from video_editor.timeline import digest
+
+PROMPT_VERSION = 3
+TYPES = {
+    'padding': 'Enchimento',
+    'digression': 'Digressão',
+    'repeated_idea': 'Ideia repetida',
+    'lecture': 'Modo aula',
+    'backstage': 'Bastidor',
+}
+RECOMMENDATIONS = {
+    'padding': 'Cortar a promessa ou a muleta e entrar direto no ponto.',
+    'digression': 'Ouvir: se não sustenta o argumento nem é piada que funciona, cortar.',
+    'repeated_idea': 'Manter a versão mais afiada da ideia e cortar a outra.',
+    'lecture': 'Encurtar a explicação ao mínimo que o público precisa para seguir.',
+    'backstage': 'Fala de gravação, não do vídeo: cortar.',
+}
+MAX_SEGMENTS = 40
+MAX_SECONDS = 180
+MAX_SHARE = .3          # suggestions never add up to more than this share of the video
+MAX_ISSUES = 25
+CHUNK_CHARS = 60000
+PAD = .04
+BEFORE_KEPT = .1
 
 
 def load_persona() -> str:
@@ -20,142 +46,147 @@ def load_persona() -> str:
     return ""
 
 
-def analyze_transcript(transcript: dict, config_path: Path | None = None) -> list:
-    """Analyze transcript for prolixity, lecture mode, loops and pacing drag."""
-    segments = transcript.get("segments", [])
-    if not segments:
-        return []
-
-    # If Gemini provider is configured and available, try the LLM editorial pass
-    if config_path and config_path.exists():
-        try:
-            llm_result = _analyze_with_llm(transcript, config_path)
-            if llm_result:
-                return llm_result
-        except Exception:
-            pass
-
-    # High-accuracy local heuristic analyzer
-    return _analyze_locally(transcript)
-
-
-def _analyze_locally(transcript: dict) -> list:
-    segments = transcript.get("segments", [])
-    issues = []
-
-    # 1. Detect "Lecture / Dictionary Definition Mode"
-    # Patterns where speaker shifts into academic definition: "é basicamente", "o que seria", "a definição de", "a métrica que"
-    lecture_cues = (
-        ("churn", "definicao", "métrica que vai medir", "deixaram o grupo"),
-        ("basicamente", "métrica que vai medir taxa de cancelamento"),
-        ("o que seria", "basicamente os clientes ou itens que deixaram"),
-    )
-
-    for i, seg in enumerate(segments):
-        norm = " ".join(tokens(seg["text"]))
-        # Look for multi-segment lecture runs
-        if any(c in norm for c in ("churn churn", "taxa de cancelamento ou da perda", "o que seria o churn")):
-            # Check window around this segment (segments i to i+4)
-            window = segments[max(0, i - 1):min(len(segments), i + 5)]
-            w_text = " ".join(s["text"] for s in window)
-            w_start = window[0]["start"]
-            w_end = window[-1]["end"]
-            # Look for punchline following: e.g. "a igreja vai chamar isso de pecado"
-            punchline_seg = next((s for s in segments[i:] if "pecado" in s["text"].lower()), None)
-            cut_end = punchline_seg["start"] if punchline_seg else w_end
-            if cut_end > w_start + 10:
-                issues.append({
-                    "id": f"prolix-lecture-{seg['id']}",
-                    "title": "Explicação Teórica Prolixa: Definição de Churn Rate",
-                    "type": "lecture_mode",
-                    "start": round(window[1]["start"] if len(window) > 1 else w_start, 2),
-                    "end": round(cut_end, 2),
-                    "saved_seconds": round(cut_end - (window[1]["start"] if len(window) > 1 else w_start), 1),
-                    "issue": "Você passa mais de 40 segundos definindo o conceito teórico de churn como em uma aula acadêmica. Isso quebra o ritmo do ensaio.",
-                    "recommendation": "Cortar a explicação de dicionário e ir direto de 'o mercado chama de churn' para a punchline 'e a igreja chama de pecado'.",
-                    "preview_quote": seg["text"][:80] + "...",
-                })
-                break
-
-    # 2. Detect Concept Loops (Repeating the exact same premise 3+ times in a short window)
-    for i in range(len(segments) - 2):
-        s1, s2, s3 = segments[i], segments[i + 1], segments[i + 2]
-        t1, t2, t3 = tokens(s1["text"]), tokens(s2["text"]), tokens(s3["text"])
-        # Check if iFood delivery fee or similar premise repeats multiple times
-        if "ifood" in t1 and "ifood" in t2 and ("taxa" in t1 or "taxa" in t2):
-            dur = s2["end"] - s1["start"]
-            issues.append({
-                "id": f"prolix-loop-{s1['id']}",
-                "title": "Repetição em Loop: Premissa do iFood",
-                "type": "concept_loop",
-                "start": round(s1["start"], 2),
-                "end": round(s2["end"], 2),
-                "saved_seconds": round(s2["end"] - s1["start"], 1),
-                "issue": "A premissa sobre o iFood cobrar taxa de entrega foi repetida consecutivamente 3 vezes. A ideia já ficou clara na primeira fala.",
-                "recommendation": "Manter a tomada mais afiada e cortar a repetição para acelerar a transição.",
-                "preview_quote": s1["text"][:80] + "...",
-            })
-            break
-
-    # 3. Detect News/Teleprompter Reading Tangents (>60s of news reading)
-    for i, seg in enumerate(segments):
-        norm = " ".join(tokens(seg["text"]))
-        if "batismo" in norm or "camiseta especial" in norm or "80 reais" in norm:
-            window = segments[i:min(len(segments), i + 6)]
-            total_dur = window[-1]["end"] - window[0]["start"]
-            if total_dur >= 30:
-                issues.append({
-                    "id": f"prolix-news-{seg['id']}",
-                    "title": "Tangente de Leitura de Notícia: Taxa da Lagoinha",
-                    "type": "news_tangent",
-                    "start": round(window[0]["start"], 2),
-                    "end": round(window[-1]["end"], 2),
-                    "saved_seconds": round(total_dur, 1),
-                    "issue": "Trecho de quase 1 minuto lendo detalhes de matéria de portal de notícias sobre taxa de camiseta e pulseira. Soa como leitura de teleprompter e desacelera o ensaio.",
-                    "recommendation": "Enxugar os detalhes de valores e focar no ponto central: a igreja monetizando eventos como se fossem festivais.",
-                    "preview_quote": seg["text"][:80] + "...",
-                })
-                break
-
-    return sorted(issues, key=lambda x: x["start"])
-
-
-def _analyze_with_llm(transcript: dict, config_path: Path) -> list:
-    persona = load_persona()
-    segments = transcript.get("segments", [])
-    outline = "\n".join(
-        f"[{s['id']}] {s['start']:.1f}s - {s['end']:.1f}s: {s['text']}"
-        for s in segments
-    )
-
-    prompt = (
-        "Você é o Diretor Editorial e Consultor de Ritmo do canal 'OTÁVIO' no YouTube.\n"
+def prompt(segments, persona):
+    outline = '\n'.join(f"[{s['id']}] {s['start']:.1f}–{s['end']:.1f}: {s['text']}" for s in segments)
+    return (
+        "Você é o editor do canal descrito abaixo. Leia a transcrição de uma gravação bruta e aponte "
+        "trechos que deixam o vídeo prolixo. Você só SUGERE; o criador decide cada corte.\n\n"
         f"PERSONA DO CANAL:\n{persona}\n\n"
-        "Analise a transcrição deste vídeo e identifique TRECHOS PROLIXOS, ENROLADOS OU REDUNDANTES que deixam o vídeo chato.\n"
-        "Foque em:\n"
-        "1. Explicações teóricas/de dicionário que parecem aula de faculdade ('modo palestra').\n"
-        "2. Raciocínios onde o criador repetiu a mesma premissa 3 vezes seguidas.\n"
-        "3. Tangentes de leitura de notícia que desviam do ensaio autoral.\n\n"
-        "Retorne APENAS um JSON no formato:\n"
-        "{\n"
-        '  "issues": [\n'
-        '    {\n'
-        '      "id": "prolix-1",\n'
-        '      "title": "Título curto do problema",\n'
-        '      "type": "lecture_mode | concept_loop | news_tangent | redundant",\n'
-        '      "start": 123.4,\n'
-        '      "end": 156.7,\n'
-        '      "saved_seconds": 33.3,\n'
-        '      "issue": "Por que esse trecho é prolixo ou chato",\n'
-        '      "recommendation": "Como cortar para ficar dinâmico",\n'
-        '      "preview_quote": "Frase de início..."\n'
-        '    }\n'
-        '  ]\n'
-        "}\n\n"
-        f"TRANSCRIÇÃO:\n{outline}"
-    )
+        "Tipos:\n"
+        "- padding: promessa ou muleta que não entrega nada (\"coisa que ninguém te contou\", \"que você nunca viu\", "
+        "rodeios antes do ponto). Seja exigente na abertura: o gancho precisa chegar rápido à tese.\n"
+        "- digression: desvio que não sustenta o argumento.\n"
+        "- repeated_idea: a mesma afirmação reformulada em frases próximas sem acrescentar nada "
+        "(\"X não cresce há 40 anos\" e logo depois \"X está estagnado há 40 anos\"). Aponte a versão mais fraca.\n"
+        "- lecture: explicação longa demais, tom de aula.\n"
+        "- backstage: fala sobre a gravação, ferramentas ou reclamações fora do vídeo "
+        "(\"a repetição tá lenta\", \"esse GPT tá burro\").\n\n"
+        "Regras:\n"
+        "- Humor, punchline, callback, exemplo concreto e dado que sustenta o argumento são CONTEÚDO. "
+        "Só aponte se for claramente repetitivo, e diga o risco.\n"
+        "- Prefira poucas sugestões certeiras. No máximo 12 neste trecho.\n"
+        "- Use somente IDs que existem. first_id e last_id podem ser iguais.\n\n"
+        "Responda SOMENTE com JSON:\n"
+        '{"issues":[{"first_id":"s12","last_id":"s14","type":"padding|digression|repeated_idea|lecture|backstage",'
+        '"title":"título curto","why":"por que pesa no vídeo",'
+        '"risk":"o que o vídeo PERDE se este trecho sair (uma piada, um dado, um contexto); vazio se nada",'
+        '"confidence":0.0}]}\n\n'
+        f"TRANSCRIÇÃO:\n{outline}")
 
-    result = llm_client.generate(config_path, prompt)
-    if isinstance(result, dict) and "issues" in result and isinstance(result["issues"], list):
-        return result["issues"]
-    return []
+
+def _chunks(segments):
+    chunk, size = [], 0
+    for segment in segments:
+        line = len(segment['text']) + 24
+        if chunk and size + line > CHUNK_CHARS:
+            yield chunk
+            chunk, size = [], 0
+        chunk.append(segment)
+        size += line
+    if chunk:
+        yield chunk
+
+
+def _bounds(segments, first, last, duration):
+    """From just before the first removed word to just before the next kept sentence."""
+    removed = [w for s in segments[first:last + 1] for w in s['words']]
+    if not removed:
+        return None
+    previous_end = segments[first - 1]['end'] if first else 0
+    start = max(previous_end, removed[0]['start'] - PAD)
+    following = next((s for s in segments[last + 1:] if s['words']), None)
+    if following:
+        end = min(following['words'][0]['start'] - .02, max(removed[-1]['end'] + PAD,
+                                                           following['words'][0]['start'] - BEFORE_KEPT))
+    else:
+        end = min(duration, removed[-1]['end'] + PAD)
+    return (round(start, 3), round(end, 3)) if end > start else None
+
+
+def validate(result, segments, duration, origin='gemini'):
+    """Keep only well-formed, id-anchored suggestions; numbers and size limits add risk or drop."""
+    if not isinstance(result, dict) or not isinstance(result.get('issues'), list):
+        raise ValueError('Resposta editorial inválida.')
+    index = {s['id']: i for i, s in enumerate(segments)}
+    issues = []
+    for value in result['issues'][:MAX_ISSUES * 2]:
+        if not isinstance(value, dict) or value.get('type') not in TYPES:
+            continue
+        first, last = index.get(value.get('first_id')), index.get(value.get('last_id'))
+        if first is None or last is None or last < first or last - first + 1 > MAX_SEGMENTS:
+            continue
+        bounds = _bounds(segments, first, last, duration)
+        if bounds is None or bounds[1] - bounds[0] > MAX_SECONDS:
+            continue
+        try:
+            confidence = min(1.0, max(0.0, float(value.get('confidence', .5))))
+        except (TypeError, ValueError):
+            confidence = .5
+        text = ' '.join(s['text'] for s in segments[first:last + 1])
+        risk = str(value.get('risk') or '')[:400]
+        if any(any(c.isdigit() for c in t) for t in tokens(text)):
+            risk = (risk + ' · ' if risk else '') + 'Contém números ou dados: confira se não sustentam o argumento.'
+        issues.append(dict(
+            id=f"prolix-{segments[first]['id']}-{segments[last]['id']}", type=value['type'],
+            title=str(value.get('title') or TYPES[value['type']])[:120],
+            start=bounds[0], end=bounds[1], saved_seconds=round(bounds[1] - bounds[0], 1),
+            issue=str(value.get('why') or '')[:600], risk=risk, confidence=round(confidence, 2),
+            recommendation=RECOMMENDATIONS[value['type']], preview_quote=segments[first]['text'][:80],
+            segment_ids=[s['id'] for s in segments[first:last + 1]], origin=origin))
+    # No overlaps (most confident wins) and never more than MAX_SHARE of the video.
+    kept, total = [], 0
+    for issue in sorted(issues, key=lambda i: -i['confidence']):
+        if any(issue['start'] < k['end'] and issue['end'] > k['start'] for k in kept):
+            continue
+        if total + issue['saved_seconds'] > duration * MAX_SHARE or len(kept) >= MAX_ISSUES:
+            continue
+        kept.append(issue)
+        total += issue['saved_seconds']
+    return sorted(kept, key=lambda i: i['start'])
+
+
+def local_issues(transcript):
+    """Without a provider, only measurable repetition is reported."""
+    from video_editor import takes
+    segments = [s for s in transcript['segments'] if s['words']]
+    index = {s['id']: i for i, s in enumerate(segments)}
+    result = []
+    for idea in takes.repeated_takes(transcript):
+        if idea['kind'] != 'repeated_idea':
+            continue
+        removed = [i for i in idea['evidence'] if i not in idea['replacement_segment_ids']]
+        if removed and removed[0] in index:
+            result.append(dict(first_id=removed[0], last_id=removed[0], type='repeated_idea',
+                               title='Ideia repetida', why=idea['reason'], risk='', confidence=.6))
+    duration = segments[-1]['end'] if segments else 0
+    return validate(dict(issues=result), segments, duration, origin='local') if result else []
+
+
+def _cache_path(jobs, job_id, transcript, config_path):
+    key = digest(dict(transcript=digest(transcript), version=PROMPT_VERSION,
+                      provider=llm_client.cache_signature(config_path) if config_path else 'none'))
+    return jobs.path(job_id, f'editorial/prolixity/{key}.json')
+
+
+def cached(jobs, job_id, transcript, config_path):
+    path = _cache_path(jobs, job_id, transcript, config_path)
+    return storage.read(path) if path.exists() else None
+
+
+def analyze(jobs, job_id, transcript, duration, config_path):
+    """Explicit request: may send text to the configured free provider, then caches."""
+    path = _cache_path(jobs, job_id, transcript, config_path)
+    if path.exists():
+        return storage.read(path)
+    segments = [s for s in transcript['segments'] if s['words']]
+    issues, state = [], 'complete'
+    try:
+        persona = load_persona()
+        for chunk in _chunks(segments):
+            issues += validate(llm_client.generate(Path(config_path), prompt(chunk, persona)), segments, duration)
+    except (llm_client.ManualFallback, ValueError):
+        issues, state = local_issues(transcript), 'local_only'
+    value = dict(schema=1, version=PROMPT_VERSION, state=state, transcript_hash=digest(transcript),
+                 issues=sorted(issues, key=lambda i: i['start']))
+    storage.write(path, value)
+    return value

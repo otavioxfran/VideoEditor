@@ -13,11 +13,17 @@ class Exports:
         self.jobs, self.worker, self.render_function = jobs, worker, render_function
         self.config = dict(config or DEFAULT_CONFIG)
 
+    def current_config(self):
+        # Punch-in is a creator preference: read live, and part of the export identity,
+        # so toggling it marks earlier exports stale.
+        from video_editor import framing
+        return dict(self.config, punch_in=framing.settings()) if 'punch_in' not in self.config else dict(self.config)
+
     def identity(self, job_id):
         job, edit, transcript = load_edit(self.jobs, job_id)
         self.jobs.validate(job_id)
         timeline = build_timeline(job['media']['duration'], edit['cuts'], job['media'].get('fps'))
-        return export_identity(job, transcript, timeline, self.config)
+        return export_identity(job, transcript, timeline, self.current_config())
 
     def request(self, job_id, revision, enqueue=True):
         jobs = self.jobs
@@ -29,13 +35,14 @@ class Exports:
             if not timeline['keeps']:
                 raise ValueError('Não há conteúdo mantido para exportar.')
             render_id = uuid4().hex
+            config = self.current_config()
             snapshot = dict(schema=1, job_id=job_id, render_id=render_id, revision=revision,
                             created_at=storage.now(), source=job['source'], media=job['media'],
-                            transcript=transcript, timeline=timeline, config=dict(self.config))
+                            transcript=transcript, timeline=timeline, config=config)
             snapshot['audio_source']=job.get('render_audio')
             snapshot['mode']=job.get('editing_mode','standard')
             snapshot['protected_sources'] = [j['source']['path'] for j in jobs.list() if 'source' in j]
-            snapshot['identity'] = export_identity(job, transcript, timeline, self.config)
+            snapshot['identity'] = export_identity(job, transcript, timeline, config)
             prefix = f'exports/{render_id}'
             jobs.write(job_id, prefix + '/snapshot.json', snapshot)
             metadata = dict(render_id=render_id, state='queued', created_at=snapshot['created_at'],

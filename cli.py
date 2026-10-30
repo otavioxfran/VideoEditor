@@ -27,10 +27,10 @@ def main():
     studio.add_argument('--no-browser', action='store_true')
     sub.add_parser('list-videos')
     download = sub.add_parser('download-model', help='Baixa somente pesos gratuitos do Whisper, sem enviar mídia')
-    download.add_argument('--model',default='small',choices=['tiny','base','small','medium','large-v3'])
+    download.add_argument('--model',default='large-v3-turbo',choices=['tiny','base','small','medium','large-v3-turbo','large-v3'])
     process = sub.add_parser('process')
     process.add_argument('video', help='Caminho explícito da gravação MP4, MOV ou MKV')
-    process.add_argument('--model', default='small', choices=['tiny', 'base', 'small', 'medium', 'large-v3'])
+    process.add_argument('--model', default='large-v3-turbo', choices=['tiny', 'base', 'small', 'medium', 'large-v3-turbo', 'large-v3'])
     process.add_argument('--device', default='cuda', choices=['cuda', 'cpu'])
     process.add_argument('--compute-type', default='int8_float16', choices=['int8_float16', 'int8', 'float16', 'float32'])
     process.add_argument('--render-now', action='store_true')
@@ -46,6 +46,9 @@ def main():
     export = sub.add_parser('export')
     export.add_argument('job_id')
     export.add_argument('--revision', type=int, required=True)
+    report = sub.add_parser('report', help='Métricas de naturalidade da edição atual, somente leitura')
+    report.add_argument('job_id')
+    report.add_argument('--json', action='store_true')
     args = parser.parse_args()
     jobs, worker = app.state.jobs, app.state.worker
     if args.command == 'studio':
@@ -56,6 +59,12 @@ def main():
     elif args.command == 'download-model':
         from faster_whisper.utils import download_model
         print(download_model(args.model))
+    elif args.command == 'report':
+        import json
+        from video_editor import report as edit_report
+        # Read-only: safe while the Studio is running, so no runtime lock.
+        value = edit_report.build(jobs, args.job_id, app.state.exports)
+        print(json.dumps(value, indent=2, ensure_ascii=False) if args.json else edit_report.text(value))
     elif args.command == 'migrate':
         print(jobs.migrate(args.job_id)['job_id'])
     elif args.command == 'export':
@@ -88,10 +97,12 @@ def main():
         if args.send_text and not args.automatic:parser.error('--send-text exige --automatic')
         config = PrepareConfig(model=args.model, device=args.device, compute_type=args.compute_type)
         with jobs.runtime_lock():
-            if args.automatic:
+            if args.automatic and config.model == 'small':
+                # ASR batching was calibrated for the small model only.
                 from video_editor.performance import selected_batch
                 from video_editor.settings import BASE_DIR
                 config.batch_size=selected_batch(BASE_DIR/'config/asr_calibration.local.json')
+            if args.automatic:
                 config.refine_uncertain=True
             job = jobs.create(Path(args.video).resolve(), config.model_dump(), allow_external=True)
             if args.automatic:

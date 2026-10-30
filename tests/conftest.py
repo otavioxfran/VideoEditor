@@ -35,6 +35,12 @@ def ready(jobs):
 
 
 @pytest.fixture(autouse=True)
+def isolated_channel_profile(tmp_path, monkeypatch):
+    # Studio edits learn into the profile; tests must never train the real one.
+    monkeypatch.setenv('CHANNEL_PROFILE_PATH', str(tmp_path / 'channel_profile.local.json'))
+
+
+@pytest.fixture(autouse=True)
 def cleanup_whisper():
     yield
     try:

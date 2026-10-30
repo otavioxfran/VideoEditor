@@ -136,10 +136,23 @@ def router(jobs, worker, config_path):
 
     @api.get('/anti-prolixity')
     def get_anti_prolixity(job_id: str):
+        # Reads only: no provider call and no write.
+        from video_editor.editorial import anti_prolixity
         current = view(jobs, job_id)
-        from pathlib import Path
-        from video_editor.editorial.anti_prolixity import analyze_transcript
-        issues = analyze_transcript(current['transcript'], Path(config_path) if config_path else None)
-        return dict(issues=issues, count=len(issues))
+        value = anti_prolixity.cached(jobs, job_id, current['transcript'], config_path)
+        if value is None:
+            return dict(state='not_analyzed', issues=[], count=0)
+        return dict(value, count=len(value['issues']))
+
+    @api.post('/anti-prolixity')
+    def analyze_anti_prolixity(job_id: str):
+        from video_editor.editorial import anti_prolixity
+        jobs.validate(job_id)
+        current = view(jobs, job_id)
+        # No job lock around the provider call: editing stays available meanwhile, and
+        # the cache is an atomic write keyed by transcript.
+        value = anti_prolixity.analyze(jobs, job_id, current['transcript'],
+                                       current['job']['media']['duration'], config_path)
+        return dict(value, count=len(value['issues']))
 
     return api

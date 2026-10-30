@@ -25,11 +25,41 @@ def load_edit(jobs, job_id):
     return job, edit, transcript
 
 
+DECISION_ACTIONS = {'cut': 'applied', 'restore': 'kept', 'protect': 'protected'}
+
+
+def decisions(edit):
+    """Latest human decision per suggestion, replaying history the way undo unwinds it."""
+    # Every committed non-undo action pushes one undo entry and undo pops one, so the
+    # surviving history is a stack; restore leaves no trace in the cuts, only here.
+    stack = []
+    for entry in edit.get('history', []):
+        if entry.get('action') == 'undo':
+            if stack:
+                stack.pop()
+        else:
+            stack.append(entry)
+    result = {}
+    for entry in stack:
+        sid, action = entry.get('suggestion_id'), entry.get('action')
+        if sid and action in DECISION_ACTIONS:
+            result[sid] = DECISION_ACTIONS[action]
+    # A suggestion cut by the automatic pass or a range edit is applied even without a request.
+    for cut in edit.get('cuts', []):
+        if cut.get('suggestion_id'):
+            result.setdefault(cut['suggestion_id'], 'applied')
+    return result
+
+
 def view(jobs, job_id):
     job, edit, transcript = load_edit(jobs, job_id)
     timeline = build_timeline(job['media']['duration'], edit['cuts'], job['media'].get('fps'))
+    # The preview applies the same punch-in plan the export will render.
+    from video_editor import framing
+    for keep, scale in zip(timeline['keeps'], framing.plan(timeline, transcript, framing.settings())):
+        keep['scale'] = scale
     return dict(job=job, edit=edit, transcript=transcript, timeline=timeline,
-                suggestions=jobs.read(job_id, 'suggestions.json'),
+                suggestions=jobs.read(job_id, 'suggestions.json'), decisions=decisions(edit),
                 markers=[dict(m, output_time=source_to_output(timeline, m['source_time'])) for m in edit['markers']])
 
 
@@ -53,7 +83,8 @@ def mutate(jobs, job_id, request):
         require_revision(edit, request['expected_revision'])
         duration = job['media']['duration']
         action = request['action']
-        before = {key: copy.deepcopy(edit[key]) for key in ('cuts', 'markers', 'protected')}
+        feedback = []
+        before ={key: copy.deepcopy(edit[key]) for key in ('cuts', 'markers', 'protected')}
         if action == 'undo':
             if not edit['undo']:
                 raise ValueError("Nenhuma ação para desfazer.")
@@ -96,11 +127,7 @@ def mutate(jobs, job_id, request):
                     edit['cuts'] = subtract(edit['cuts'], start, end)
                     if action == 'protect':
                         edit['protected'].append(dict(start=start, end=end))
-                try:
-                    from video_editor.channel_profile import record_feedback
-                    record_feedback(action, dict(start=start, end=end, suggestion_id=sid))
-                except Exception:
-                    pass
+                feedback.append(dict(start=start, end=end, suggestion_id=sid))
         if action != 'undo':
             edit['undo'] = (edit['undo'] + [before])[-100:]
         # Validate before the single atomic commit, including edits that remove all content.
@@ -108,4 +135,11 @@ def mutate(jobs, job_id, request):
         edit['revision'] += 1
         edit['history'].append(dict(at=storage.now(), **request))
         jobs.write(job_id, 'edit.json', edit)
+    # Learn only from committed edits; a rejected request must not move the profile.
+    for details in feedback:
+        try:
+            from video_editor.channel_profile import record_feedback
+            record_feedback(action, details)
+        except Exception:
+            pass
     return view(jobs, job_id)

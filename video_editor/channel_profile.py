@@ -1,7 +1,14 @@
-"""Learned channel profile and dynamic preferences adapted from editing actions."""
+"""Learned channel profile and dynamic preferences adapted from editing actions.
 
+The profile is local, per-machine state (gitignored), never a tracked repository file.
+"""
+
+import copy
 import json
+import os
+import threading
 from pathlib import Path
+from video_editor import storage
 from video_editor.settings import BASE_DIR
 
 DEFAULT_PROFILE = {
@@ -16,6 +23,12 @@ DEFAULT_PROFILE = {
     "min_word_prob": 0.45,
     "auto_cut_silence": True,
     "auto_cut_retakes": True,
+    # Approved by the creator on 2026-10-21: stumbles and clear retakes (takes.py) may be
+    # cut without review; repeated ideas and digressions stay suggestions.
+    "auto_cut_takes": True,
+    # Alternate a slight zoom at visible jump cuts (framing.py); render-only, not cut policy.
+    "punch_in": False,
+    "punch_in_scale": 1.1,
     "feedback_count": 0,
     "restored_intervals": [],
     "manual_cuts": [],
@@ -23,11 +36,29 @@ DEFAULT_PROFILE = {
 }
 
 
-import copy
+# Only these keys change cut decisions; feedback logs are history, not policy.
+DECISION_KEYS = (
+    "cadence_pause_seconds",
+    "min_silence_gap",
+    "max_expressive_pause",
+    "noise_floor_db",
+    "speech_margin_lead",
+    "speech_margin_tail",
+    "min_word_prob",
+    "auto_cut_silence",
+    "auto_cut_retakes",
+    "auto_cut_takes",
+)
 
 
 def profile_path() -> Path:
-    return BASE_DIR / "channel_profile.json"
+    override = os.getenv("CHANNEL_PROFILE_PATH")
+    return Path(override) if override else BASE_DIR / "config" / "channel_profile.local.json"
+
+
+def decision_parameters(profile: dict | None = None) -> dict:
+    profile = load_profile() if profile is None else profile
+    return {key: profile.get(key) for key in DECISION_KEYS}
 
 
 def load_profile() -> dict:
@@ -45,11 +76,21 @@ def load_profile() -> dict:
 
 def save_profile(profile: dict) -> None:
     path = profile_path()
-    path.write_text(json.dumps(profile, indent=2, ensure_ascii=False), encoding="utf-8")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    storage.write(path, profile)
+
+
+_feedback_lock = threading.Lock()
 
 
 def record_feedback(action: str, details: dict) -> dict:
     """Learn from human interactions (restore, cut, protect)."""
+    # Studio requests run in a thread pool; serialize the read-modify-write.
+    with _feedback_lock:
+        return _record_feedback(action, details)
+
+
+def _record_feedback(action: str, details: dict) -> dict:
     prof = load_profile()
     prof["feedback_count"] = prof.get("feedback_count", 0) + 1
 
@@ -80,81 +121,20 @@ def record_feedback(action: str, details: dict) -> dict:
     return prof
 
 
-def detect_speech_gaps(transcript: dict, duration: float, profile: dict | None = None) -> list:
-    """Find dead gaps between timed words respecting margins and speech boundaries."""
+def detect_speech_gaps(transcript: dict, duration: float, profile: dict | None = None, wav=None) -> list:
+    """Dead-air proposals between timed words, paced like a human edit (see pacing.py).
+
+    With `wav`, every removed span is checked for untranscribed sound and cut points
+    snap to the quietest nearby frame; without it the evidence says 'not_measured'.
+    """
+    from video_editor import pacing
+
     if profile is None:
         profile = load_profile()
+    intonation = None
+    if wav:
+        from video_editor.automatic import audio_context
 
-    min_gap = profile.get("min_silence_gap", 0.8)
-    margin_lead = profile.get("speech_margin_lead", 0.22)
-    margin_tail = profile.get("speech_margin_tail", 0.16)
-    max_expressive = profile.get("max_expressive_pause", 1.8)
-
-    words = sorted(
-        [w for s in transcript.get("segments", []) for w in s.get("words", []) if "start" in w and "end" in w],
-        key=lambda w: (w["start"], w["end"]),
-    )
-    if not words:
-        return []
-
-    cands = []
-    # Check initial silence before first word
-    if words[0]["start"] >= min_gap:
-        c_end = max(0, words[0]["start"] - margin_tail)
-        if c_end > 0.08:
-            cands.append(dict(
-                id=f"gap-start-1",
-                start=0.0,
-                end=c_end,
-                kind="silence",
-                auto=True,
-                reason="Pausa inicial antes da primeira fala.",
-                evidence=dict(speech_margins=[0.0, margin_tail], pause_duration=words[0]["start"]),
-            ))
-
-    # Gaps between consecutive words
-    for i in range(len(words) - 1):
-        w1, w2 = words[i], words[i + 1]
-        gap = w2["start"] - w1["end"]
-        if gap < min_gap:
-            continue
-
-        c_start = round(w1["end"] + margin_lead, 3)
-        c_end = round(w2["start"] - margin_tail, 3)
-        if c_end <= c_start or (c_end - c_start) < 0.08:
-            continue
-
-        # Expressive pause check: if gap is short (<= max_expressive) and previous word ended with punctuation
-        prev_text = w1.get("text", "").rstrip()
-        is_expressive = gap <= max_expressive and prev_text.endswith(("?", "!", "...", "…"))
-
-        cands.append(dict(
-            id=f"gap-{len(cands) + 1}",
-            start=c_start,
-            end=c_end,
-            kind="silence",
-            auto=not is_expressive,
-            reason="Pausa expressiva preservada." if is_expressive else f"Pausa morta de {gap:.1f}s eliminada mantendo respiro natural.",
-            evidence=dict(
-                before_word=w1["text"],
-                after_word=w2["text"],
-                gap_seconds=round(gap, 3),
-                speech_margins=[margin_lead, margin_tail],
-            ),
-        ))
-
-    # Check trailing silence after last word
-    if duration - words[-1]["end"] >= min_gap:
-        c_start = round(words[-1]["end"] + margin_lead, 3)
-        if duration - c_start > 0.08:
-            cands.append(dict(
-                id=f"gap-end-{len(cands) + 1}",
-                start=c_start,
-                end=duration,
-                kind="silence",
-                auto=True,
-                reason="Silêncio final após o término da fala.",
-                evidence=dict(speech_margins=[margin_lead, 0.0], pause_duration=duration - words[-1]["end"]),
-            ))
-
-    return cands
+        def intonation(start, end):
+            return audio_context(wav, start, end).get('rising_intonation')
+    return pacing.speech_gaps(transcript, duration, profile, wav=wav, intonation=intonation)

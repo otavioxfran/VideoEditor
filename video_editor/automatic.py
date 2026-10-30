@@ -10,7 +10,16 @@ import wave
 import math
 import numpy as np
 
-from video_editor import storage, media, activity, acceptance, contextual
+from video_editor import (
+    storage,
+    media,
+    activity,
+    acceptance,
+    contextual,
+    pacing,
+    takes,
+    visual_presence,
+)
 from video_editor.cuts import tokens, find_candidates
 from video_editor.cut_policy import apply_policy
 from video_editor.editing import load_edit, require_revision, RevisionConflict
@@ -20,6 +29,8 @@ from video_editor.noise_profile import analyze as analyze_noise_profile
 from video_editor.automatic_evaluation import local_decisions
 
 POLICY_VERSION = 3
+CONTEXT_SUFFIX = " · Contexto"
+CONTEXT_UNAVAILABLE_SUFFIX = " · Contexto indisponível"
 NEW_CLASSES = (
     "retake",
     "false_start",
@@ -273,7 +284,9 @@ def classify(transcript, suggestions, duration, fps, wav=None, protected=()):
         candidate["evaluation"] = dict(
             policy=POLICY_VERSION, local_pause_seconds=round(local_rhythm, 3)
         )
-        if candidate["kind"] in ("silence", "adaptive_silence"):
+        paced = isinstance(candidate.get("evidence"), dict) and candidate["evidence"].get("paced")
+        # Paced proposals already chose their residual pause by context (pacing.py).
+        if candidate["kind"] in ("silence", "adaptive_silence") and not paced:
             left = [w for w in all_words if w["end"] <= candidate["start"]]
             right = [w for w in all_words if w["start"] >= candidate["end"]]
             previous = left[-1] if left else None
@@ -500,7 +513,11 @@ class Automatic:
             exports,
         )
         self.config_path = Path(config_path)
-        self.policy_hash = acceptance.policy_hash()
+
+    @property
+    def policy_hash(self):
+        # Live, not cached at startup: Studio edits can move the channel profile.
+        return acceptance.policy_hash()
 
     def recover(self, job_id):
         """Only requests with current identities may resume without a user action."""
@@ -566,7 +583,7 @@ class Automatic:
         child = clone_prepared(self.jobs, job_id, revision)
         if send_text:
             child = self.jobs.update(
-                child["job_id"], name=child["name"] + " · Contexto"
+                child["job_id"], name=child["name"] + CONTEXT_SUFFIX
             )
         self.request(
             child["job_id"],
@@ -718,7 +735,10 @@ class Automatic:
                 jobs, job_id, transcript, job["media"]["duration"]
             )
             from video_editor.channel_profile import detect_speech_gaps
-            found += detect_speech_gaps(transcript, job["media"]["duration"])
+            found += detect_speech_gaps(transcript, job["media"]["duration"], wav=wav)
+            found = takes.merge(found, takes.candidates(transcript))
+            found += visual_presence.candidates(jobs, job_id, job, edit, transcript)
+            found.sort(key=lambda s: (s["start"], s["end"]))
         profile = dict(state="not_available")
         if wav.exists() and job.get("render_audio"):
             proposals, profile = analyze_noise_profile(
@@ -871,8 +891,12 @@ class Automatic:
                 return True
             from video_editor.channel_profile import load_profile
             prof = load_profile()
-            if kind in ("retake", "false_start") and prof.get("auto_cut_retakes", True):
-                return True
+            # Generic retake/false_start candidates stay behind the five-video human gate;
+            # only the strict take classes the creator approved bypass it.
+            if kind in takes.AUTO_KINDS:
+                return prof.get("auto_cut_takes", True)
+            if kind == "repeated_idea":
+                return False
             if kind == "adaptive_silence" and prof.get("auto_cut_silence", True):
                 return True
             if kind == "contextual_restart":
@@ -888,6 +912,8 @@ class Automatic:
         for s in suggestions:
             if s["id"] in notes_by_id:
                 s["evaluation"]["editorial"] = notes_by_id[s["id"]]
+            if s["kind"] in takes.KINDS and s.get("auto") and not allowed(s["kind"]):
+                s.update(auto=False, reason=s["reason"] + " Corte automático de tomadas desativado no perfil.")
             if s["kind"] in NEW_CLASSES:
                 decision = notes_by_id.get(s["id"], {})
                 if s["kind"] == "contextual_restart":
@@ -1044,6 +1070,10 @@ class Automatic:
                         auto=False,
                         reason="Emenda visual abrupta; trecho preservado para revisão.",
                     )
+        # One owner per pause, no choppy pair of small cuts around a short phrase and no
+        # pure-silence sliver left between a pause cut and a take cut.
+        pacing.seal(pacing.thin(pacing.reconcile(suggestions)), transcript, editorial_protected)
+        takes.guard(suggestions, transcript)
         # Simulate the final joins: a replacement must still be present after all proposals.
         for s in suggestions:
             if s.get("auto") and s["kind"] in (
@@ -1199,12 +1229,14 @@ class Automatic:
                     for c in latest["cuts"]
                     if c["origin"] not in ("mechanical", "automatic")
                 ]
-            for s in suggestions:
+            # Takes first: a pause inside a removed take belongs to the take's cut.
+            for s in sorted(suggestions, key=lambda s: s["kind"] not in takes.AUTO_KINDS):
                 if (
                     s.get("auto")
                     and (
                         s["id"] in mechanical_ids
                         or s["id"].startswith("gap-")
+                        or (s["kind"] in takes.AUTO_KINDS and allowed(s["kind"]))
                         or (
                             s["kind"] in NEW_CLASSES
                             and allowed(s["kind"])
@@ -1458,6 +1490,14 @@ class Automatic:
                     evaluation_mode,
                 )
                 stage("analyzing", applied_revision=revision)
+                if state["options"]["send_text"] and provider != "complete":
+                    # The name must not claim context the provider never delivered.
+                    name = jobs.info(job_id)["name"]
+                    if name.endswith(CONTEXT_SUFFIX):
+                        jobs.update(
+                            job_id,
+                            name=name[: -len(CONTEXT_SUFFIX)] + CONTEXT_UNAVAILABLE_SUFFIX,
+                        )
 
             self._export_if_requested(job_id, revision, state, stage, timings)
             timings["total"] = time.monotonic() - started

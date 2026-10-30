@@ -540,6 +540,21 @@ def audit(
             )
             restored.extend(verdicts)
             reviewed.update(s["id"] for s in cuts)
+        # Head/tail dead air has no chapter on one side; it removes no word, so a
+        # textual audit cannot say anything about it. Every other join must be reviewed.
+        silence_only = 0
+        for s in selected:
+            if s["id"] in reviewed:
+                continue
+            spoken = any(
+                w["start"] < s["end"] and w["end"] > s["start"] for w in original
+            )
+            if s["kind"] not in ("silence", "adaptive_silence") or spoken:
+                raise ValueError(
+                    "Emenda sem conferência completa."
+                )
+            reviewed.add(s["id"])
+            silence_only += 1
         if reviewed != {s["id"] for s in selected}:
             raise ValueError("Emenda sem conferência completa.")
         bad = {v["id"]: v["reason"] for v in restored}
@@ -555,16 +570,22 @@ def audit(
             state="complete",
             restored=restored,
             reviewed=len(reviewed),
+            silence_only_joins=silence_only,
             human_approval=False,
         )
-    except (llm_client.ManualFallback, ValueError, TypeError, KeyError, IndexError):
+    except (llm_client.ManualFallback, ValueError, TypeError, KeyError, IndexError) as error:
         for s in selected:
             if s["kind"] == "contextual_restart":
                 s.update(
                     auto=False,
                     reason="Conferência indisponível; reinício contextual preservado.",
                 )
-        return dict(state="unavailable_or_invalid", restored=[], human_approval=False)
+        return dict(
+            state="unavailable_or_invalid",
+            restored=[],
+            human_approval=False,
+            failure_reason=f"{type(error).__name__}: {str(error)[:300]}",
+        )
 
 
 def finish_refinement(jobs, job_id):

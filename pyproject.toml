@@ -18,6 +18,7 @@ dependencies = [
     "fastapi==0.141.1",
     "uvicorn==0.52.3",
     "numpy==2.4.6",
+    "opencv-python-headless>=4.8",
 ]
 
 [project.optional-dependencies]

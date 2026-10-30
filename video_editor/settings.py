@@ -2,6 +2,8 @@
 import os
 from pathlib import Path
 
+os.environ.setdefault("OPENCV_LOG_LEVEL", "ERROR")
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 SOURCE_VIDEOS_DIR = Path(os.getenv('SOURCE_VIDEOS_DIR', str(BASE_DIR / 'videos'))).resolve()
 JOBS_DIR = Path(os.getenv('JOBS_DIR', str(BASE_DIR / 'jobs'))).resolve()

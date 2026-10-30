@@ -542,7 +542,8 @@ def test_sdk_retry_is_bounded_and_does_not_expose_credentials(tmp_path, monkeypa
     monkeypatch.setattr(llm_client.time, "sleep", lambda *args: None)
     with pytest.raises(llm_client.ManualFallback) as caught:
         llm_client.generate(path, "isolated transcript")
-    assert len(calls) == 2 and all(c["retry_options"]["attempts"] == 1 for c in calls)
+    # One try per free model, then manual fallback: bounded and never paid.
+    assert len(calls) == len(llm_client.FREE_MODELS) + 1 and all(c["retry_options"]["attempts"] == 1 for c in calls)
     assert secret not in str(caught.value)
 
 
@@ -607,3 +608,29 @@ def test_visual_refinement_keeps_complete_removed_words_and_safe_neighbors(monke
         for w in tr["segments"][0]["words"]
     )
     assert result["end"] < tr["segments"][1]["words"][0]["start"]
+
+
+def test_audit_accepts_head_and_tail_silence_without_asking_the_model(
+    jobs, ready, monkeypatch
+):
+    tr = transcript()
+    job = ready(duration=10, segments=tr["segments"])
+    head = dict(id="head", kind="silence", auto=True, start=0, end=.1,
+                evidence=dict(paced=True))
+    tail = dict(id="tail", kind="silence", auto=True, start=9, end=10,
+                evidence=dict(paced=True))
+    calls = []
+
+    def generate(*args):
+        calls.append(args)
+        return dict(reviews=[], sequence_coherent=True)
+
+    monkeypatch.setattr(llm_client, "generate", generate)
+    result = contextual.audit(
+        jobs, job["job_id"], tr, [head, tail], [], jobs.root / "none",
+        dict(chapters=[]),
+    )
+    assert result["state"] == "complete"
+    assert result["silence_only_joins"] == 2
+    assert head["auto"] is True and tail["auto"] is True
+    assert calls == []

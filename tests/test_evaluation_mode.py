@@ -447,6 +447,19 @@ def test_evaluation_no_candidates_reports_no_safe_cuts(jobs, ready):
     assert not report["applied_cuts"] and not acceptance.gate(jobs)["enabled"]
 
 
+def test_context_label_reports_unavailable_provider(jobs, ready):
+    job = ready()
+    jobs.update(job["job_id"], editing_mode="evaluation",
+                name=job["name"] + " · Edição experimental · Contexto")
+    worker = Worker()
+    service = Automatic(jobs, worker, None, Exports(jobs, worker), jobs.root / "none")
+    service.request(job["job_id"], dict(mode="evaluation", export=False, send_text=True), 0)
+    worker.queue.join()
+    worker.close()
+    assert service.status(job["job_id"])["report"]["provider"] != "complete"
+    assert jobs.info(job["job_id"])["name"].endswith(" · Contexto indisponível")
+
+
 def test_local_restart_cannot_use_replacement_removed_by_baseline(
     jobs, ready, monkeypatch
 ):

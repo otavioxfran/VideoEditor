@@ -10,6 +10,8 @@ __pycache__/
 .env
 config/editorial_provider.local.json
 config/asr_calibration.local.json
+config/channel_profile.local.json
+channel_profile.json
 venv/
 env/
 ENV/
@@ -31,4 +33,4 @@ scratch_*
 # OS artifacts
 .DS_Store
 Thumbs.db
-
+.claude/

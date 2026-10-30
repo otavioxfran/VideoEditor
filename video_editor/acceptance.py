@@ -28,12 +28,19 @@ def policy_hash():
             "editing.py",
             "editorial/llm_client.py",
             "acceptance.py",
+            "channel_profile.py",
+            "pacing.py",
+            "takes.py",
         )
     }
     persona = root.parent / "PERSONA.md"
     sources["author_style"] = (
         persona.read_text(encoding="utf-8") if persona.exists() else ""
     )
+    # Learned thresholds change cuts as much as code does; feedback logs do not.
+    from video_editor.channel_profile import decision_parameters
+
+    sources["channel_profile"] = decision_parameters()
     return digest(sources)
 
 

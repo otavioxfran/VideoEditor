@@ -40,3 +40,18 @@ def test_changed_transcript_cannot_reapply_edit(jobs, ready):
     jobs.write(job['job_id'], 'transcript.json', transcript)
     with pytest.raises(ValueError, match='Transcrição alterada'):
         mutate(jobs, job['job_id'], dict(expected_revision=0, action='cut', start=3, end=8))
+
+
+def test_decisions_follow_history_and_undo(jobs, ready):
+    jid = ready()['job_id']
+    jobs.write(jid, 'suggestions.json', [
+        dict(id='b', kind='repeated_block', auto=False, start=3, end=4, reason='x'),
+        dict(id='v', kind='visual_absence', auto=False, start=6, end=8, reason='x'),
+    ])
+    mutate(jobs, jid, dict(expected_revision=0, action='cut', suggestion_id='b'))
+    mutate(jobs, jid, dict(expected_revision=1, action='restore', suggestion_id='v'))
+    assert view(jobs, jid)['decisions'] == {'b': 'applied', 'v': 'kept'}
+    mutate(jobs, jid, dict(expected_revision=2, action='undo'))
+    assert view(jobs, jid)['decisions'] == {'b': 'applied'}
+    mutate(jobs, jid, dict(expected_revision=3, action='restore', suggestion_id='b'))
+    assert view(jobs, jid)['decisions'] == {'b': 'kept'}

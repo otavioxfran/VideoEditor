@@ -40,7 +40,8 @@ class Pipeline:
                 media.extract_render_audio(source,render_audio,jobs.directory(job_id),
                     [j['source']['path'] for j in jobs.list() if 'source' in j],origin=info.get('origin',0))
             valid_mono=wav.exists() and valid_audio and cached.get('mono_audio')
-            if valid_mono:validate_source(cached['mono_audio'])
+            if valid_mono:
+                validate_source(cached['mono_audio'])
             if not valid_mono:
                 media.extract(render_audio,wav,jobs.directory(job_id),[source])
             audio_identity=source_identity(render_audio)
@@ -75,7 +76,14 @@ class Pipeline:
             suggestions += activity.silence_candidates(transcript, silences, info['duration'])
             suggestions += activity.adaptive_for_job(jobs,job_id,transcript,info['duration'])
             from video_editor.channel_profile import detect_speech_gaps
-            suggestions += detect_speech_gaps(transcript, info['duration'])
+            suggestions += detect_speech_gaps(transcript, info['duration'], wav=wav)
+            from video_editor import takes
+            from video_editor.channel_profile import load_profile
+            proposals = takes.candidates(transcript)
+            if not load_profile().get('auto_cut_takes', True):
+                for proposal in proposals:
+                    proposal['auto'] = False
+            suggestions = takes.merge(suggestions, proposals)
             # Silence bounds are also validated after alignment, against all words.
             from video_editor.automatic import safe_bounds
             for s in suggestions:
@@ -85,6 +93,10 @@ class Pipeline:
                         s.update(bounds)
                     else:
                         s.update(auto=False,reason='Limites de frame exigem revisão; fala preservada.')
+            from video_editor import pacing
+            pacing.seal(pacing.thin(pacing.reconcile(suggestions)), transcript)
+            takes.guard(suggestions, transcript)
+            suggestions.sort(key=lambda s: (s['start'], s['end']))
             with jobs.lock(job_id):
                 jobs.validate(job_id)
                 edit_path = jobs.path(job_id, 'edit.json')
