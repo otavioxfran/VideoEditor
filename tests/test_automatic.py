@@ -447,7 +447,7 @@ def test_asr_model_is_reused_and_evicted_on_configuration_change(monkeypatch):
 
     release_model()
     monkeypatch.setattr("faster_whisper.WhisperModel", Model)
-    config = PrepareConfig(device="cpu").model_dump()
+    config = PrepareConfig(device="cpu", model="small").model_dump()
     _, first = transcribe("unused", config, {})
     _, second = transcribe("unused", config, {})
     transcribe("unused", dict(config, model="base"), {})

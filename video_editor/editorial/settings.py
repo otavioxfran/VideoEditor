@@ -8,6 +8,7 @@ from fastapi import APIRouter
 from pydantic import Field, SecretStr
 from video_editor import storage
 from video_editor.models import Request
+from video_editor.editorial.llm_client import FREE_MODELS
 
 _lock = Lock()
 
@@ -31,7 +32,7 @@ def public_settings(path):
         configured=bool(config.get("api_key")),
         free_tier_confirmed=config.get("free_tier_confirmed") is True,
         text_consent=config.get("text_consent") is True,
-        model="gemini-2.5-flash",
+        model=FREE_MODELS[0],
         sdk_available=sdk,
     )
 
@@ -65,7 +66,7 @@ def router(path):
                 dict(
                     enabled=request.enabled,
                     provider="gemini-free",
-                    model="gemini-2.5-flash",
+                    model=FREE_MODELS[0],
                     api_key=key,
                     free_tier_confirmed=request.free_tier_confirmed,
                     text_consent=request.text_consent,

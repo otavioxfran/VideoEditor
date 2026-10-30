@@ -1,6 +1,24 @@
 import pytest
-from video_editor.transcription import transcribe
+from video_editor.transcription import transcribe, release_model
 from video_editor.models import PrepareConfig
+
+
+def test_default_model_is_turbo_and_skips_small_only_refinement(monkeypatch):
+    assert PrepareConfig().model == 'large-v3-turbo'
+    calls = []
+    class Model:
+        def __init__(self, size, **kwargs):
+            calls.append(size)
+        def transcribe(self, *args, **kwargs):
+            return iter([]), None
+    release_model()
+    monkeypatch.setattr('faster_whisper.WhisperModel', Model)
+    config = PrepareConfig(model='large-v3-turbo', device='cpu', refine_uncertain=True).model_dump()
+    _, actual = transcribe('unused.wav', config, {})
+    assert calls == ['large-v3-turbo']
+    assert actual['model'] == 'large-v3-turbo'
+    assert 'refinement' not in actual
+    release_model()
 
 
 def test_gpu_fallback_only_for_device_error_and_cache_only(monkeypatch):

@@ -8,7 +8,9 @@ class Request(BaseModel):
 
 
 class PrepareConfig(Request):
-    model: Literal['tiny', 'base', 'small', 'medium', 'large-v3'] = 'small'
+    # large-v3-turbo: distilled large-v3 accuracy at small-model speed. large-v3 is the
+    # slowest/most accurate option and needs ~5.4 GiB peak on a 6 GiB card.
+    model: Literal['tiny', 'base', 'small', 'medium', 'large-v3-turbo', 'large-v3'] = 'large-v3-turbo'
     device: Literal['cuda', 'cpu'] = 'cuda'
     compute_type: Literal['int8_float16', 'int8', 'float16', 'float32'] = 'int8_float16'
     language: str = Field(default='pt', min_length=2, max_length=10)
