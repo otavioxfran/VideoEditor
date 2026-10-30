@@ -21,8 +21,13 @@ export class Player {
   update(){const video=this.video;let source=video.currentTime;
     if(this.contextEnd!==null&&!video.seeking&&source>=this.contextEnd){this.contextEnd=null;this.restoreAudition();this.virtual=this.previousVirtual;video.pause();}
     if(this.virtual&&this.timeline&&!video.seeking){const keep=this.timeline.keeps.find(k=>source+SEEK_CLOCK_TOLERANCE>=k.source_start&&source<k.source_end);if(!keep){const next=this.timeline.keeps.find(k=>k.source_start>source);if(next){video.currentTime=next.source_start;source=next.source_start;}else if(!video.paused)video.pause();}}
+    this.frame(source);
     const output=this.toOutput(source);this.seek.value=output;this.clock.textContent=`${this.virtual?'Virtual':'Original'} ${time(this.virtual?output:source)} · raw ${time(source)}`;
   }
+  // Same punch-in as the export: scale around eye height (40%), clipped by the container.
+  frame(source){if(!this.video.style)return;const keep=this.virtual&&this.timeline?this.timeline.keeps.find(k=>source+SEEK_CLOCK_TOLERANCE>=k.source_start&&source<k.source_end):null;
+    const scale=keep?.scale||1;const value=scale>1?`scale(${scale})`:'';
+    if(this.video.style.transform!==value){this.video.style.transformOrigin='50% 40%';this.video.style.transform=value;if(this.video.parentElement)this.video.parentElement.style.overflow='hidden';}}
   async context(start,end){this.restoreAudition();this.previousVirtual=this.virtual;this.virtual=false;this.contextEnd=Math.min(this.video.duration||end+2,end+2);this.video.currentTime=Math.max(0,start-2);await this.video.play();}
   async audition(timeline,start,end){this.restoreAudition();this.previousVirtual=this.virtual;this.returnTimeline=this.timeline;this.timeline=timeline;this.seek.max=timeline.duration;this.virtual=true;this.contextEnd=Math.min(this.video.duration||end+2,end+2);this.video.currentTime=Math.max(0,start-2);await this.video.play();}
 }

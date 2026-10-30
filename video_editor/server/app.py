@@ -92,6 +92,11 @@ def create_app(jobs_dir=JOBS_DIR, source_dir=SOURCE_VIDEOS_DIR, pipeline=None, r
                 return JSONResponse({'detail': 'Origem externa bloqueada.'}, status_code=403)
         response = await call_next(request)
         response.headers['X-Content-Type-Options'] = 'nosniff'
+        # ES modules are imported without a version query; revalidate them (ETag) so an
+        # update never runs next to a stale module from the heuristic cache.
+        path = request.url.path
+        if path.startswith('/assets/') or path in ('/', '/studio.html', '/editor.html', '/review.html'):
+            response.headers.setdefault('Cache-Control', 'no-cache')
         response.headers['Content-Security-Policy'] = "default-src 'self'; script-src 'self'; style-src 'self'; media-src 'self'; img-src 'self' data:; frame-ancestors 'none'"
         return response
 
