@@ -1,5 +1,6 @@
 """Execute supplied keeps verbatim, with bounded filter fan-out on long edits."""
 import subprocess
+from pathlib import Path
 from video_editor import media, storage
 from video_editor.analysis import framing
 from video_editor.encoding import encoder_args, exact_timescale, gpu_error, max_bitrate  # noqa: F401
@@ -90,11 +91,23 @@ def render(snapshot, output, root):
     if not keeps:
         raise ValueError("Todos os intervalos foram removidos.")
     # One framing plan for the whole edit: batches must not restart the alternation.
+    punch_in = snapshot['config'].get('punch_in')
+    detected = None
+    if punch_in and punch_in.get('enabled') and punch_in.get('scene_aware'):
+        try:
+            detected = framing.scenes(snapshot['source']['path'], snapshot['source'],
+                                      snapshot['timeline'], Path(root) / framing.CACHE_PATH)
+            detected = detected.get('scenes')
+        except Exception:
+            # A failed classification never blocks the export: it just disables the zoom.
+            detected = None
     scales = framing.plan(snapshot['timeline'], snapshot.get('transcript') or dict(segments=[]),
-                         snapshot['config'].get('punch_in'))
+                         punch_in, detected)
+    anchors = framing.anchors(detected, len(keeps))
     any_zoom = any(scale > 1 for scale in scales)
-    frames = [framing.video_filter(scale, snapshot['media'].get('width'), snapshot['media'].get('height'))
-              or ('setsar=1' if any_zoom else '') for scale in scales]
+    frames = [framing.video_filter(scale, snapshot['media'].get('width'),
+                                   snapshot['media'].get('height'), anchor)
+              or ('setsar=1' if any_zoom else '') for scale, anchor in zip(scales, anchors)]
     graph = destination(output.parent / 'filtergraph.txt', root, sources)
     partial = destination(output.parent / 'video.partial.mp4', root, sources)
     intermediates = []
