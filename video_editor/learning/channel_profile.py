@@ -27,7 +27,9 @@ DEFAULT_PROFILE = {
     # cut without review; repeated ideas and digressions stay suggestions.
     "auto_cut_takes": True,
     # Alternate a slight zoom at visible jump cuts (framing.py); render-only, not cut policy.
-    "punch_in": False,
+    # `punch_in` absent means scene-aware framing decides; explicit false disables it.
+    "punch_in": None,
+    "punch_in_scene_aware": True,
     "punch_in_scale": 1.1,
     "feedback_count": 0,
     "restored_intervals": [],
