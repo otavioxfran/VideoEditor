@@ -7,10 +7,10 @@ from pathlib import Path
 from video_editor import encoding, media
 
 from .captions import POSICOES, build_ass
-from .face import detect_centers, smooth_centers
+from .face import detect_centers, smooth_centers, write_sendcmd
 from .hook import write_hook
 from .spec import ReelError
-from .templates import build_filter
+from .templates import build_filter, crop_tracks
 from .timeline import collect_words, split_windows, total_duration
 
 SAMPLE_STEP = 0.5
@@ -125,11 +125,15 @@ def render_reel(spec, reel, out_dir, camera_info=None):
         amostras = camera_samples(pieces, gravacao.offset)
         detectados = detect_centers(camera, amostras)
         centros = smooth_centers(detectados, 0.0, duracao, info['width'] / 2.0)
+        comandos = write_sendcmd(
+            temp / f'{reel.id}.sendcmd',
+            crop_tracks(reel.molde, centros, info['width'], info['height']),
+        )
 
         seek = max(0.0, min(inicio for inicio, _ in pieces) - gravacao.offset - 1.0)
         comprimento = max(0.05, max(fim for _, fim in pieces) - gravacao.offset - seek + 0.5)
         filtro = build_filter(
-            reel.molde, pieces, centros, duracao, info['width'], info['height'], ass,
+            reel.molde, pieces, comandos, duracao, info['width'], info['height'], ass,
             offset=gravacao.offset, seek=seek,
         )
         _render_ffmpeg(media.binary('ffmpeg'), seek, comprimento, camera, hook, filtro,

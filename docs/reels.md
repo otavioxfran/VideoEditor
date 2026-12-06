@@ -57,7 +57,9 @@ Saída padrão: `%USERPROFILE%\Videos\Editados\Reels`. Cada reel vira `<id>.mp4`
 
 - O rosto é detectado com YuNet (`config/models/face_detection_yunet_2023mar.onnx`)
   cerca de 2 vezes por segundo dentro das janelas. O centro passa por mediana móvel e
-  limite de velocidade, e o `crop` segue por partes (expressão linear entre amostras).
+  limite de velocidade, e o `crop` acompanha por um arquivo `sendcmd` gerado no render
+  (um comando `crop x` a cada 0,5 s, com o centro já suavizado). Assim o filtro não
+  cresce com a duração do reel, ao contrário de uma expressão aninhada.
   Sem rosto, usa o último centro conhecido e, no começo, o centro do quadro.
 - As legendas são geradas em ASS com grupos de até 3 palavras; a palavra falada fica
   em `#C6F24E` e as demais em branco.

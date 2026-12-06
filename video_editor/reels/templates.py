@@ -1,5 +1,5 @@
 """FFmpeg graphs for the three reel templates (A, B and C)."""
-from .face import crop_expression, crop_points
+from .face import crop_points
 
 # Crop widths measured at 1080 lines; scaled by the camera's height.
 LARGURAS = {'A': 810, 'B': 608, 'C': 1000}
@@ -22,39 +22,49 @@ def filter_path(path):
     return str(path).replace('\\', '/').replace(':', '\\:').replace("'", "\\'")
 
 
-def build_filter(molde, pieces, centers, duration, width, height, ass_path,
+def crop_tracks(molde, centers, width, height):
+    """Crop-left tracks for every `crop` instance used by the template."""
+    if molde not in LARGURAS:
+        raise ValueError(f'molde inválido: {molde!r}')
+    if molde == 'A':
+        fundo = crop_width('A', height) * LARGURA_FUNDO_A // LARGURAS['A']
+        return {
+            'fundo': crop_points(centers, fundo, width),
+            'rosto': crop_points(centers, crop_width('A', height), width),
+        }
+    return {'rosto': crop_points(centers, crop_width(molde, height), width)}
+
+
+def build_filter(molde, pieces, sendcmd_path, duration, width, height, ass_path,
                  offset=0.0, seek=0.0):
     """Assemble the whole `-filter_complex` string for one reel."""
     if molde not in LARGURAS:
         raise ValueError(f'molde inválido: {molde!r}')
     selecao = select_expression(pieces, offset=offset, seek=seek)
-    base = f"[0:v]select='{selecao}',setpts=N/FRAME_RATE/TB,hflip"
+    comandos = f"sendcmd=f='{filter_path(sendcmd_path)}'"
+    base = f"[0:v]select='{selecao}',setpts=N/FRAME_RATE/TB,hflip,{comandos}"
 
     if molde == 'A':
         fundo = crop_width('A', height) * LARGURA_FUNDO_A // LARGURAS['A']
         rosto = crop_width('A', height)
-        x_fundo = crop_expression(crop_points(centers, fundo, width))
-        x_rosto = crop_expression(crop_points(centers, rosto, width))
         video = (
             f"{base},split[a][b];"
-            f"[a]crop={fundo}:{height}:'{x_fundo}':0,scale=1080:1920,"
+            f"[a]crop@fundo={fundo}:{height}:0:0,scale=1080:1920,"
             f'boxblur=30:3,eq=brightness=-0.25[fundo];'
-            f"[b]crop={rosto}:{height}:'{x_rosto}':0,scale=1080:1440[rosto];"
+            f"[b]crop@rosto={rosto}:{height}:0:0,scale=1080:1440[rosto];"
             f'[fundo][rosto]overlay=0:300[quadro]'
         )
     elif molde == 'B':
         largura = crop_width('B', height)
-        x = crop_expression(crop_points(centers, largura, width))
         video = (
-            f"{base},crop={largura}:{height}:'{x}':0,scale=1080:1920[cheio];"
+            f"{base},crop@rosto={largura}:{height}:0:0,scale=1080:1920[cheio];"
             f'color=c=0xC6F24E:s=1080x16:r=30[barra];'
             f"[cheio][barra]overlay=x='-w+w*t/{duration:.2f}':y=1904:shortest=1[quadro]"
         )
     else:
         largura = crop_width('C', height)
-        x = crop_expression(crop_points(centers, largura, width))
         video = (
-            f"{base},crop={largura}:{height}:'{x}':0,scale=1000:1080,"
+            f"{base},crop@rosto={largura}:{height}:0:0,scale=1000:1080,"
             f'pad=1080:1080:40:0:black[sq];'
             f'color=c=0x08080A:s=1080x1920:r=30[bg];'
             f'[bg][sq]overlay=0:840:shortest=1[quadro]'

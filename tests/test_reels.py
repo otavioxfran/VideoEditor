@@ -8,7 +8,7 @@ from video_editor.reels import face
 from video_editor.reels.captions import build_ass
 from video_editor.reels.hook import write_hook
 from video_editor.reels.spec import SpecError, load_spec
-from video_editor.reels.templates import build_filter, select_expression
+from video_editor.reels.templates import build_filter, crop_tracks, select_expression
 from video_editor.reels.timeline import collect_words, split_windows
 
 
@@ -123,34 +123,77 @@ def test_crop_points_clamp_the_window_inside_the_frame():
     ]
 
 
-def test_crop_expression_is_piecewise_linear():
-    expressao = face.crop_expression([(0.0, 100), (1.0, 200)])
-    assert expressao.startswith('if(lt(t,1.000),100.00000*t+100.0000,')
+def test_sendcmd_has_one_clamped_command_per_sample(tmp_path):
+    pontos = face.crop_points([(0.0, 0), (0.5, 960), (1.0, 2000)], 600, 1920)
+    path = face.write_sendcmd(tmp_path / 'crop.cmd', {'rosto': pontos})
+    assert path.read_text(encoding='utf-8').splitlines() == [
+        '0.000 crop@rosto x 0.000;',
+        '0.500 crop@rosto x 660.000;',
+        '1.000 crop@rosto x 1320.000;',
+    ]
+
+
+def test_sendcmd_times_are_monotonic_and_cover_every_crop_instance(tmp_path):
+    tracks = {
+        'fundo': [(0.0, 100), (0.5, 120)],
+        'rosto': [(0.0, 200), (0.5, 220)],
+    }
+    path = face.write_sendcmd(tmp_path / 'crop.cmd', tracks)
+    linhas = path.read_text(encoding='utf-8').splitlines()
+    tempos = [float(linha.split()[0]) for linha in linhas]
+    assert tempos == sorted(tempos)
+    assert len(linhas) == 4
+    assert all(linha.endswith(';') for linha in linhas)
+    assert sum('crop@fundo' in linha for linha in linhas) == 2
+    assert sum('crop@rosto' in linha for linha in linhas) == 2
+    assert linhas[0].startswith('0.000 ') and linhas[-1].startswith('0.500 ')
+
+
+def test_sendcmd_clamps_crop_edges_and_ignores_empty_tracks(tmp_path):
+    pontos = face.crop_points([(0.0, -1000), (1.0, 5000)], 600, 1920)
+    path = face.write_sendcmd(tmp_path / 'crop.cmd', {'fundo': pontos, 'vazio': []})
+    valores = [float(linha.rsplit(' ', 1)[1].rstrip(';')) for linha in
+               path.read_text(encoding='utf-8').splitlines()]
+    assert valores == [0.0, 1320.0]
+    assert 'crop@vazio' not in path.read_text(encoding='utf-8')
+
+
+def test_crop_tracks_cover_every_crop_in_the_template():
+    centros = [(0.0, 960.0), (3.0, 960.0)]
+    a = crop_tracks('A', centros, 1920, 1080)
+    assert set(a) == {'fundo', 'rosto'}
+    assert a['fundo'][0] == (0.0, 960.0 - 608 / 2)
+    assert a['rosto'][0] == (0.0, 960.0 - 810 / 2)
+    for molde, largura in (('B', 608), ('C', 1000)):
+        trilhas = crop_tracks(molde, centros, 1920, 1080)
+        assert set(trilhas) == {'rosto'}
+        assert trilhas['rosto'][0] == (0.0, 960.0 - largura / 2)
 
 
 def test_template_filter_for_each_molde():
-    centros = [(0.0, 960.0), (3.0, 960.0)]
     filtros = {
-        molde: build_filter(molde, [(0, 3)], centros, 3.0, 1920, 1080,
+        molde: build_filter(molde, [(0, 3)], r'C:\tmp\crop.cmd', 3.0, 1920, 1080,
                             r'C:\tmp\reel.ass')
         for molde in 'ABC'
     }
     for filtro in filtros.values():
         assert 'hflip' in filtro
-        assert 'if(lt(t,' in filtro
+        assert "sendcmd=f='C\\:/tmp/crop.cmd'" in filtro
+        assert 'if(lt(t,' not in filtro
         assert 'between(t,0.000,3.000)' in filtro
         assert "[aud]" in filtro
         assert "ass='C\\:/tmp/reel.ass'" in filtro
 
     assert 'boxblur=30:3' in filtros['A']
-    assert 'crop=608:1080' in filtros['A'] and 'crop=810:1080' in filtros['A']
+    assert 'crop@fundo=608:1080' in filtros['A']
+    assert 'crop@rosto=810:1080' in filtros['A']
     assert 'overlay=0:300' in filtros['A']
 
     assert '0xC6F24E' in filtros['B']
-    assert 'crop=608:1080' in filtros['B'] and 'y=1904' in filtros['B']
+    assert 'crop@rosto=608:1080' in filtros['B'] and 'y=1904' in filtros['B']
 
     assert '0x08080A' in filtros['C']
-    assert 'crop=1000:1080' in filtros['C'] and 'overlay=0:840' in filtros['C']
+    assert 'crop@rosto=1000:1080' in filtros['C'] and 'overlay=0:840' in filtros['C']
 
 
 def test_select_expression_is_relative_to_the_camera_seek():
@@ -258,3 +301,56 @@ def test_render_a_three_second_reel_from_a_synthetic_video(tmp_path, molde):
     info = media.probe(final)
     assert info['width'] == 1080 and info['height'] == 1920
     assert 2.7 <= info['duration'] <= 3.6
+
+
+@pytest.fixture(scope='module')
+def long_camera(tmp_path_factory):
+    from video_editor import media
+
+    try:
+        ffmpeg = media.binary('ffmpeg')
+    except FileNotFoundError:
+        pytest.skip('ffmpeg não está no PATH')
+
+    base = tmp_path_factory.mktemp('reels90')
+    camera = base / 'camera.mp4'
+    subprocess.run([
+        ffmpeg, '-nostdin', '-v', 'error', '-y',
+        '-f', 'lavfi', '-i', 'testsrc2=size=1920x1080:rate=30',
+        '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=48000',
+        '-t', '92', '-c:v', 'libx264', '-preset', 'ultrafast', '-g', '30',
+        '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', str(camera),
+    ], check=True)
+    return base, camera
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize('molde', ['A', 'B', 'C'])
+def test_render_ninety_second_reel_with_two_windows(long_camera, tmp_path, molde):
+    from video_editor import media
+    from video_editor.reels.cli import run
+
+    base, camera = long_camera
+    job = base / 'jobs' / 'job1'
+    job.mkdir(parents=True, exist_ok=True)
+    (job / 'edit.json').write_text(json.dumps({'cuts': []}), encoding='utf-8')
+    (job / 'transcript.json').write_text(json.dumps({'segments': [{'words': [
+        {'text': 'teste', 'start': 1.0, 'end': 1.5},
+        {'text': 'longo', 'start': 47.0, 'end': 47.5},
+    ]}]}), encoding='utf-8')
+
+    spec = _spec_data()
+    spec['jobs'] = str(base / 'jobs')
+    spec['gravacoes']['cam']['camera'] = str(camera)
+    spec['gravacoes']['cam']['offset'] = 0.0
+    spec['reels'][0]['janelas'] = [[0.5, 45.5], [46.5, 91.5]]
+    spec['reels'][0]['molde'] = molde
+    path = _write_spec(tmp_path, spec, name=f'spec-{molde}.json')
+
+    saida = tmp_path / 'out'
+    assert run(path, out=saida) == 0
+    final = saida / 'R01.mp4'
+    assert final.is_file()
+    info = media.probe(final)
+    assert info['width'] == 1080 and info['height'] == 1920
+    assert abs(info['duration'] - 90.0) <= 1.0

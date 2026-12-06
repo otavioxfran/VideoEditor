@@ -1,4 +1,4 @@
-"""Face following: YuNet samples, a moving median and a crop expression per time."""
+"""Face following: YuNet samples, a moving median and crop commands per time."""
 import bisect
 import math
 from pathlib import Path
@@ -9,7 +9,6 @@ import cv2
 from video_editor.settings import BASE_DIR
 
 MODEL_PATH = BASE_DIR / 'config' / 'models' / 'face_detection_yunet_2023mar.onnx'
-MAX_EXPRESSION_POINTS = 240
 
 
 def _detector(width, height, model_path, score_threshold):
@@ -121,30 +120,35 @@ def crop_points(points, crop_width, frame_width):
     return resultado
 
 
-def _limit_points(points, limit=MAX_EXPRESSION_POINTS):
-    if len(points) <= limit:
-        return points
-    passo = len(points) / float(limit)
-    amostrados = [points[min(len(points) - 1, int(indice * passo))] for indice in range(limit)]
-    if amostrados[-1] != points[-1]:
-        amostrados[-1] = points[-1]
-    return amostrados
+def sendcmd_text(tracks):
+    """`sendcmd` commands for named crop instances, one line per sample.
+
+    `tracks` maps a crop instance name (``fundo``, ``rosto``...) to the ``(time, left)``
+    pairs returned by `crop_points`. Times never go backwards; several instances can
+    share a time, each one on its own line.
+    """
+    por_tempo = {}
+    for alvo, pontos in tracks.items():
+        nome = str(alvo).strip()
+        if not nome:
+            raise ValueError('alvo de crop vazio')
+        for tempo, esquerda in pontos:
+            tempo, esquerda = float(tempo), float(esquerda)
+            if not math.isfinite(tempo) or not math.isfinite(esquerda):
+                continue
+            por_tempo.setdefault(round(max(0.0, tempo), 3), []).append(
+                f'crop@{nome} x {esquerda:.3f}'
+            )
+    linhas = []
+    for tempo in sorted(por_tempo):
+        for comando in por_tempo[tempo]:
+            linhas.append(f'{tempo:.3f} {comando};')
+    return '\n'.join(linhas) + ('\n' if linhas else '')
 
 
-def crop_expression(points):
-    """Nested `if(lt(t,...))` expression: linear between the smoothed centres."""
-    pontos = _limit_points(list(points))
-    if not pontos:
-        return '0'
-    if len(pontos) == 1:
-        return f'{pontos[0][1]:.3f}'
-    expressao = f'{pontos[-1][1]:.3f}'
-    for indice in range(len(pontos) - 2, -1, -1):
-        t0, x0 = pontos[indice]
-        t1, x1 = pontos[indice + 1]
-        duracao = (t1 - t0) or 1e-3
-        inclinacao = (x1 - x0) / duracao
-        intercepto = x0 - inclinacao * t0
-        termo = f'{inclinacao:.5f}*t{intercepto:+.4f}'
-        expressao = f'if(lt(t,{t1:.3f}),{termo},{expressao})'
-    return expressao
+def write_sendcmd(path, tracks):
+    """Write the `sendcmd` command file and return its path."""
+    destino = Path(path)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(sendcmd_text(tracks), encoding='utf-8')
+    return destino
