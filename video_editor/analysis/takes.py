@@ -9,6 +9,10 @@ Three levels, by how much proof the transcript gives:
   or with something lost. Never cut without a human decision.
 - repeated_block (suggestion only): multi-sentence earlier attempts of the same opening.
   Each earlier block is reviewed against the last take, with the lost content listed.
+- card reading (automatic or suggestion): the presenter reads the on-screen number and
+  then says the same sentence in full; the read goes, the full sentence stays.
+- distant_retake (suggestion, automatic only when near-verbatim): a long sentence said
+  again up to a minute later, or a short restart right after an abandoned line.
 """
 from difflib import SequenceMatcher
 
@@ -44,11 +48,34 @@ BLOCK_OPENING = 3          # minimum matching words at the start of two takes
 BLOCK_MIN_CONTENT = 3      # the shared opening must carry real content, not "por exemplo"
 BLOCK_MAX_SECONDS = 90     # a take block is a local attempt, not the rest of the video
 BLOCK_LOST = 8             # lost content words shown in the review reason
+CARD_WINDOW = 20           # a card read and the full sentence land close together
+CARD_LEAD_WORDS = 3        # the number must open the read, not appear mid-sentence
+CARD_COVERAGE = .8         # the full sentence must keep what the card read said
+CARD_CONTINUATION_GAP = 1.2  # a sentence split by ASR continues right away
+DISTANT_WINDOW = 60        # seconds between a sentence and its distant retake
+DISTANT_MIN_CONTENT = 6    # long sentences only: short repeats are style
+DISTANT_MIN_REPEAT = 4     # the retake must still carry content
+DISTANT_OVERLAP = .8       # share of the vocabulary both sentences have
+DISTANT_AUTO_OVERLAP = .95 # near-verbatim long retakes can go automatically
+DISTANT_AUTO_PAUSE = 1.0   # the earlier take must start after a real pause
+DISTANT_SHORT_CONTENT = 2  # a restart around an abandoned line stays review-only
+DISTANT_SHORT_WINDOW = 10  # a short restart comes right after the abandoned line
+DISTANT_GROUP_GAP = .5     # sentences of one attempt sit back to back
+DISTANT_GROUP_START = .5   # a repeated attempt starts after a small pause
+DISTANT_GROUP_DISTANCE = 6  # a repeated attempt is not the neighbouring sentence
 MIN_CONTENT = 4
 MIN_PROBABILITY = .5
 BETWEEN_MAX_WORDS = 4
 PAD = .04
 BEFORE_KEPT = .1
+NUMBER_FORMS = dict(
+    zero='0', dois='2', duas='2', tres='3', quatro='4', cinco='5', seis='6', sete='7', oito='8',
+    nove='9', dez='10', onze='11', doze='12', treze='13', quatorze='14', catorze='14', quinze='15',
+    dezesseis='16', dezessete='17', dezoito='18', dezenove='19', vinte='20', trinta='30',
+    quarenta='40', cinquenta='50', sessenta='60', setenta='70', oitenta='80', noventa='90',
+    cem='100', cento='100', mil='mil', milhao='milhao', milhoes='milhao', bilhao='bilhao',
+    bilhoes='bilhao', trilhao='trilhao', trilhoes='trilhao',
+)
 
 
 def content(values):
@@ -57,6 +84,39 @@ def content(values):
 
 def anchors(values):
     return {t for t in values if t in NEGATIONS or t in NUMBER_WORDS or any(c.isdigit() for c in t)}
+
+
+def numbers(values):
+    """Numbers as they are heard: digits, decimals and written-out cardinal numbers."""
+    found = set()
+    for token in values:
+        if token in NUMBER_FORMS:
+            found.add(NUMBER_FORMS[token])
+        elif any(c.isdigit() for c in token):
+            found.add(token)
+    return found
+
+
+def _terminal(segment):
+    return segment['text'].rstrip().endswith(('.', '!', '?'))
+
+
+def _prose(text):
+    """A sentence, not a list of names: at least two function words around the content."""
+    values = tokens(text)
+    return len(values) - len(content(values)) >= 2
+
+
+def _jaccard(a, b):
+    a, b = set(a), set(b)
+    return len(a & b) / len(a | b) if a | b else 0.0
+
+
+def _reversed_phrases(a, b):
+    """A chiasmus repeats the same words in the opposite order; that is style, not a stumble."""
+    match = SequenceMatcher(None, a, list(reversed(b)), autojunk=False)
+    forward = SequenceMatcher(None, a, b, autojunk=False)
+    return match.ratio() >= .8 and match.ratio() > forward.ratio() + .1
 
 
 def _strip_cue(values):
@@ -109,6 +169,7 @@ def _runs(transcript, gap=STUMBLE_RUN_GAP):
 
 def stumbles(transcript):
     result = []
+    owner = {w['id']: s for s in transcript['segments'] for w in s['words']}
     for words in _runs(transcript):
         norm = [' '.join(tokens(w['text'])) for w in words]
         i = 0
@@ -129,8 +190,14 @@ def stumbles(transcript):
                 # A short phrase said 3+ times, or a window that is itself a refrain, is emphasis or
                 # a bit; a long sentence attempted three times is just more retakes.
                 emphasis = (len(values) <= REFRAIN_MAX_WORDS and (repeats >= 3 or nearby >= 3)) or _periodic(first)
-                automatic = (not emphasis and len(values) >= STUMBLE_MIN_WORDS and _confident(removed) and
-                             min(w['probability'] for w in removed) >= .25)
+                # A whole sentence said again and then the speaker moves on is a skit, an echo or a
+                # response, not a slip: the words after the copy differ from the earlier attempt.
+                last_word = words[i + repeats * width - 1]
+                owner_segment = owner.get(last_word['id'])
+                echo = bool(owner_segment) and owner_segment['words'] and \
+                    last_word['id'] == owner_segment['words'][-1]['id'] and _terminal(owner_segment)
+                automatic = (not emphasis and not echo and len(values) >= STUMBLE_MIN_WORDS and
+                             _confident(removed) and min(w['probability'] for w in removed) >= .25)
                 previous_end = words[i - 1]['end'] if i else max(0, words[0]['start'] - PAD)
                 start, end = _span(removed, kept, previous_end)
                 if end - start > .05:
@@ -160,11 +227,13 @@ def _take_pair(first, second, between):
     ca, cb = content(a), set(content(b))
     coverage = sum(t in cb for t in ca) / len(ca)
     lost = [t for t in dict.fromkeys(ca) if t not in cb]
-    detail = dict(coverage=round(coverage, 2), lost=lost, cue=cue, restart=restart)
+    chiasmus = _reversed_phrases(content(a_body), content(b_body))
+    detail = dict(coverage=round(coverage, 2), lost=lost, cue=cue, restart=restart, chiasmus=chiasmus)
     # The keeper must say at least as much: a shorter retake would silently drop content.
     complete = len(set(cb)) >= len(set(ca)) and len(lost) <= TAKE_MAX_LOST
-    if (restart and complete and coverage >= TAKE_COVERAGE and anchors(a) <= set(b) and not abandoned(second)
-            and all(_is_cue(s) for s in between) and second['start'] - first['end'] <= TAKE_WINDOW
+    if (not chiasmus and restart and complete and coverage >= TAKE_COVERAGE and anchors(a) <= set(b)
+            and not abandoned(second) and all(_is_cue(s) for s in between)
+            and second['start'] - first['end'] <= TAKE_WINDOW
             and _confident(first['words']) and _confident(second['words'])):
         return 'take', detail
     overlap = len(set(ca) & cb) / max(1, len(set(ca) | cb))
@@ -356,16 +425,211 @@ def repeated_blocks(transcript):
     return result
 
 
-AUTO_KINDS = ('stumble', 'repeated_take')
+AUTO_KINDS = ('stumble', 'repeated_take', 'distant_retake')
 KINDS = AUTO_KINDS + ('repeated_idea', 'repeated_block')
+
+
+def _card_cut(segments, index, stop):
+    """The card read plus the rest of its sentence when ASR split it in the middle."""
+    last = index
+    while not _terminal(segments[last]) and last + 1 < stop:
+        following = segments[last + 1]
+        if following['start'] - segments[last]['end'] > CARD_CONTINUATION_GAP:
+            break
+        last += 1
+    words = [w for s in segments[index:last + 1] for w in s['words']]
+    following = segments[last + 1]['start'] if last + 1 < len(segments) else words[-1]['end'] + 1
+    start = max(segments[index - 1]['end'] if index else 0, words[0]['start'] - PAD)
+    end = min(following - .02, words[-1]['end'] + PAD)
+    return words, start, end
+
+
+def card_readings(transcript):
+    """The presenter reads the number card and then says the same sentence in full.
+
+    The read opens with the number and is shorter than the full sentence; every number it
+    says comes back in the full sentence. The read goes automatically when it is shorter or
+    carries several numbers, and the full sentence keeps its content.
+    """
+    segments = [s for s in transcript['segments'] if s['words']]
+    result = []
+    for i, first in enumerate(segments):
+        said = numbers(tokens(first['text']))
+        if not said or not numbers(tokens(first['text'])[:CARD_LEAD_WORDS]):
+            continue
+        body = content(tokens(first['text']))
+        if not body:
+            continue
+        for j in range(i + 1, min(len(segments), i + 8)):
+            second = segments[j]
+            if second['start'] - first['end'] > CARD_WINDOW:
+                break
+            if numbers(tokens(second['text'])) != said:
+                continue
+            kept = set(content(tokens(second['text'])))
+            if kept == set(body):
+                continue  # a verbatim repeat is a retake, not a card read
+            coverage = sum(t in kept for t in body) / len(body)
+            if coverage < CARD_COVERAGE:
+                continue
+            shorter = first['end'] - first['start'] < second['end'] - second['start']
+            auto = _terminal(first) and (shorter or len(said) >= 2)
+            words, start, end = _card_cut(segments, i, j)
+            if end - start <= .05:
+                continue
+            result.append(dict(
+                id=f"card-{first['id']}-{second['id']}", kind='repeated_idea',
+                start=round(start, 3), end=round(end, 3), auto=auto,
+                removed_word_ids=[w['id'] for w in words],
+                replacement_segment_ids=[second['id']], evidence=[first['id'], second['id']],
+                detail=dict(card_reading=True, coverage=round(coverage, 2), numbers=sorted(said)),
+                reason=('Leu o cartão antes da frase; fica a frase completa.' if auto else
+                        'Leu o cartão antes da frase, mas a frase seguinte não repete tudo; '
+                        'ouça antes de decidir.')))
+            break
+    return result
+
+
+def _gap_before(segments, index):
+    return segments[index]['start'] - segments[index - 1]['end'] if index else segments[0]['start']
+
+
+def _sentence_span(segments, index):
+    first = segments[index]
+    start = max(segments[index - 1]['end'] if index else 0, first['words'][0]['start'] - PAD)
+    following = segments[index + 1]['start'] if index + 1 < len(segments) else first['words'][-1]['end'] + 1
+    end = min(following - .02, first['words'][-1]['end'] + PAD)
+    return start, end
+
+
+def distant_retakes(transcript):
+    """A long sentence said again up to a minute later; the earlier attempt is the cut.
+
+    The default is a suggestion: the speaker may be building on the first sentence. A
+    near-verbatim long sentence that starts after a real pause is the only automatic case.
+    A short phrase restarted right after an abandoned line is also a suggestion, never a cut:
+    chants and lists repeat short phrases on purpose.
+    """
+    segments = [s for s in transcript['segments'] if s['words']]
+    result = []
+    for i, first in enumerate(segments):
+        body = content(tokens(first['text']))
+        if len(set(body)) < DISTANT_SHORT_CONTENT:
+            continue
+        for j in range(i + 1, len(segments)):
+            second = segments[j]
+            if second['start'] - first['end'] > DISTANT_WINDOW:
+                break
+            kept = content(tokens(second['text']))
+            if len(set(kept)) < DISTANT_SHORT_CONTENT:
+                continue
+            overlap = _jaccard(body, kept)
+            between = segments[i + 1:j]
+            if len(set(body)) >= DISTANT_MIN_CONTENT and len(set(kept)) >= DISTANT_MIN_REPEAT \
+                    and overlap >= DISTANT_OVERLAP:
+                lost = anchors(tokens(first['text'])) - set(tokens(second['text']))
+                auto = (overlap >= DISTANT_AUTO_OVERLAP and not lost and _terminal(first) and _prose(first['text'])
+                        and _gap_before(segments, i) >= DISTANT_AUTO_PAUSE and not abandoned(second))
+                start, end = _sentence_span(segments, i)
+                if end - start <= .05:
+                    break
+                result.append(dict(
+                    id=f"distant-{first['id']}-{second['id']}", kind='distant_retake',
+                    start=round(start, 3), end=round(end, 3), auto=auto,
+                    removed_word_ids=[w['id'] for w in first['words']],
+                    replacement_segment_ids=[second['id']], evidence=[first['id'], second['id']],
+                    detail=dict(overlap=round(overlap, 2), lost=lost,
+                                distance=round(second['start'] - first['end'], 1)),
+                    reason=('Retake distante: a mesma frase foi dita de novo e a última versão fica.'
+                            if auto else
+                            'A mesma frase volta mais adiante; ouça antes de decidir qual tentativa fica.')))
+                break
+            if (between and any(abandoned(s) for s in between)
+                    and second['start'] - first['end'] <= DISTANT_SHORT_WINDOW
+                    and overlap >= DISTANT_OVERLAP):
+                start, end = _sentence_span(segments, i)
+                if end - start <= .05:
+                    break
+                result.append(dict(
+                    id=f"restart-{first['id']}-{second['id']}", kind='distant_retake',
+                    start=round(start, 3), end=round(end, 3), auto=False,
+                    removed_word_ids=[w['id'] for w in first['words']],
+                    replacement_segment_ids=[second['id']], evidence=[first['id'], second['id']],
+                    detail=dict(overlap=round(overlap, 2), abandoned=True),
+                    reason='A frase recomeça depois de uma tentativa abandonada; ouça antes de decidir.'))
+                break
+    return result
+
+
+def _attempt(segments, start):
+    group = [start]
+    for index in range(start + 1, len(segments)):
+        if segments[index]['start'] - segments[group[-1]]['end'] > DISTANT_GROUP_GAP:
+            break
+        group.append(index)
+    return group
+
+
+def _attempt_content(segments, group):
+    return content([t for index in group for t in tokens(segments[index]['text'])])
+
+
+def distant_attempts(transcript):
+    """A whole multi-sentence attempt said again later; review only, keep the human choice."""
+    segments = [s for s in transcript['segments'] if s['words']]
+    result = []
+    for i in range(len(segments)):
+        if i and _gap_before(segments, i) < DISTANT_GROUP_START:
+            continue
+        group = _attempt(segments, i)
+        if len(group) < 2:
+            continue
+        first_content = _attempt_content(segments, group)
+        if len(set(first_content)) < DISTANT_MIN_CONTENT:
+            continue
+        for j in range(group[-1] + 1, len(segments)):
+            if segments[j]['start'] - segments[group[-1]]['end'] > DISTANT_WINDOW:
+                break
+            following = _attempt(segments, j)
+            if len(following) < 2:
+                continue
+            second_content = _attempt_content(segments, following)
+            if len(set(second_content)) < DISTANT_MIN_CONTENT:
+                continue
+            overlap = _jaccard(first_content, second_content)
+            if overlap < DISTANT_OVERLAP or _reversed_phrases(first_content, second_content):
+                continue
+            distance = segments[j]['start'] - segments[group[-1]]['end']
+            if distance <= DISTANT_GROUP_DISTANCE:
+                continue
+            start = max(segments[i - 1]['end'] if i else 0, segments[i]['words'][0]['start'] - PAD)
+            following_start = segments[group[-1] + 1]['start'] if group[-1] + 1 < len(segments) else \
+                segments[group[-1]]['words'][-1]['end'] + 1
+            end = min(following_start - .02, segments[group[-1]]['words'][-1]['end'] + PAD)
+            if end - start <= .05:
+                break
+            result.append(dict(
+                id=f"attempt-{segments[i]['id']}-{segments[j]['id']}", kind='distant_retake',
+                start=round(start, 3), end=round(end, 3), auto=False,
+                removed_word_ids=[w['id'] for index in group for w in segments[index]['words']],
+                replacement_segment_ids=[segments[index]['id'] for index in following],
+                evidence=[segments[index]['id'] for index in group],
+                detail=dict(overlap=round(overlap, 2), distance=round(distance, 1),
+                            block=len(group), replacement=len(following)),
+                reason='Bloco de frases repetido mais adiante; ouça antes de decidir qual tentativa fica.'))
+            break
+    return result
 
 
 def candidates(transcript):
     found = stumbles(transcript)
     claimed = {i for s in found for i in s['removed_word_ids']}
+    cards = card_readings(transcript)
+    card_evidence = {item for card in cards for item in card['evidence']}
     ideas = [
         take for take in repeated_takes(transcript)
         if not set(take['removed_word_ids']) <= claimed
+        and not (set(take.get('evidence', [])) & card_evidence)
     ]
     blocks = repeated_blocks(transcript)
     if blocks:
@@ -373,7 +637,10 @@ def candidates(transcript):
             idea for idea in ideas
             if not any(_overlap(idea, block) for block in blocks)
         ]
-    return sorted(found + ideas + blocks, key=lambda suggestion: suggestion['start'])
+    busy = found + cards
+    distant = [found_item for found_item in distant_retakes(transcript) + distant_attempts(transcript)
+               if not any(_overlap(found_item, other) for other in busy)]
+    return sorted(found + cards + ideas + distant + blocks, key=lambda suggestion: suggestion['start'])
 
 
 def _overlap(a, b):
@@ -396,7 +663,7 @@ def guard(suggestions, transcript):
     words = {w['id']: w for s in transcript['segments'] for w in s['words']}
     segments = {s['id']: s for s in transcript['segments']}
     for take in suggestions:
-        if not take.get('auto') or take['kind'] not in ('stumble', 'repeated_take'):
+        if not take.get('auto') or take['kind'] not in ('stumble', 'repeated_take', 'distant_retake'):
             continue
         kept = [words[i] for i in take.get('replacement_word_ids', []) if i in words]
         kept += [segments[i] for i in take.get('replacement_segment_ids', []) if i in segments]

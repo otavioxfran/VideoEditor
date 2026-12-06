@@ -145,3 +145,101 @@ def test_candidates_do_not_keep_the_single_line_idea_inside_a_block():
 
 def _overlap(a, b):
     return a['start'] < b['end'] and a['end'] > b['start']
+
+
+def test_card_reading_cuts_the_read_and_keeps_the_full_sentence():
+    t = _transcript(_segment('s1', '82% dos entrevistados dizem que sim.', 0),
+                    _segment('s2', '82% dos entrevistados dizem que sim, e isso aparece em toda a pesquisa.', 4))
+    cards = takes.card_readings(t)
+    assert len(cards) == 1
+    card = cards[0]
+    assert card['kind'] == 'repeated_idea' and card['auto'] is True
+    assert set(card['removed_word_ids']) == {w['id'] for w in t['segments'][0]['words']}
+    assert card['replacement_segment_ids'] == ['s2']
+    assert card['end'] < t['segments'][1]['words'][0]['start']
+    assert 'cartão' in card['reason']
+
+
+def test_card_reading_needs_the_same_numbers():
+    t = _transcript(_segment('s1', '158 bilhões foram reservados para o programa.', 0),
+                    _segment('s2', '159 bilhões foram reservados para o programa.', 4))
+    assert takes.card_readings(t) == []
+
+
+def test_card_reading_without_the_full_content_is_only_a_suggestion():
+    t = _transcript(_segment('s1', '62% dos clientes antigos preferem o plano completo.', 0),
+                    _segment('s2', '62% dos clientes preferem o plano completo.', 5))
+    cards = takes.card_readings(t)
+    assert len(cards) == 1 and cards[0]['auto'] is False
+
+
+def test_complete_sentence_repeated_as_an_echo_is_not_a_stumble():
+    t = _transcript(_segment('s1', 'Feche a porta.', 0),
+                    _segment('s2', 'Feche a porta.', 3),
+                    _segment('s3', 'Agora siga em frente.', 6))
+    found = takes.stumbles(t)
+    assert found and not any(item['auto'] for item in found)
+
+
+def test_refrain_at_the_end_of_a_sentence_is_not_a_stumble():
+    t = _transcript(_segment('s1', 'A história é café e pão, café e pão.', 0))
+    found = takes.stumbles(t)
+    assert found and not any(item['auto'] for item in found)
+
+
+def test_chiasmus_is_never_an_automatic_take():
+    t = _transcript(_segment('s1', 'O aluno acha que é o mestre.', 0),
+                    _segment('s2', 'O mestre acha que é o aluno.', 3))
+    assert not any(item['auto'] for item in takes.repeated_takes(t))
+    assert not any(item['auto'] for item in takes.candidates(t))
+
+
+def test_distant_retake_is_a_suggestion_when_the_sentence_changes():
+    t = _transcript(_segment('s1', 'A equipe pequena entrega o dobro do resultado em cada semana fechada com calma.', 0),
+                    _segment('s2', 'Isso aparece nos estudos.', 4),
+                    _segment('s3', 'A equipe pequena entrega o triplo do resultado em cada semana fechada com calma.', 12))
+    found = takes.distant_retakes(t)
+    assert found and found[0]['kind'] == 'distant_retake' and found[0]['auto'] is False
+    assert set(found[0]['removed_word_ids']) == {w['id'] for w in t['segments'][0]['words']}
+
+
+def test_near_verbatim_distant_retake_after_a_pause_is_automatic():
+    t = _transcript(_segment('s0', 'Começo.', 0),
+                    _segment('s1', 'A equipe pequena entrega o dobro do resultado final.', 3),
+                    _segment('s2', 'Isso aparece nos estudos.', 7),
+                    _segment('s3', 'A equipe pequena entrega o dobro do resultado final.', 15))
+    found = takes.distant_retakes(t)
+    assert found and found[0]['kind'] == 'distant_retake' and found[0]['auto'] is True
+    assert found[0]['replacement_segment_ids'] == ['s3']
+
+
+def test_short_restart_after_an_abandoned_line_is_a_suggestion():
+    t = _transcript(_segment('s1', 'Então pergunta de novo.', 0),
+                    _segment('s2', 'Eu uso isso pra...', 3),
+                    _segment('s3', 'Então pergunta de novo.', 6),
+                    _segment('s4', 'Eu uso isso pra aguentar.', 9))
+    found = takes.distant_retakes(t)
+    assert len(found) == 1 and found[0]['auto'] is False
+    assert found[0]['evidence'] == ['s1', 's3']
+    assert found[0]['id'].startswith('restart-')
+
+
+def test_a_list_said_twice_is_never_automatic():
+    t = _transcript(_segment('s1', 'Ana Bruno Carla Diego Eduardo Fabio', 0),
+                    _segment('s2', 'Ana Bruno Carla Diego Eduardo Fabio', 8))
+    assert not any(item['auto'] for item in takes.distant_retakes(t))
+
+
+def test_multi_sentence_attempt_repeated_later_is_a_suggestion():
+    t = _transcript(
+        _segment('s1', 'O time joga bem.', 0),
+        _segment('s2', 'A torcida canta alto.', 1.5),
+        _segment('s3', 'O estádio fica cheio.', 3),
+        _segment('s4', 'Agora outra coisa aparece.', 10),
+        _segment('s5', 'O time joga mal.', 20),
+        _segment('s6', 'A torcida canta alto.', 21.5),
+        _segment('s7', 'O estádio fica cheio.', 23),
+    )
+    found = takes.distant_attempts(t)
+    assert found and all(item['kind'] == 'distant_retake' and item['auto'] is False for item in found)
+    assert found[0]['replacement_segment_ids'] == ['s5', 's6', 's7']

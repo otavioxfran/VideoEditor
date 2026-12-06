@@ -13,6 +13,7 @@ REVIEW_KINDS = {
     'repeated_block',
     'visual_absence',
     'repeated_idea',
+    'distant_retake',
     'false_start',
     'contextual_restart',
     'background_voice',
