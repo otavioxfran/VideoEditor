@@ -115,6 +115,16 @@ def main():
     library_expand = library_sub.add_parser('expand')
     library_expand.add_argument('job_id')
     library_expand.add_argument('--dry-run', action='store_true')
+    capitulos = sub.add_parser(
+        'capitulos',
+        help='Converte marcas do vídeo bruto em capítulos do YouTube',
+    )
+    capitulos.add_argument('job_id')
+    capitulos.add_argument(
+        'marcas',
+        help='Arquivo JSON com [{"t": segundos, "titulo": "..."}]',
+    )
+    capitulos.add_argument('--revision', type=int, default=None)
     args = parser.parse_args()
     jobs, worker = app.state.jobs, app.state.worker
     if args.command == 'studio':
@@ -397,6 +407,19 @@ def main():
                 worker.close()
         if not args.render_now:
             serve(not args.no_browser, job['job_id'])
+    elif args.command == 'capitulos':
+        from video_editor.export import chapters
+        try:
+            marcas = chapters.carregar_marcas(args.marcas)
+            texto, avisos = chapters.gerar_capitulos(
+                jobs, args.job_id, marcas, revision=args.revision
+            )
+        except (ValueError, FileNotFoundError, KeyError, OSError) as erro:
+            print(erro, file=sys.stderr)
+            sys.exit(1)
+        for aviso in avisos:
+            print(aviso, file=sys.stderr)
+        print(texto)
 
 
 if __name__ == '__main__':
