@@ -115,6 +115,20 @@ def main():
     library_expand = library_sub.add_parser('expand')
     library_expand.add_argument('job_id')
     library_expand.add_argument('--dry-run', action='store_true')
+    finish_whoosh = finish_sub.add_parser(
+        'whoosh',
+        help='Detecta trocas de cena no vídeo exportado e mixa whoosh por baixo da voz',
+    )
+    finish_whoosh.add_argument('video', help='Caminho do vídeo exportado')
+    finish_whoosh.add_argument('--out', help='Caminho do vídeo de saída com whoosh')
+    finish_whoosh.add_argument(
+        '--dry-run', action='store_true',
+        help='Apenas lista os tempos detectados sem gerar vídeo',
+    )
+    finish_whoosh.add_argument(
+        '--volume', type=float, default=0.25,
+        help='Volume do whoosh relativo à voz (padrão: 0.25)',
+    )
     capitulos = sub.add_parser(
         'capitulos',
         help='Converte marcas do vídeo bruto em capítulos do YouTube',
@@ -282,6 +296,34 @@ def main():
             from video_editor.finishing import library as library_module
             value = library_module.expand(jobs, args.job_id, dry_run=args.dry_run)
             print(json.dumps(value, ensure_ascii=False, indent=2))
+        elif args.finish_command == 'whoosh':
+            from video_editor.finishing import scene_sound
+            if not args.dry_run and not args.out:
+                parser.error('Informe --out SAIDA.mp4 ou use --dry-run.')
+            try:
+                scene_sound._validar_volume(args.volume)
+                if args.dry_run:
+                    trocas = scene_sound.selecionar_whooshes(
+                        scene_sound.detectar_trocas(args.video)
+                    )
+                    if not trocas:
+                        print('Nenhuma troca de cena detectada.')
+                    else:
+                        print(f'{len(trocas)} troca(s) selecionada(s) (dry-run):')
+                        for item in trocas:
+                            print(
+                                f"- troca em {item['t']:.2f}s | "
+                                f"whoosh em {item['whoosh_t']:.2f}s "
+                                f"(movimento={item['movimento']:.1f})"
+                            )
+                else:
+                    resultado = scene_sound.aplicar_whoosh(
+                        args.video, args.out, volume=args.volume
+                    )
+                    print(json.dumps(resultado, ensure_ascii=False, indent=2))
+            except (ValueError, FileNotFoundError, RuntimeError, OSError) as erro:
+                print(erro, file=sys.stderr)
+                sys.exit(1)
         elif args.finish_command == 'suggest':
             value = suggest.suggest(jobs, args.job_id, args.export)
             counts = {}
