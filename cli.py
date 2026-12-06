@@ -125,7 +125,14 @@ def main():
         help='Arquivo JSON com [{"t": segundos, "titulo": "..."}]',
     )
     capitulos.add_argument('--revision', type=int, default=None)
+    reels = sub.add_parser('reels', help='Reels verticais 1080x1920 a partir de um SPEC JSON')
+    reels.add_argument('spec', help='Caminho do SPEC.json com gravações e reels')
+    reels.add_argument('--only', nargs='+', metavar='ID', help='Renderiza somente estes reels')
+    reels.add_argument('--out', help='Pasta de saída (padrão: ~/Videos/Editados/Reels)')
     args = parser.parse_args()
+    if args.command == 'reels':
+        from video_editor.reels.cli import run as run_reels
+        raise SystemExit(run_reels(args.spec, only=args.only, out=args.out))
     jobs, worker = app.state.jobs, app.state.worker
     if args.command == 'studio':
         serve(not args.no_browser)
