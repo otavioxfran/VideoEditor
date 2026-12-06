@@ -3,7 +3,21 @@
 Face detection alone mistakes a side profile for an empty chair. A no-face sample
 is marked absent only when it matches an empty background reference taken from a
 long acoustic silence. Results are cached per source and job.
+
+Speech wins over the picture: a no-face span only becomes a `visual_absence`
+suggestion when it carries little confident speech. Spans where words with
+`probability >= SPEECH_PROBABILITY` cover more than `SPEECH_SHARE` of the span, or
+that hold at least `SPEECH_WORDS` of them, are discarded: the scene is showing a
+full-screen card or a small corner webcam, not an empty chair.
+
+The job may also record an optional camera source as `job["camera_source"]`, a
+dict with `path` (the separately recorded webcam file) and `offset` in seconds
+(camera time = main video time - offset). When present, face samples come from
+that file instead of the main video. Nothing is ever written to the job. The
+cache key includes the camera path and offset, so both sources never share a
+cached analysis.
 """
+import math
 import subprocess
 from pathlib import Path
 from statistics import median
@@ -31,10 +45,29 @@ ROI_WIDTH = 2.5
 ROI_HEIGHT = 3.0
 ROI_DROP = .5
 NO_FACE_MIN = 3.0
+SPEECH_PROBABILITY = .5
+SPEECH_SHARE = .3  # more confident speech than this share of the span discards it
+SPEECH_WORDS = 4  # this many confident words in the span also discard it
 MODEL_PATH = BASE_DIR / "config" / "models" / "face_detection_yunet_2023mar.onnx"
 
 
-def _frames(source, detector, cv2):
+def _camera(camera):
+    """Normalize the optional `camera_source` job field, or return None."""
+    if not isinstance(camera, dict):
+        return None
+    path = camera.get("path")
+    if not isinstance(path, str) or not path:
+        return None
+    try:
+        offset = float(camera.get("offset", 0.0))
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(offset):
+        return None
+    return dict(path=path, offset=offset)
+
+
+def _frames(source, detector, cv2, offset=0.0):
     command = [
         media.binary("ffmpeg"),
         "-nostdin",
@@ -74,7 +107,7 @@ def _frames(source, detector, cv2):
                 if previous is None
                 else float(np.mean(np.abs(gray.astype(np.float32) - previous)))
             )
-            yield index / SAMPLE_FPS, count, score, motion, gray, box
+            yield offset + index / SAMPLE_FPS, count, score, motion, gray, box
             previous = gray.astype(np.float32)
             index += 1
     finally:
@@ -177,6 +210,32 @@ def _roi_mad(gray, reference, roi):
     return float(np.mean(np.abs(sample - window)))
 
 
+def _speech(words, start, end):
+    """Confident speech inside a no-face span: coverage share and word count."""
+    span = float(end) - float(start)
+    confident = sorted(
+        (max(float(word["start"]), start), min(float(word["end"]), end))
+        for word in words
+        if float(word.get("probability", 0.0)) >= SPEECH_PROBABILITY
+        and float(word["end"]) > start
+        and float(word["start"]) < end
+    )
+    covered, cursor = 0.0, start
+    for left, right in confident:
+        if right <= cursor:
+            continue
+        covered += right - max(left, cursor)
+        cursor = right
+    return dict(
+        share=round(covered / span, 3) if span > 0 else 0.0,
+        words=len(confident),
+    )
+
+
+def _has_confident_speech(speech):
+    return speech["share"] > SPEECH_SHARE or speech["words"] >= SPEECH_WORDS
+
+
 def _cache(cache_path, value):
     if cache_path is None:
         return
@@ -188,7 +247,11 @@ def _cache(cache_path, value):
         pass
 
 
-def analyze(source, identity, duration, silences=(), cache_path=None):
+def analyze(source, identity, duration, silences=(), cache_path=None, camera=None):
+    camera = _camera(camera)
+    # The cache must never mix the main video with a separately recorded webcam.
+    if camera:
+        identity = digest(dict(identity=identity, camera=camera))
     silences = list(silences)
     silences_hash = digest(silences)
     if cache_path is not None:
@@ -229,7 +292,12 @@ def analyze(source, identity, duration, silences=(), cache_path=None):
                 gray=gray,
                 box=box,
             )
-            for t, faces, score, motion, gray, box in _frames(source, detector, cv2)
+            for t, faces, score, motion, gray, box in _frames(
+                camera["path"] if camera else source,
+                detector,
+                cv2,
+                offset=camera["offset"] if camera else 0.0,
+            )
         ]
     except (OSError, RuntimeError, subprocess.SubprocessError) as error:
         return dict(state="failed", reason=str(error)[:300])
@@ -355,6 +423,7 @@ def candidates(jobs, job_id, job, edit, transcript):
             duration,
             references,
             jobs.path(job_id, "visual/presence.json"),
+            camera=job.get("camera_source"),
         )
     except Exception:
         return []
@@ -365,6 +434,9 @@ def candidates(jobs, job_id, job, edit, transcript):
     keeps = timeline["keeps"]
     result, seen = [], set()
     for run in presence.get("absence_runs", []):
+        speech = _speech(words, run["start"], run["end"])
+        if _has_confident_speech(speech):
+            continue
         start = max(0.0, float(run["start"]) - PAD)
         end = min(duration, float(run["end"]) + PAD)
         for keep in keeps:
@@ -428,6 +500,7 @@ def candidates(jobs, job_id, job, edit, transcript):
                         source_span=[run["start"], run["end"]],
                         kept_span=[keep["source_start"], keep["source_end"]],
                         speech=[word["text"] for word in removed][:20],
+                        confident_speech_share=speech["share"],
                     ),
                     reason=reason,
                 )
