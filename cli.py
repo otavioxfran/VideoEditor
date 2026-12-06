@@ -143,10 +143,29 @@ def main():
     reels.add_argument('spec', help='Caminho do SPEC.json com gravações e reels')
     reels.add_argument('--only', nargs='+', metavar='ID', help='Renderiza somente estes reels')
     reels.add_argument('--out', help='Pasta de saída (padrão: ~/Videos/Editados/Reels)')
+    thumbs = sub.add_parser('thumbs', help='Thumbnails 1280x720: frames pontuados ou render de um SPEC')
+    thumbs_sub = thumbs.add_subparsers(dest='thumbs_command', required=True)
+    thumbs_frames = thumbs_sub.add_parser('frames', help='Extrai, pontua e grava os melhores quadros')
+    thumbs_frames.add_argument('video', help='Caminho do vídeo (MP4, MOV ou MKV)')
+    thumbs_frames.add_argument('--out', help='Pasta de saída (padrão: ~/Videos/Editados/Thumbs/frames)')
+    thumbs_frames.add_argument('--fps', type=float, default=2.0, help='Quadros por segundo analisados (padrão: 2)')
+    thumbs_frames.add_argument('--espelhar', action='store_true', help='Espelha os quadros na horizontal')
+    thumbs_frames.add_argument('--n', type=int, default=24, help='Número máximo de melhores quadros (padrão: 24)')
+    thumbs_render = thumbs_sub.add_parser('render', help='Renderiza as thumbs de um SPEC JSON')
+    thumbs_render.add_argument('spec', help='Caminho do SPEC.json com a lista de thumbs')
+    thumbs_render.add_argument('--out', help='Pasta de saída (padrão: ~/Videos/Editados/Thumbs)')
     args = parser.parse_args()
     if args.command == 'reels':
         from video_editor.reels.cli import run as run_reels
         raise SystemExit(run_reels(args.spec, only=args.only, out=args.out))
+    if args.command == 'thumbs':
+        from video_editor.thumbs.cli import run_frames, run_render
+        if args.thumbs_command == 'frames':
+            raise SystemExit(run_frames(
+                args.video, out=args.out, fps=args.fps,
+                mirror=args.espelhar, n=args.n,
+            ))
+        raise SystemExit(run_render(args.spec, out=args.out))
     jobs, worker = app.state.jobs, app.state.worker
     if args.command == 'studio':
         serve(not args.no_browser)
