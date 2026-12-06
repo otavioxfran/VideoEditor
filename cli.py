@@ -94,7 +94,9 @@ def main():
     audio_master.add_argument('video')
     audio_master.add_argument('--output', required=True)
     audio_master.add_argument('--target', type=float, default=-14)
-    audio_master.add_argument('--denoise', choices=('auto', 'on', 'off'), default='auto')
+    audio_master.add_argument('--denoise', choices=('auto', 'on', 'off'), default=None)
+    audio_master.add_argument('--profile', choices=('voz', 'natural'), default='voz',
+                              help='voz: EQ + compressor; natural: preserva a voz gravada, só retoque leve')
     finish_suggest = finish_sub.add_parser('suggest')
     finish_suggest.add_argument('job_id')
     finish_suggest.add_argument('--export')
@@ -296,10 +298,10 @@ def main():
                     else value['report']
                 )
             else:
-                value = audio.master(
-                    args.video, args.output,
-                    options={'target_lufs': args.target, 'denoise': args.denoise},
-                )
+                opcoes = {'target_lufs': args.target}
+                if args.denoise:
+                    opcoes['denoise'] = args.denoise
+                value = audio.master(args.video, args.output, profile=args.profile, options=opcoes)
                 print(value['after_report'])
                 print('Filtros aplicados:')
                 for item in value['filters']:

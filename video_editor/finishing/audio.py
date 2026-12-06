@@ -20,6 +20,10 @@ VOICE_EQ = (
     'equalizer=f=120:t=q:w=1:g=2,equalizer=f=320:t=q:w=1.2:g=-2.5,'
     'equalizer=f=3200:t=q:w=1:g=3,equalizer=f=9000:t=q:w=1:g=1.5'
 )
+# "natural" profile: preserves the voice the way it was recorded (body and harmonics), with only a light touch.
+# Chosen by ear by the author (A/B test, 2026-12-06) over the strong EQ: compression on top of the OBS one
+# and the 300-700 Hz cuts took the warmth out of the voice.
+NATURAL_EQ = 'equalizer=f=3500:t=q:w=0.7:g=1.5,highshelf=f=10000:g=1'
 DIGITAL_SILENCE = -90.0
 
 
@@ -446,10 +450,14 @@ def master(input_path, output, profile='voz', options=None):
     elif channel['count'] == 1:
         add('pan=stereo|c0=c0|c1=c0',
             'áudio mono; manter os dois canais idênticos')
+    natural = profile == 'natural'
     if profile == 'voz':
         add('highpass=f=80', 'remover grave/ronco abaixo de 80 Hz')
+    elif natural:
+        add('highpass=f=60', 'remover só o ronco abaixo de 60 Hz')
+        add(NATURAL_EQ, 'retoque leve: presença e ar, sem mexer no corpo da voz')
 
-    mode = str(options.get('denoise', 'auto')).lower()
+    mode = str(options.get('denoise', 'off' if natural else 'auto')).lower()
     noise = before['background_noise_dbfs']
     if mode == 'on' or (mode == 'auto' and noise is not None and noise > NOISE_LIMIT):
         nf = min(-20, max(-80, noise if noise is not None else -50))
@@ -458,11 +466,12 @@ def master(input_path, output, profile='voz', options=None):
 
     sibilance = before['bands']['sibilance_dbfs']
     mid = before['bands']['mid_dbfs']
-    if sibilance is not None and mid is not None and sibilance > mid - 15:
+    if not natural and sibilance is not None and mid is not None and sibilance > mid - 15:
         add('deesser=i=0.5', 'sibilância alta em relação à banda média')
 
-    add('acompressor=threshold=0.0631:ratio=3:attack=10:release=150:makeup=2',
-        'suavizar a dinâmica da voz')
+    if not natural:
+        add('acompressor=threshold=0.0631:ratio=3:attack=10:release=150:makeup=2',
+            'suavizar a dinâmica da voz')
     if profile == 'voz' and options.get('eq', True) is not False:
         # Chosen by ear by the author (A/B test, 2026-11-23): body, less mud, presence, air.
         add(VOICE_EQ, 'equalizar a voz: corpo, menos embolado, presença e brilho')

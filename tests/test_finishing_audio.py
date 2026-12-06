@@ -184,3 +184,15 @@ def test_master_equalizes_voice_by_default_and_can_skip_it(tmp_path):
     assert audio.VOICE_EQ in with_eq['applied']
     without = audio.master(source, tmp_path / 'plain.wav', options={'eq': False})
     assert audio.VOICE_EQ not in without['applied']
+
+
+def test_natural_profile_keeps_the_recorded_voice(tmp_path):
+    # Chosen by ear (2026-12-06): no extra compressor, no 300-700 Hz cut, no denoise; only a light touch.
+    source = _speech(tmp_path / 'voz.wav', duration=5, target=-24)
+    result = audio.master(source, tmp_path / 'natural.wav', profile='natural')
+    applied = result['applied']
+    assert audio.NATURAL_EQ in applied
+    assert audio.VOICE_EQ not in applied
+    assert 'acompressor' not in applied and 'afftdn' not in applied and 'deesser' not in applied
+    assert 'highpass=f=60' in applied
+    assert result['after']['true_peak_dbtp'] <= -1
