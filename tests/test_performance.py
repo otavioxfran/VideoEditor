@@ -115,3 +115,23 @@ def test_refinement_can_adjust_boundaries_without_touching_next_sentence(
     assert result["segments"][0]["text"] == "Pode seguir"
     assert result["segments"][0]["start"] < 0.2
     assert result["segments"][1] == tr["segments"][1]
+
+
+def test_calibration_rejects_batch_that_moves_the_words():
+    def t(starts):
+        return dict(segments=[dict(text="ele foi embora", words=[
+            dict(word=w, start=s, end=s + .2) for w, s in zip(("ele", "foi", "embora"), starts)])])
+    ref = t([1.0, 1.3, 1.6])
+    assert quality(ref, t([1.01, 1.31, 1.62]))["eligible"]
+    moved = quality(ref, t([1.3, 1.6, 1.9]))  # same text, words 300 ms later: cuts would shift
+    assert not moved["eligible"] and moved["word_timing"]["median"] > .05
+
+
+def test_calibration_is_per_model(tmp_path, monkeypatch):
+    from video_editor.learning.performance import calibration_path
+    assert calibration_path(tmp_path, "small").name == "asr_calibration.local.json"
+    path = calibration_path(tmp_path, "large-v3-turbo")
+    storage.write(path, dict(gpu="RTX", model="large-v3-turbo", selected_batch_size=8))
+    monkeypatch.setattr("video_editor.learning.performance.gpu", lambda: dict(name="RTX"))
+    assert selected_batch(path, "large-v3-turbo") == 8
+    assert selected_batch(path, "small") == 1

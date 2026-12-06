@@ -191,10 +191,10 @@ def router(jobs, worker, pipeline, exports, automatic=None):
     @api.post('/automatic-jobs',status_code=202)
     def automatic_job(request: AutomaticJob):
         config=request.config.model_dump()
-        if config['model']=='small' and config['batch_size']==1:
-            from video_editor.learning.performance import selected_batch
+        if config['batch_size']==1:
+            from video_editor.learning.performance import calibration_path, selected_batch
             from video_editor.settings import LOCAL_CONFIG_DIR
-            config['batch_size']=selected_batch(LOCAL_CONFIG_DIR/'asr_calibration.local.json')
+            config['batch_size']=selected_batch(calibration_path(LOCAL_CONFIG_DIR,config['model']),config['model'])
         info=jobs.create(request.source_path,config,allow_external=chosen(request.source_path))
         automatic.request(info['job_id'],request.automatic.model_dump())
         return jobs.info(info['job_id'])

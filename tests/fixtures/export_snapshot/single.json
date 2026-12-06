@@ -11,7 +11,7 @@
     "-c:v",
     "h264_nvenc",
     "-preset",
-    "p5",
+    "p4",
     "-tune",
     "hq",
     "-rc",

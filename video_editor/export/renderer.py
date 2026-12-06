@@ -11,9 +11,30 @@ DEFAULT_CONFIG = dict(video_codec='h264_nvenc', audio_codec='aac', audio_bitrate
                       nvenc_cq=21, x264_crf=20, reference_max_bitrate=20_000_000)
 
 MAX_BATCH_KEEPS = 24
+# A batch decodes its whole source range, removed spans included; a long cut starts a new
+# batch (seek) so the removed content is skipped instead of decoded and thrown away.
+BATCH_GAP_SECONDS = 10.0
 
 
 MIN_CROSSFADE_HALF = .002
+
+
+def batch_ranges(keeps, max_keeps=None, gap=None):
+    """(start, end) index ranges of keeps: at most max_keeps each, split at removed spans >= gap."""
+    max_keeps = max_keeps or MAX_BATCH_KEEPS  # read at call time (tests patch the module)
+    gap = BATCH_GAP_SECONDS if gap is None else gap
+    ranges, start = [], 0
+    for i in range(1, len(keeps) + 1):
+        if i == len(keeps) or i - start >= max_keeps or keeps[i]['source_start'] - keeps[i - 1]['source_end'] >= gap:
+            ranges.append((start, i))
+            start = i
+    return ranges
+
+
+def filter_threads():
+    """Threads for the filter graph (zoom scaling, trims): every core but one, at least 2."""
+    import os
+    return str(max(2, (os.cpu_count() or 4) - 1))
 
 
 def crossfade_halves(keeps, crossfade_seconds):
@@ -71,7 +92,7 @@ def _graph(keeps, fade_seconds, offset=0, origin=None, fps=None, audio_input=0,t
 
 def _execute(arguments):
     return subprocess.run([media.binary('ffmpeg'), '-nostdin', '-y', '-v', 'error',
-                           '-filter_complex_threads', '2', *arguments],
+                           '-filter_complex_threads', filter_threads(), *arguments],
                           capture_output=True, text=True, encoding='utf-8', errors='replace')
 
 
@@ -123,7 +144,10 @@ def render(snapshot, output, root):
 
     def inputs(seek=(),span=None):
         duration_args=['-t',f'{span:.9f}'] if span is not None else []
-        decode_args=['-hwaccel','cuda','-hwaccel_output_format','cuda'] if hardware_decode else []
+        # With zoom the frames come back to system memory (the crop runs on the CPU), but NVDEC still decodes:
+        # it measured 27% faster than CPU decode and frees the processor (2026-12-06).
+        decode_args=(['-hwaccel','cuda'] if hardware_decode=='download' else
+                     ['-hwaccel','cuda','-hwaccel_output_format','cuda'] if hardware_decode else [])
         args=[*decode_args,*seek,*duration_args,*(['-an'] if audio else []),'-i',source]
         if audio:
             # PCM is already on the normalized source clock; no codec priming is lost.
@@ -132,7 +156,8 @@ def render(snapshot, output, root):
         return args
 
     def execute(codec):
-        if len(keeps) <= MAX_BATCH_KEEPS:
+        ranges = batch_ranges(keeps)
+        if len(ranges) == 1:
             storage.write_text(graph, _graph(keeps, snapshot['config']['fade_seconds'], origin=origin, fps=fps,audio_input=audio_index,tail_padding=snapshot['media'].get('tail_padding',0),crossfade_seconds=snapshot['config'].get('crossfade_seconds',0),framing_filters=frames))
             return _execute([*inputs(clock_args), '-/filter_complex', str(graph), '-map', '[outv]', '-map', '[outa]',
                              *_encoder(codec, snapshot['config'], snapshot['media']), '-c:a', 'aac', '-b:a', snapshot['config']['audio_bitrate'],
@@ -143,8 +168,8 @@ def render(snapshot, output, root):
         manifest = destination(output.parent / 'concat.txt', root, sources)
         lines = ['ffconcat version 1.0']
         graphs = []
-        for index, left in enumerate(range(0, len(keeps), MAX_BATCH_KEEPS)):
-            batch = keeps[left:left + MAX_BATCH_KEEPS]
+        for index, (left, right) in enumerate(ranges):
+            batch = keeps[left:right]
             # Decode AAC from before the kept boundary. Seeking exactly onto it can
             # discard a priming packet; STARTPTS would then hide lost leading audio.
             offset = max(0, batch[0]['source_start'] - 1)
@@ -153,7 +178,7 @@ def render(snapshot, output, root):
             chunk = destination(output.parent / f'part-{index:04d}.mov', root, sources)
             if chunk not in intermediates:
                 intermediates.append(chunk)
-            storage.write_text(batch_graph, _graph(batch, snapshot['config']['fade_seconds'], offset, origin, fps,audio_index,snapshot['media'].get('tail_padding',0),snapshot['config'].get('crossfade_seconds',0),frames[left:left + MAX_BATCH_KEEPS]))
+            storage.write_text(batch_graph, _graph(batch, snapshot['config']['fade_seconds'], offset, origin, fps,audio_index,snapshot['media'].get('tail_padding',0),snapshot['config'].get('crossfade_seconds',0),frames[left:right]))
             graphs.append(batch_graph.name)
             seek_time=offset+(origin or 0)
             seek = ['-ss', f'{seek_time:.9f}'] if seek_time else []
@@ -173,11 +198,13 @@ def render(snapshot, output, root):
                          '-movflags', '+faststart', '-video_track_timescale', str(timescale), str(partial)])
 
     codec = snapshot['config']['video_codec']
-    # Punch-in crops in system memory; CUDA frames cannot be cropped, and CPU decode
-    # measured as fast as NVDEC for these recordings.
+    # Punch-in crops in system memory; CUDA frames cannot be cropped there, so with zoom the decode
+    # goes through NVDEC and the frames come back to the CPU ('download').
     zoomed = any(scale > 1 for scale in scales)
-    hardware_decode=(snapshot['config'].get('hardware_decode',False) and codec=='h264_nvenc' and not zoomed and
+    hardware_decode=(snapshot['config'].get('hardware_decode',False) and codec=='h264_nvenc' and
                      snapshot['media'].get('video_codec') in ('h264','hevc','vp9'))
+    if hardware_decode and zoomed:
+        hardware_decode='download'
     result = execute(codec)
     if result.returncode and hardware_decode and _gpu_error(result):
         hardware_decode=False
@@ -194,4 +221,4 @@ def render(snapshot, output, root):
     partial.replace(output)
     for path in intermediates:
         destination(path, root, sources).unlink(missing_ok=True)
-    return dict(actual_codec=codec,hardware_decode=hardware_decode,punch_in_changes=sum(a != b for a, b in zip(scales, scales[1:])), media=info, render_batches=max(1, (len(keeps) + MAX_BATCH_KEEPS - 1) // MAX_BATCH_KEEPS))
+    return dict(actual_codec=codec,hardware_decode=hardware_decode,punch_in_changes=sum(a != b for a, b in zip(scales, scales[1:])), media=info, render_batches=len(batch_ranges(keeps)))

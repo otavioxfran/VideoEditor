@@ -41,6 +41,7 @@ def main():
     calibrate = sub.add_parser('calibrate',help='Mede lotes de transcrição no seu PC sem editar o raw')
     calibrate.add_argument('video')
     calibrate.add_argument('--seconds',type=float,default=60)
+    calibrate.add_argument('--model',default='large-v3-turbo',help='modelo a calibrar (o que os jobs usam)')
     migrate = sub.add_parser('migrate')
     migrate.add_argument('job_id')
     export = sub.add_parser('export')
@@ -429,7 +430,7 @@ def main():
     elif args.command == 'calibrate':
         import tempfile
         from video_editor import media
-        from video_editor.learning.performance import calibrate as measure
+        from video_editor.learning.performance import calibrate as measure, calibration_path
         from video_editor.safety import source_identity
         from video_editor.settings import DATA_DIR, LOCAL_CONFIG_DIR
         if not 5 <= args.seconds <= 300:
@@ -444,9 +445,10 @@ def main():
             media.run(['ffmpeg','-nostdin','-y','-v','error',*seek,'-i',str(source),'-vn',
                        '-af','aresample=async=1:first_pts=0','-t',str(args.seconds),
                        '-ac','1','-ar','16000','-c:a','pcm_s16le',str(wav)])
-            result=measure(wav,identity,LOCAL_CONFIG_DIR/'asr_calibration.local.json')
+            destino=calibration_path(LOCAL_CONFIG_DIR,args.model)
+            result=measure(wav,identity,destino,model=args.model)
             print('Lote selecionado:',result['selected_batch_size'])
-            print('Relatório:',LOCAL_CONFIG_DIR/'asr_calibration.local.json')
+            print('Relatório:',destino)
         from video_editor.transcription import release_model
         release_model()
     elif args.command == 'process':
@@ -454,11 +456,11 @@ def main():
             parser.error('--send-text exige --automatic')
         config = PrepareConfig(model=args.model, device=args.device, compute_type=args.compute_type)
         with jobs.runtime_lock():
-            if args.automatic and config.model == 'small':
-                # ASR batching was calibrated for the small model only.
-                from video_editor.learning.performance import selected_batch
+            if args.automatic and config.batch_size == 1:
+                # Batch size calibrated on this PC for this model (cli.py calibrate --model); 1 if none.
+                from video_editor.learning.performance import calibration_path, selected_batch
                 from video_editor.settings import DATA_DIR, LOCAL_CONFIG_DIR
-                config.batch_size=selected_batch(LOCAL_CONFIG_DIR/'asr_calibration.local.json')
+                config.batch_size=selected_batch(calibration_path(LOCAL_CONFIG_DIR,config.model),config.model)
             if args.automatic:
                 config.refine_uncertain=True
             job = jobs.create(Path(args.video).resolve(), config.model_dump(), allow_external=True)

@@ -98,6 +98,29 @@ class Monitor:
         )
 
 
+def word_timing(reference, candidate):
+    """Start-time drift of the words both transcripts agree on (seconds): median and p95.
+
+    The cuts are snapped to word timestamps, so a batch size that keeps the text but moves the
+    words would silently shift every cut; text similarity alone does not catch that.
+    """
+    def words(transcript):
+        result = []
+        for segment in transcript["segments"]:
+            for word in segment.get("words", []):
+                found = tokens(word.get("word", word.get("text", "")))
+                if found:
+                    result.append((found[0], float(word["start"])))
+        return result
+    old, new = words(reference), words(candidate)
+    matcher = SequenceMatcher(None, [w[0] for w in old], [w[0] for w in new], autojunk=False)
+    drift = sorted(abs(old[a + k][1] - new[b + k][1])
+                   for a, b, n in matcher.get_matching_blocks() for k in range(n))
+    if not drift:
+        return dict(words=0, median=None, p95=None)
+    return dict(words=len(drift), median=drift[len(drift) // 2], p95=drift[int(len(drift) * .95)])
+
+
 def quality(reference, candidate):
     old = tokens(" ".join(s["text"] for s in reference["segments"]))
     new = tokens(" ".join(s["text"] for s in candidate["segments"]))
@@ -109,14 +132,23 @@ def quality(reference, candidate):
             for t in values
             if any(c.isdigit() for c in t) or t in ("nao", "nunca", "jamais", "sem")
         ]
+    timing = word_timing(reference, candidate)
+    # With word timestamps on both sides, the words must stay put (median 50 ms, p95 150 ms).
+    timing_ok = timing["words"] == 0 or (timing["median"] <= .05 and timing["p95"] <= .15)
     return dict(
         token_similarity=similarity,
         anchors_equal=anchors(old) == anchors(new),
-        eligible=bool(old) and similarity >= 0.98 and anchors(old) == anchors(new),
+        word_timing=timing,
+        eligible=bool(old) and similarity >= 0.98 and anchors(old) == anchors(new) and timing_ok,
     )
 
 
-def calibrate(wav, source, output):
+def calibration_path(directory, model):
+    """Calibration file per model; the small model keeps its original name."""
+    return Path(directory) / ("asr_calibration.local.json" if model == "small" else f"asr_calibration.{model}.local.json")
+
+
+def calibrate(wav, source, output, model="small"):
     runs = []
     reference = None
     initial = gpu()
@@ -124,7 +156,7 @@ def calibrate(wav, source, output):
         raise ValueError("Calibração CUDA requer NVIDIA disponível.")
     limit = initial["total_mib"] - 1024
     for batch in (1, 2, 4, 8):
-        config = PrepareConfig(batch_size=batch).model_dump()
+        config = PrepareConfig(model=model, batch_size=batch).model_dump()
         try:
             # Warm loading separately so inference throughput is comparable across batches.
             with transcription._model_lock:
@@ -165,7 +197,7 @@ def calibrate(wav, source, output):
     )
     result = dict(
         schema=1,
-        model="small",
+        model=model,
         compute_type="int8_float16",
         gpu=initial["name"],
         selected_batch_size=selected,
@@ -178,7 +210,7 @@ def calibrate(wav, source, output):
     return result
 
 
-def selected_batch(path):
+def selected_batch(path, model="small"):
     path = Path(path)
     if not path.exists():
         return 1
@@ -190,7 +222,7 @@ def selected_batch(path):
     if (
         not device
         or value.get("gpu") != device["name"]
-        or value.get("model") != "small"
+        or value.get("model") != model
         or value.get("selected_batch_size") not in (1, 2, 4, 8)
     ):
         return 1

@@ -64,6 +64,10 @@ def _frames(video, fps=SAMPLE_FPS):
         '-nostdin',
         '-v',
         'error',
+        # GPU decode when available (ffmpeg falls back to the CPU on its own): reading the whole
+        # video was the slowest part of placing the whooshes.
+        '-hwaccel',
+        'auto',
         '-i',
         str(caminho),
         '-vf',

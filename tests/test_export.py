@@ -194,3 +194,13 @@ def test_punch_in_export_keeps_size_duration_and_sync(jobs, ready, pulse_video):
     assert info['duration'] == pytest.approx(5.7, abs=1/30 * 2)
     flashes, sounds = _signals(output, output.parent)
     assert flashes == pytest.approx([.5, 4.7], abs=1/30) and sounds == pytest.approx(flashes, abs=1/30)
+
+
+def test_batch_ranges_split_at_long_cuts_and_size():
+    from video_editor.export.renderer import batch_ranges
+    k = lambda a, b: dict(source_start=a, source_end=b)  # noqa: E731
+    keeps = [k(0, 5), k(5.5, 8), k(30, 35), k(35.2, 40), k(41, 42)]
+    # the 22 s cut (8 -> 30) opens a new batch: the removed content is not decoded
+    assert batch_ranges(keeps, max_keeps=24, gap=10) == [(0, 2), (2, 5)]
+    assert batch_ranges(keeps, max_keeps=2, gap=10) == [(0, 2), (2, 4), (4, 5)]
+    assert batch_ranges(keeps, max_keeps=24, gap=1000) == [(0, 5)]

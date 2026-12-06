@@ -234,4 +234,4 @@ def video_filter(scale, width, height, anchor=None):
     return (f'crop=w=trunc(iw/{scale:.6f}/2)*2:h=trunc(ih/{scale:.6f}/2)*2:'
             f'x=max(0\\,min(iw-ow\\,{anchor_x:.6f}*iw-ow/2)):'
             f'y=max(0\\,min(ih-oh\\,{anchor_y:.6f}*ih-oh/2)),'
-            f'scale={width}:{height}:flags=lanczos,setsar=1')
+            f'scale={width}:{height}:flags=bicubic,setsar=1')
