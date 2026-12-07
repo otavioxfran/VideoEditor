@@ -78,3 +78,32 @@ def test_mix_adds_effects_and_ducked_music_without_touching_video(tmp_path):
     assert float(kinds['audio']['duration']) == pytest.approx(4.0, abs=0.1)
     # The synthesized effects were generated once and reused.
     assert sorted(p.name for p in (tmp_path / 'work' / 'sfx').iterdir()) == ['boom.wav', 'pop.wav']
+
+
+def test_loose_events_join_the_layers_and_follow_the_cards(tmp_path):
+    plan = _plan(tmp_path, dict(
+        overlays=[_overlay(1, sound_name='kaching')],
+        cards=[dict(at=5, label='CORREÇÃO', lines=['x'])],
+        sound=dict(events=[dict(at=3, kind='riser'), dict(at=7, kind='scratch'),
+                           dict(at=7.2, kind='ding')])))   # too close to the scratch: dropped
+    assert sound.events(plan) == [(1.0, 'kaching'), (3.0, 'riser'), (5.0, 'whoosh'),
+                                  (11.0, 'scratch')]
+
+
+def test_loose_events_are_validated(tmp_path):
+    with pytest.raises(ValueError, match='efeito inválido'):
+        _plan(tmp_path, dict(sound=dict(events=[dict(at=1, kind='fart')])))
+    with pytest.raises(ValueError, match='tempo inválido'):
+        _plan(tmp_path, dict(sound=dict(events=[dict(at=-1, kind='ding')])))
+
+
+def test_new_kinds_use_the_users_file_or_fall_back(tmp_path):
+    folder = tmp_path / 'sons'
+    folder.mkdir()
+    (folder / 'kaching.mp3').write_bytes(b'x')
+    (folder / 'pop.wav').write_bytes(b'x')
+    assert sound.effect_file('kaching', tmp_path, folder) == folder / 'kaching.mp3'
+    # No ding of the user's own: the closest effect (pop) stands in.
+    assert sound.effect_file('ding', tmp_path, folder) == folder / 'pop.wav'
+    with pytest.raises(ValueError):
+        sound.effect_file('fart', tmp_path, folder)

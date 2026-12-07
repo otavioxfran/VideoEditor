@@ -12,7 +12,9 @@ MODES = {
 LABELS = {'CORREÇÃO', 'ATENÇÃO'}
 IMAGE_MODES = MODES - {'dark', 'panel_white', 'panel_dark'}
 CARD_DURATION = 4.0
-SOUNDS = {'whoosh', 'boom', 'pop', 'none'}
+# Effects a layer or a loose sound event may ask for (see finishing/sound.py).
+EFFECTS = ('whoosh', 'boom', 'pop', 'kaching', 'ding', 'scratch', 'riser')
+SOUNDS = set(EFFECTS) | {'none'}
 
 
 @dataclass(frozen=True)
@@ -22,7 +24,7 @@ class Overlay:
     image: Path | None
     mode: str
     webcam_rect: tuple[float, float, float, float] | None = None
-    # Effect when the layer appears: whoosh, boom, pop, none, or None for the mode default.
+    # Effect when the layer appears: one of EFFECTS, none, or None for the mode default.
     sound: str | None = None
 
 
@@ -152,6 +154,14 @@ def load_plan(path):
     sound = data.get('sound')
     if sound is not None and not isinstance(sound, dict):
         raise ValueError('sound precisa ser um objeto JSON.')
+    for index, item in enumerate((sound or {}).get('events') or []):
+        if not isinstance(item, dict):
+            raise ValueError(f'sound.events[{index}] precisa ser um objeto.')
+        at = _number(item.get('at'), 'sound.events.at')
+        if at < 0:
+            raise ValueError(f'sound.events[{index}]: tempo inválido.')
+        if item.get('kind') not in EFFECTS:
+            raise ValueError(f'sound.events[{index}]: efeito inválido {item.get("kind")!r}.')
     return Plan(overlays, cards, banners, source, audio, sound)
 
 
