@@ -1,0 +1,63 @@
+{
+  "jobs": "C:/Dev/video-editor/jobs",
+  "out": "C:/Users/User/Videos/Editados/v2",
+  "cartao": "C:/Dev/video-editor/private/fase1/card.mov",
+  "videos": [
+    {
+      "nome": "fim-da-6x1",
+      "job": "59efc188146a49a4a7cadd3aac6f1b63",
+      "camera": null,
+      "gancho": [[523.45, 528.75]],
+      "desespelhar": [[694.53, 747.7]],
+      "capitulos": [
+        {"t": 0.0, "titulo": "Introdução"},
+        {"t": 28.36, "titulo": "O que muda no dia 16?"},
+        {"t": 139.16, "titulo": "Quem é o Duda?"},
+        {"t": 223.37, "titulo": "O que o patrão faz com isso?"},
+        {"t": 262.92, "titulo": "Build 1: ele contrata?"},
+        {"t": 322.9, "titulo": "Build 2: ele aperta?"},
+        {"t": 405.95, "titulo": "Build 3: ele bota uma máquina?"},
+        {"t": 498.17, "titulo": "Build 4: ele sobe o preço?"},
+        {"t": 558.33, "titulo": "E onde você entra nessa conta?"},
+        {"t": 647.58, "titulo": "Então vai sair caro pra você?"}
+      ],
+      "whoosh": true
+    },
+    {
+      "nome": "namorada-ia",
+      "job": "79e0e17182fd4f0ba25b7e27581c405d",
+      "camera": null,
+      "gancho": [[797.15, 802.10]],
+      "desespelhar": [],
+      "capitulos": [
+        {"t": 0.0, "titulo": "Introdução"},
+        {"t": 86.45, "titulo": "Como é a namorada perfeita?"},
+        {"t": 273.14, "titulo": "O app de namoro quer que você encontre alguém?"},
+        {"t": 389.04, "titulo": "Por que a IA ganha de uma pessoa?"},
+        {"t": 450.55, "titulo": "Quanto custa essa namorada?"},
+        {"t": 525.86, "titulo": "Até o governo achou estranho?"},
+        {"t": 607.19, "titulo": "É coisa só de homem?"},
+        {"t": 719.34, "titulo": "Então, por que os homens estão namorando IA?"}
+      ],
+      "whoosh": true
+    },
+    {
+      "nome": "ia-mesada",
+      "job": "bfeacb2dfaa54bef951dc2147605730d",
+      "camera": null,
+      "gancho": [[1150.80, 1154.05], [1548.50, 1551.05]],
+      "desespelhar": [],
+      "capitulos": [
+        {"t": 0.0, "titulo": "Introdução"},
+        {"t": 153.5, "titulo": "Por que o Elon Musk quer te pagar?"},
+        {"t": 810.67, "titulo": "Alguém já recebe isso?"},
+        {"t": 981.36, "titulo": "Você ia parar de trabalhar?"},
+        {"t": 1111.9, "titulo": "E no Brasil, cadê a minha?"},
+        {"t": 1340.55, "titulo": "Vai aparecer pra quem?"},
+        {"t": 1523.13, "titulo": "Quem decide o valor?"},
+        {"t": 1621.66, "titulo": "Então eu aceito ou não?"}
+      ],
+      "whoosh": true
+    }
+  ]
+}

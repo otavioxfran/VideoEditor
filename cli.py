@@ -231,6 +231,22 @@ def main():
     acabar.add_argument('spec', help='Caminho do SPEC.json com a lista de vídeos')
     acabar.add_argument('--only', nargs='+', metavar='NOME', help='Acaba somente estes vídeos')
     acabar.add_argument('--out', help='Pasta de saída (padrão: ~/Videos/Editados/v2)')
+    produzir = sub.add_parser(
+        'produzir',
+        help='Da gravação à entrega: processa, tropeços, exporta, acaba, audita e gera thumbs',
+    )
+    produzir.add_argument('spec', help='Caminho do SPEC.json com os vídeos da produção')
+    produzir.add_argument('--only', nargs='+', metavar='NOME', help='Produz somente estes vídeos')
+    produzir.add_argument('--out', help='Pasta de saída (padrão: o "out" do SPEC ou ~/Videos/Editados/v2)')
+    produzir.add_argument('--ate', choices=['processar', 'tropecos', 'exportar', 'acabar', 'auditar', 'thumbs'],
+                          help='Para depois desta etapa (as seguintes não rodam)')
+    produzir.add_argument('--refazer', nargs='+', metavar='ETAPA',
+                          choices=['processar', 'tropecos', 'exportar', 'acabar', 'auditar', 'thumbs'],
+                          help='Força estas etapas mesmo que já estejam concluídas')
+    produzir.add_argument('--sem-tropecos', action='store_true',
+                          help='Não planeja nem aplica os cortes de tropeços')
+    produzir.add_argument('--jobs-dir', default=None,
+                          help='Pasta de jobs alternativa (vence o "jobs" do SPEC)')
     args = parser.parse_args()
     if args.command == 'analytics':
         from video_editor.analytics.cli import run as run_analytics
@@ -600,6 +616,13 @@ def main():
         for aviso in avisos:
             print(aviso, file=sys.stderr)
         print(texto)
+    elif args.command == 'produzir':
+        from video_editor.producao.cli import run as run_producao
+        raise SystemExit(run_producao(
+            args.spec, only=args.only, out=args.out, ate=args.ate,
+            refazer=args.refazer, sem_tropecos=args.sem_tropecos,
+            jobs_dir=args.jobs_dir,
+        ))
 
 
 if __name__ == '__main__':

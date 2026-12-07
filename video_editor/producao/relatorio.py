@@ -1,0 +1,152 @@
+"""Relatório `<out>/<nome>-producao.md`, em português do Brasil."""
+from pathlib import Path
+
+from .spec import ETAPAS
+
+_ROTULOS = {
+    'processar': 'processar (job + edição automática)',
+    'tropecos': 'tropecos (limpeza de fala)',
+    'exportar': 'exportar',
+    'acabar': 'acabar (gancho, cartão, legendas)',
+    'auditar': 'auditar',
+    'thumbs': 'thumbs',
+}
+
+
+def _mmss(segundos):
+    total = round(max(0.0, float(segundos)) * 10) / 10
+    minutos, resto = divmod(total, 60)
+    return f'{int(minutos)}:{resto:04.1f}'
+
+
+def _status(registro):
+    status = (registro or {}).get('status')
+    if status == 'ok':
+        return 'ok'
+    if status == 'pulado':
+        return 'pulado'
+    if status == 'erro':
+        return 'erro'
+    return 'não rodou'
+
+
+def _tempo(registro):
+    valor = (registro or {}).get('duracao_s')
+    if valor is None or (registro or {}).get('status') not in ('ok', 'pulado', 'erro'):
+        return '—'
+    return f'{float(valor):.1f} s'
+
+
+def _tabela(cabecalho, linhas):
+    saida = ['| ' + ' | '.join(cabecalho) + ' |', '|' + '---|' * len(cabecalho)]
+    for linha in linhas:
+        saida.append('| ' + ' | '.join(str(item) for item in linha) + ' |')
+    return saida
+
+
+def _loudness(resultado):
+    for chave in ('loudness_lufs', 'lufs', 'loudness'):
+        valor = (resultado or {}).get(chave)
+        if isinstance(valor, (int, float)):
+            return f'{float(valor):.1f} LUFS'
+    return None
+
+
+def _contagens(estado):
+    registro = (estado.get('etapas') or {}).get('auditar') or {}
+    return (
+        (registro.get('resultado') or {}).get('contagens')
+        or (registro.get('artefatos') or {}).get('contagens')
+        or {}
+    )
+
+
+def montar(nome, estado):
+    etapas = estado.get('etapas') or {}
+    acabado = etapas.get('acabar') or {}
+    resultado = acabado.get('resultado') or {}
+    artefatos = acabado.get('artefatos') or {}
+    job = estado.get('job') or '—'
+    revisao = estado.get('revisao')
+    linhas = [f'# Produção — {nome}', '']
+    linhas.append(f'- Job: `{job}` · revisão `{revisao if revisao is not None else "—"}`')
+    if artefatos.get('final'):
+        linhas.append(f'- Vídeo final: `{artefatos["final"]}`')
+    linhas.append('- Nada foi publicado: sem YouTube e sem ReelFarm.')
+    linhas.append('')
+
+    linhas += ['## Etapas', '']
+    linhas += _tabela(
+        ['Etapa', 'Status', 'Tempo'],
+        [
+            [_ROTULOS.get(chave, chave), _status(etapas.get(chave)),
+             _tempo(etapas.get(chave))]
+            for chave in ETAPAS
+        ],
+    )
+    for chave in ETAPAS:
+        erro = (etapas.get(chave) or {}).get('erro')
+        if erro:
+            linhas.append('')
+            linhas.append(f'- **{_ROTULOS.get(chave, chave)} falhou:** {erro}')
+    linhas.append('')
+
+    linhas += ['## Resultado', '']
+    if resultado.get('duracao_s'):
+        duracao = float(resultado['duracao_s'])
+        linhas.append(f'- Duração final: {_mmss(duracao)} ({duracao:.1f} s)')
+    else:
+        linhas.append('- Duração final: não medida (o acabamento não concluiu)')
+    loudness = _loudness(resultado)
+    if loudness:
+        linhas.append(f'- Loudness: {loudness}')
+    if artefatos.get('srt'):
+        linhas.append(f'- Legendas: `{artefatos["srt"]}`')
+    if artefatos.get('capitulos'):
+        linhas.append(f'- Capítulos: `{artefatos["capitulos"]}`')
+    auditar = etapas.get('auditar') or {}
+    relatorio = (auditar.get('artefatos') or {}).get('relatorio')
+    if relatorio:
+        linhas.append(f'- Auditoria: `{relatorio}`')
+    thumbs = (etapas.get('thumbs') or {}).get('artefatos') or {}
+    if thumbs.get('pasta'):
+        linhas.append(f'- Thumbs: `{thumbs["pasta"]}`')
+    linhas.append('')
+
+    linhas += ['## Alertas da auditoria', '']
+    contagens = _contagens(estado)
+    if contagens:
+        linhas += _tabela(['Tipo', 'Qtd'], [[tipo, valor] for tipo, valor in contagens.items()])
+    else:
+        linhas.append('_Sem contagens: a auditoria não concluiu._')
+    linhas.append('')
+
+    linhas += ['## Falta você', '']
+    if relatorio:
+        linhas.append(
+            f'- Revisar os alertas da auditoria em `{relatorio}` e decidir o que corrigir.'
+        )
+    else:
+        linhas.append('- Rodar a auditoria e revisar os alertas antes de publicar.')
+    if thumbs.get('pasta'):
+        linhas.append(
+            f'- Escolher a thumb em `{thumbs["pasta"]}` (as notas ficam em `notas.json`).'
+        )
+    else:
+        linhas.append('- Escolher a thumb do vídeo.')
+    if (etapas.get('tropecos') or {}).get('status') == 'pulado':
+        linhas.append(
+            '- Rodar os tropeços (`python cli.py tropecos <job> --aplicar`) se quiser '
+            'limpar a fala antes de exportar de novo.'
+        )
+    linhas.append(
+        '- Aprovar a publicação. Este comando não publica: nada foi enviado ao YouTube '
+        'nem ao ReelFarm.'
+    )
+    return '\n'.join(linhas).rstrip() + '\n'
+
+
+def escrever_relatorio(nome, estado, out):
+    destino = Path(out) / f'{nome}-producao.md'
+    destino.write_text(montar(nome, estado), encoding='utf-8')
+    return destino
