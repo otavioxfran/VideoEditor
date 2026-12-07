@@ -304,3 +304,11 @@ def test_protecao_de_enfase_vale_para_a_deteccao_existente():
         literal, [], keep(10), mascara(10))
     assert recomecos.enfase(literal, 2, 4, 2) is True
     assert verificacao.CORTE_MAX_POR_TIPO['take repetido'] > verificacao.CORTE_MAX
+
+
+def test_reformulacao_aceita_abreviacao_com_plural():
+    from video_editor.tropecos.recomecos import _reformula
+    assert _reformula('fotos', 'fotografias')
+    assert _reformula('apto', 'apartamento') is False  # prefixo comum curto
+    assert _reformula('bicicleta', 'bicicletas')
+    assert not _reformula('casaco', 'casamento')

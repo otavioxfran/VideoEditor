@@ -106,6 +106,18 @@ def conteudo_seguro(literal, inicio, fim, mantidas=()):
     return True
 
 
+def _reformula(a, b):
+    """Uma palavra abrevia ou corrige a outra: prefixo exato, ou prefixo comum longo
+    em que só a última letra da menor difere (plural/abreviação: "fotos" e "fotografias")."""
+    menor = min(len(a), len(b))
+    comum = 0
+    while comum < menor and a[comum] == b[comum]:
+        comum += 1
+    if comum < PREFIXO_MIN:
+        return False
+    return comum >= menor - 1
+
+
 def _prefixo(literal, i, j):
     k = 0
     while i + k < j and j + k < len(literal):
@@ -206,10 +218,7 @@ def reformulacoes(literal):
             if _p(literal[q]) != ancora:
                 continue
             a, b = _p(literal[p + 1]), _p(literal[q + 1])
-            comum = min(len(a), len(b))
-            if a == b or comum < PREFIXO_MIN:
-                continue
-            if not (a.startswith(b) or b.startswith(a)):
+            if a == b or not _reformula(a, b):
                 continue
             if not conteudo_seguro(literal, p, q, range(q, min(len(literal), q + 6))):
                 continue
