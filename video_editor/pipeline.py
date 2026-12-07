@@ -4,6 +4,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from video_editor import media, storage, transcription
 from video_editor.learning import activity
+from video_editor.observabilidade import etapa
 from video_editor.cuts import find_candidates
 from video_editor.cut_policy import apply_policy
 from video_editor.timeline import digest, interval
@@ -81,7 +82,8 @@ class Pipeline:
             # Acoustic analysis is CPU-bound and shares the extracted audio checkpoint.
             with ThreadPoolExecutor(max_workers=1) as cpu:
                 activity_future=cpu.submit(activity.detect,wav,info['duration'],render_audio)
-                transcript, asr_seconds = self._transcript(job_id,job,wav,signature,info)
+                with etapa('transcrição', job_id, _diretorio=jobs.directory(job_id)):
+                    transcript, asr_seconds = self._transcript(job_id,job,wav,signature,info)
                 timings['asr']=asr_seconds
                 tick=stage('activity')
                 silences=activity_future.result()
@@ -100,31 +102,32 @@ class Pipeline:
                     source_clock='video_origin',origin=info.get('origin',0),fps=info['fps']))
                 timings['preview']=time.monotonic()-tick
             tick = stage('analysis')
-            suggestions = apply_policy(transcript, find_candidates(transcript), info['duration'], info['fps'])
-            suggestions += activity.silence_candidates(transcript, silences, info['duration'])
-            suggestions += activity.adaptive_for_job(jobs,job_id,transcript,info['duration'])
-            from video_editor.learning.channel_profile import detect_speech_gaps
-            suggestions += detect_speech_gaps(transcript, info['duration'], wav=wav)
-            from video_editor.analysis import takes
-            from video_editor.learning.channel_profile import load_profile
-            proposals = takes.candidates(transcript)
-            if not load_profile().get('auto_cut_takes', True):
-                for proposal in proposals:
-                    proposal['auto'] = False
-            suggestions = takes.merge(suggestions, proposals)
-            # Silence bounds are also validated after alignment, against all words.
-            from video_editor.automatic import safe_bounds
-            for s in suggestions:
-                if s['auto']:
-                    bounds=safe_bounds(s,transcript,info['duration'],info['fps'])
-                    if bounds:
-                        s.update(bounds)
-                    else:
-                        s.update(auto=False,reason='Limites de frame exigem revisão; fala preservada.')
-            from video_editor.analysis import pacing
-            pacing.seal(pacing.thin(pacing.reconcile(suggestions)), transcript)
-            takes.guard(suggestions, transcript)
-            suggestions.sort(key=lambda s: (s['start'], s['end']))
+            with etapa('análise', job_id, _diretorio=jobs.directory(job_id)):
+                suggestions = apply_policy(transcript, find_candidates(transcript), info['duration'], info['fps'])
+                suggestions += activity.silence_candidates(transcript, silences, info['duration'])
+                suggestions += activity.adaptive_for_job(jobs,job_id,transcript,info['duration'])
+                from video_editor.learning.channel_profile import detect_speech_gaps
+                suggestions += detect_speech_gaps(transcript, info['duration'], wav=wav)
+                from video_editor.analysis import takes
+                from video_editor.learning.channel_profile import load_profile
+                proposals = takes.candidates(transcript)
+                if not load_profile().get('auto_cut_takes', True):
+                    for proposal in proposals:
+                        proposal['auto'] = False
+                suggestions = takes.merge(suggestions, proposals)
+                # Silence bounds are also validated after alignment, against all words.
+                from video_editor.automatic import safe_bounds
+                for s in suggestions:
+                    if s['auto']:
+                        bounds=safe_bounds(s,transcript,info['duration'],info['fps'])
+                        if bounds:
+                            s.update(bounds)
+                        else:
+                            s.update(auto=False,reason='Limites de frame exigem revisão; fala preservada.')
+                from video_editor.analysis import pacing
+                pacing.seal(pacing.thin(pacing.reconcile(suggestions)), transcript)
+                takes.guard(suggestions, transcript)
+                suggestions.sort(key=lambda s: (s['start'], s['end']))
             with jobs.lock(job_id):
                 jobs.validate(job_id)
                 edit_path = jobs.path(job_id, 'edit.json')

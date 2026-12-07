@@ -4,6 +4,7 @@ from pathlib import Path
 from video_editor import media, storage
 from video_editor.analysis import framing
 from video_editor.encoding import encoder_args, exact_timescale, gpu_error, max_bitrate  # noqa: F401
+from video_editor.observabilidade import etapa
 from video_editor.safety import destination
 
 DEFAULT_CONFIG = dict(video_codec='h264_nvenc', audio_codec='aac', audio_bitrate='192k',
@@ -105,6 +106,21 @@ def _gpu_error(result):
 
 
 def render(snapshot, output, root):
+    # O job_id vem do diretório do job; diretórios de teste também recebem as
+    # métricas, mas nunca o JOBS_DIR real.
+    nome = Path(root).name
+    job_id = nome if len(nome) == 32 and all(c in '0123456789abcdef' for c in nome) else None
+    with etapa('export', job_id, _diretorio=Path(root),
+               render_id=Path(output).parent.name, revision=snapshot.get('revision')):
+        return _render(snapshot, output, root)
+
+
+def _render(snapshot, output, root):
+    job_id = None
+    nome = Path(root).name
+    if len(nome) == 32 and all(c in '0123456789abcdef' for c in nome):
+        job_id = nome
+    metricas = dict(job_id=job_id, _diretorio=Path(root))
     source = snapshot['source']['path']
     sources = [source, *snapshot.get('protected_sources', [])]
     output = destination(output, root, sources)
@@ -158,44 +174,54 @@ def render(snapshot, output, root):
     def execute(codec):
         ranges = batch_ranges(keeps)
         if len(ranges) == 1:
-            storage.write_text(graph, _graph(keeps, snapshot['config']['fade_seconds'], origin=origin, fps=fps,audio_input=audio_index,tail_padding=snapshot['media'].get('tail_padding',0),crossfade_seconds=snapshot['config'].get('crossfade_seconds',0),framing_filters=frames))
-            return _execute([*inputs(clock_args), '-/filter_complex', str(graph), '-map', '[outv]', '-map', '[outa]',
-                             *_encoder(codec, snapshot['config'], snapshot['media']), '-c:a', 'aac', '-b:a', snapshot['config']['audio_bitrate'],
-                             '-t',f"{snapshot['timeline']['duration']:.9f}",'-movflags', '+faststart',
-                             '-video_track_timescale', str(timescale), str(partial)])
+            with etapa('lote', lotes=1, **metricas):
+                with etapa('filtros', **metricas):
+                    storage.write_text(graph, _graph(keeps, snapshot['config']['fade_seconds'], origin=origin, fps=fps,audio_input=audio_index,tail_padding=snapshot['media'].get('tail_padding',0),crossfade_seconds=snapshot['config'].get('crossfade_seconds',0),framing_filters=frames))
+                with etapa('decode', **metricas):
+                    batch_inputs = inputs(clock_args)
+                with etapa('encode', codec=codec, hardware_decode=hardware_decode, **metricas):
+                    return _execute([*batch_inputs, '-/filter_complex', str(graph), '-map', '[outv]', '-map', '[outa]',
+                                     *_encoder(codec, snapshot['config'], snapshot['media']), '-c:a', 'aac', '-b:a', snapshot['config']['audio_bitrate'],
+                                     '-t',f"{snapshot['timeline']['duration']:.9f}",'-movflags', '+faststart',
+                                     '-video_track_timescale', str(timescale), str(partial)])
         # Seeking limits decoding to each batch's source range. Video is encoded once;
         # PCM audio is concatenated before a single AAC encode, avoiding per-batch priming.
         manifest = destination(output.parent / 'concat.txt', root, sources)
         lines = ['ffconcat version 1.0']
         graphs = []
         for index, (left, right) in enumerate(ranges):
-            batch = keeps[left:right]
-            # Decode AAC from before the kept boundary. Seeking exactly onto it can
-            # discard a priming packet; STARTPTS would then hide lost leading audio.
-            offset = max(0, batch[0]['source_start'] - 1)
-            span = batch[-1]['source_end'] - offset
-            batch_graph = destination(output.parent / f'filtergraph-{index:04d}.txt', root, sources)
-            chunk = destination(output.parent / f'part-{index:04d}.mov', root, sources)
-            if chunk not in intermediates:
-                intermediates.append(chunk)
-            storage.write_text(batch_graph, _graph(batch, snapshot['config']['fade_seconds'], offset, origin, fps,audio_index,snapshot['media'].get('tail_padding',0),snapshot['config'].get('crossfade_seconds',0),frames[left:right]))
-            graphs.append(batch_graph.name)
-            seek_time=offset+(origin or 0)
-            seek = ['-ss', f'{seek_time:.9f}'] if seek_time else []
-            batch_inputs=inputs(seek,span)
-            result = _execute([*batch_inputs,
-                               '-/filter_complex', str(batch_graph), '-map', '[outv]', '-map', '[outa]',
-                               *_encoder(codec, snapshot['config'], snapshot['media']), '-c:a', 'pcm_s16le',
-                               '-video_track_timescale', str(timescale), str(chunk)])
-            if result.returncode:
-                return result
-            duration = sum(k['source_end'] - k['source_start'] for k in batch)
-            lines.extend([f"file '{chunk.name}'", f'duration {duration:.9f}'])
+            with etapa('lote', lote=index + 1, lotes=len(ranges), **metricas):
+                batch = keeps[left:right]
+                # Decode AAC from before the kept boundary. Seeking exactly onto it can
+                # discard a priming packet; STARTPTS would then hide lost leading audio.
+                offset = max(0, batch[0]['source_start'] - 1)
+                span = batch[-1]['source_end'] - offset
+                batch_graph = destination(output.parent / f'filtergraph-{index:04d}.txt', root, sources)
+                chunk = destination(output.parent / f'part-{index:04d}.mov', root, sources)
+                if chunk not in intermediates:
+                    intermediates.append(chunk)
+                with etapa('filtros', **metricas):
+                    storage.write_text(batch_graph, _graph(batch, snapshot['config']['fade_seconds'], offset, origin, fps,audio_index,snapshot['media'].get('tail_padding',0),snapshot['config'].get('crossfade_seconds',0),frames[left:right]))
+                graphs.append(batch_graph.name)
+                seek_time=offset+(origin or 0)
+                seek = ['-ss', f'{seek_time:.9f}'] if seek_time else []
+                with etapa('decode', **metricas):
+                    batch_inputs=inputs(seek,span)
+                with etapa('encode', codec=codec, hardware_decode=hardware_decode, **metricas):
+                    result = _execute([*batch_inputs,
+                                       '-/filter_complex', str(batch_graph), '-map', '[outv]', '-map', '[outa]',
+                                       *_encoder(codec, snapshot['config'], snapshot['media']), '-c:a', 'pcm_s16le',
+                                       '-video_track_timescale', str(timescale), str(chunk)])
+                if result.returncode:
+                    return result
+                duration = sum(k['source_end'] - k['source_start'] for k in batch)
+                lines.extend([f"file '{chunk.name}'", f'duration {duration:.9f}'])
         storage.write_text(graph, '# Bounded graphs, executed in source order:\n' + '\n'.join(graphs))
         storage.write_text(manifest, '\n'.join(lines) + '\n')
-        return _execute(['-f', 'concat', '-safe', '1', '-i', str(manifest), '-map', '0:v:0', '-map', '0:a:0',
-                         '-c:v', 'copy', '-c:a', 'aac', '-b:a', snapshot['config']['audio_bitrate'],
-                         '-movflags', '+faststart', '-video_track_timescale', str(timescale), str(partial)])
+        with etapa('encode final', **metricas):
+            return _execute(['-f', 'concat', '-safe', '1', '-i', str(manifest), '-map', '0:v:0', '-map', '0:a:0',
+                             '-c:v', 'copy', '-c:a', 'aac', '-b:a', snapshot['config']['audio_bitrate'],
+                             '-movflags', '+faststart', '-video_track_timescale', str(timescale), str(partial)])
 
     codec = snapshot['config']['video_codec']
     # Punch-in crops in system memory; CUDA frames cannot be cropped there, so with zoom the decode
@@ -207,11 +233,13 @@ def render(snapshot, output, root):
         hardware_decode='download'
     result = execute(codec)
     if result.returncode and hardware_decode and _gpu_error(result):
-        hardware_decode=False
-        result=execute(codec)
+        with etapa('aguardando_gpu', motivo='falha na decodificação pela GPU', **metricas):
+            hardware_decode=False
+            result=execute(codec)
     if result.returncode and codec == 'h264_nvenc' and _gpu_error(result):
-        codec = 'libx264'
-        result = execute(codec)
+        with etapa('aguardando_gpu', motivo='falha no encoder NVENC; caindo para libx264', **metricas):
+            codec = 'libx264'
+            result = execute(codec)
     if result.returncode:
         raise RuntimeError(result.stderr[-4000:] or f'FFmpeg interrompido (código {result.returncode}).')
     info = media.probe(partial)
