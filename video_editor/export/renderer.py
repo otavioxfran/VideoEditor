@@ -175,11 +175,11 @@ def _render(snapshot, output, root):
         ranges = batch_ranges(keeps)
         if len(ranges) == 1:
             with etapa('lote', lotes=1, **metricas):
-                with etapa('filtros', **metricas):
+                with etapa('montar grafo', **metricas):
                     storage.write_text(graph, _graph(keeps, snapshot['config']['fade_seconds'], origin=origin, fps=fps,audio_input=audio_index,tail_padding=snapshot['media'].get('tail_padding',0),crossfade_seconds=snapshot['config'].get('crossfade_seconds',0),framing_filters=frames))
-                with etapa('decode', **metricas):
+                with etapa('montar entradas', **metricas):
                     batch_inputs = inputs(clock_args)
-                with etapa('encode', codec=codec, hardware_decode=hardware_decode, **metricas):
+                with etapa('ffmpeg (decode+filtros+encode)', codec=codec, hardware_decode=hardware_decode, **metricas):
                     return _execute([*batch_inputs, '-/filter_complex', str(graph), '-map', '[outv]', '-map', '[outa]',
                                      *_encoder(codec, snapshot['config'], snapshot['media']), '-c:a', 'aac', '-b:a', snapshot['config']['audio_bitrate'],
                                      '-t',f"{snapshot['timeline']['duration']:.9f}",'-movflags', '+faststart',
@@ -200,14 +200,14 @@ def _render(snapshot, output, root):
                 chunk = destination(output.parent / f'part-{index:04d}.mov', root, sources)
                 if chunk not in intermediates:
                     intermediates.append(chunk)
-                with etapa('filtros', **metricas):
+                with etapa('montar grafo', **metricas):
                     storage.write_text(batch_graph, _graph(batch, snapshot['config']['fade_seconds'], offset, origin, fps,audio_index,snapshot['media'].get('tail_padding',0),snapshot['config'].get('crossfade_seconds',0),frames[left:right]))
                 graphs.append(batch_graph.name)
                 seek_time=offset+(origin or 0)
                 seek = ['-ss', f'{seek_time:.9f}'] if seek_time else []
-                with etapa('decode', **metricas):
+                with etapa('montar entradas', **metricas):
                     batch_inputs=inputs(seek,span)
-                with etapa('encode', codec=codec, hardware_decode=hardware_decode, **metricas):
+                with etapa('ffmpeg (decode+filtros+encode)', codec=codec, hardware_decode=hardware_decode, **metricas):
                     result = _execute([*batch_inputs,
                                        '-/filter_complex', str(batch_graph), '-map', '[outv]', '-map', '[outa]',
                                        *_encoder(codec, snapshot['config'], snapshot['media']), '-c:a', 'pcm_s16le',

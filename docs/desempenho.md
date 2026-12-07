@@ -52,14 +52,14 @@ Formato:
   repetir o mesmo nome abre um run novo. `observabilidade.novo_run()` força essa
   quebra quando necessário.
 
-Aninhamento vira `pai/filho`: `export/lote/encode`, `export/lote/filtros`,
+Aninhamento vira `pai/filho`: `export/lote/ffmpeg (decode+filtros+encode)`, `export/lote/montar grafo`,
 `export/aguardando_gpu` etc.
 
 ## Etapas instrumentadas
 
 - **Preparação**: `transcrição` e `análise` (rough cut) em
   `video_editor/pipeline.py`.
-- **Export**: `export` (run inteiro), `export/lote[filtros|decode|encode]`,
+- **Export**: `export` (run inteiro), `export/lote[montar grafo|montar entradas|ffmpeg (decode+filtros+encode)]`,
   `export/encode final` e `export/aguardando_gpu` quando há fallback de GPU em
   `video_editor/export/renderer.py`.
 - **Auditoria**: `frames`, `emendas visuais`, `emendas`, `fala`, `ocr` e
@@ -88,8 +88,9 @@ fontes são deduplicadas pelo `render_id`.
 - `tracemalloc` mede alocações Python, não o RSS do processo inteiro; o número
   serve para acompanhar tendência, não como limite de memória do sistema.
 - O decode, os filtros e o encode acontecem dentro de um único processo FFmpeg.
-  O tempo de `encode` é o do subprocesso inteiro (a soma real do trabalho);
-  `decode` registra a preparação dos argumentos de entrada. Para separar as
+  A etapa `ffmpeg (decode+filtros+encode)` é o subprocesso inteiro (a soma real
+  do trabalho); `montar grafo` e `montar entradas` só medem o Python que prepara
+  o grafo e os argumentos, por isso ficam perto de zero. Para separar as
   três fases seria preciso mudar o render, o que esta tarefa não faz.
 - Métricas de auditoria ficam na pasta do relatório, não no diretório do job,
   porque a auditoria pode rodar sobre um vídeo final sem job associado.
