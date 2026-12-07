@@ -432,3 +432,8 @@ def test_cli_publicacao_status(monkeypatch, tmp_path, capsys):
         cli.main()
     assert erro.value.code == 0
     assert 'pronto' in capsys.readouterr().out
+
+
+def test_custo_tags_conta_as_virgulas():
+    assert regras.custo_tags(['a', 'b c', 'd']) == 1 + 5 + 1 + 2
+    assert regras.custo_tags([]) == 0

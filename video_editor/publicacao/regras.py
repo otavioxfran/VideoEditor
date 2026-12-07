@@ -217,7 +217,8 @@ def custo_tag(tag):
 
 
 def custo_tags(tags):
-    return sum(custo_tag(tag) for tag in tags)
+    # As vírgulas entre as tags também entram no limite de 500 do YouTube.
+    return sum(custo_tag(tag) for tag in tags) + max(0, len(tags) - 1)
 
 
 def validar_tags(tags):
