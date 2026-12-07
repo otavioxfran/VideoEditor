@@ -116,10 +116,13 @@ def detectar(literal, referencia, keeps, voz, protected=(), conteudo=(), hop=HOP
     `protected`: intervalos que nunca podem ser cortados;
     `conteudo`: intervalos de números/porcentagens da referência, também intocáveis.
     """
-    literal = [dict(w=w['w'], s=float(w['s']), e=float(w['e']))
+    literal = [dict(w=w['w'], s=float(w['s']), e=float(w['e']),
+                    corte=bool(w.get('corte')) or str(w['w']).rstrip().endswith('-'),
+                    evento=bool(w.get('evento')))
                for w in literal if norm(w.get('w', ''))]
     if not literal:
         return []
+    from video_editor.tropecos import recomecos
     referencia = [(n, float(s), float(e)) for n, s, e in referencia if n]
     par = _mapeamento(referencia, literal)
     achados = []
@@ -143,7 +146,8 @@ def detectar(literal, referencia, keeps, voz, protected=(), conteudo=(), hop=HOP
             x = [norm(v['w']) for v in literal[i:i + n]]
             y = [norm(v['w']) for v in literal[i + n:i + 2 * n]]
             folga = literal[i + n]['s'] - literal[i + n - 1]['e']
-            if x == y and folga < 0.8 and not (n == 1 and a in REPETICOES_UTEIS):
+            if (x == y and folga < 0.8 and not (n == 1 and a in REPETICOES_UTEIS)
+                    and not recomecos.enfase(literal, i, i + n, n)):
                 segunda = literal[i + n]
                 adicionar('repetição', ' '.join(v['w'] for v in literal[i:i + 2 * n]),
                           (w['s'], segunda['s']), [(w['s'], segunda['s'])],
@@ -220,21 +224,26 @@ def detectar(literal, referencia, keeps, voz, protected=(), conteudo=(), hop=HOP
                 adicionar('palavra esticada', f'{w["w"]} ({dur:.2f}s)', (w['s'], w['e']),
                           opcoes, [w['w']])
 
+    # 8) takes repetidos, recomeços e reformulações da transcrição literal.
+    achados.extend(recomecos.detectar(literal))
+
     # Filtros finais: dentro de um único trecho mantido, fora dos protegidos, sem
-    # candidatos repetidos no mesmo instante.
-    filtrados, vistos = [], set()
+    # candidatos repetidos no mesmo instante nem intervalos de corte sobrepostos.
+    filtrados, vistos, ocupados = [], set(), []
     for x in sorted(achados, key=lambda c: c['cortes'][0][0]):
         cortes = [(a, b) for a, b in x['cortes']
                   if keep_de(keeps, a, b) is not None
                   and not protegido(protected, a, b)
                   and not sobrepoe(conteudo, a, b)
-                  and not protegido(protected, *x['deteccao'])]
+                  and not protegido(protected, *x['deteccao'])
+                  and not any(_intervalo_sobrepoe(a, b, oa, ob) for oa, ob in ocupados)]
         if not cortes:
             continue
         chave = round(cortes[0][0], 1)
         if chave in vistos:
             continue
         vistos.add(chave)
+        ocupados.append(cortes[0])
         x['cortes'] = cortes
         x['ini'], x['fim'] = cortes[0]
         x['contexto'] = _contexto(literal, x['ini'])

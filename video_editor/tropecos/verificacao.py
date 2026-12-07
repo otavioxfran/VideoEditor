@@ -14,8 +14,12 @@ MULETAS = deteccao.MULETAS
 # A limpeza v2 (a usada de verdade) aceita estes tipos só pela segurança de conteúdo:
 # são palavras/sons sem conteúdo próprio, e a referência manda no resto.
 TIPOS_SEGURANCA = {'palavra segurada', 'voz entre palavras'}
+# Tipos que a própria transcrição literal denuncia como repetição: a prova do tropeço
+# é a repetição em si; a verificação continua exigindo que nada se perca da referência.
+TIPOS_REPETICAO = {'take repetido', 'recomeço', 'reformulação'}
 CORTE_MIN = 0.08
 CORTE_MAX = 1.5
+CORTE_MAX_POR_TIPO = {'take repetido': 12.0, 'recomeço': 12.0, 'reformulação': 3.5}
 MARGEM = 1.6
 
 
@@ -94,7 +98,8 @@ def decidir(base, depois, referencia, extras_no_corte, tipo, texto):
     # Tipos denunciados pela transcrição literal exigem prova de que o corte removeu
     # mesmo um tropeço (palavra fora da referência ou som a menos). Os tipos da v2 são
     # palavra/som sem conteúdo e passam só pela checagem de perda.
-    prova = bool(evidencia or encurtou or muleta or tipo in TIPOS_SEGURANCA)
+    prova = bool(evidencia or encurtou or muleta or tipo in TIPOS_SEGURANCA
+                 or tipo in TIPOS_REPETICAO)
     return dict(ok=not perdeu and prova, perdeu=perdeu, evidencia=evidencia,
                 encurtou=encurtou, muleta=bool(muleta))
 
@@ -127,8 +132,9 @@ def verificar(candidato, referencia, amostras, timeline, db, extras, transcritor
     for corte in candidato['cortes']:
         a = audio.neutro(db, corte[0], raio=0.04)
         b = audio.neutro(db, corte[1], raio=0.04)
-        if not CORTE_MIN <= b - a <= CORTE_MAX:
-            tentativas.append(dict(corte=[a, b], motivo='curto demais'))
+        limite = CORTE_MAX_POR_TIPO.get(candidato['tipo'], CORTE_MAX)
+        if not CORTE_MIN <= b - a <= limite:
+            tentativas.append(dict(corte=[a, b], motivo='duração fora do limite'))
             continue
         if deteccao.keep_de(timeline['keeps'], a, b) is None:
             tentativas.append(dict(corte=[a, b], motivo='fora das partes mantidas'))
