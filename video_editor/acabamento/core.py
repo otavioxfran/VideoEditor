@@ -2,9 +2,10 @@
 
 Lê o último export completo da revisão atual de um job, monta a trilha final em
 numpy (gancho + voz + whooshes) e recodifica apenas a cabeça do vídeo (gancho +
-flash + cartão), copiando o resto pelo concat demuxer. Os trechos de desespelho
-são aplicados nessa mesma cabeça, então nenhuma reexportação esquece o espelho.
+flash + cartão) e eventuais ilhas de desespelho alinhadas a keyframes, copiando
+o restante pelo concat demuxer.
 """
+from fractions import Fraction
 import json
 import math
 import os
@@ -32,6 +33,7 @@ FLASH = 0.35  # fade branco no começo do vídeo principal
 VOL_GANCHO, VOL_CENA = 0.5, scene_sound.DEFAULT_VOLUME
 FADE_GANCHO = 0.08  # fade-out de cada pedaço do gancho, em segundos
 JANELA_KEYFRAME = 12.0  # s procurados depois do ponto pedido
+MIN_COPIA = 2.0  # s mínimos de cópia entre segmentos; lacunas menores são fundidas
 
 _LOG_LOCK = threading.Lock()
 
@@ -213,6 +215,103 @@ def texto_concat(cabeca, src, corte):
     ])
 
 
+def _dts_de_keyframe(dts_keyframes, tempo):
+    if not dts_keyframes:
+        return None
+    candidatos = [
+        (abs(float(k) - float(tempo)), dts)
+        for k, dts in dts_keyframes.items()
+        if dts is not None and abs(float(k) - float(tempo)) < 1e-4
+    ]
+    if not candidatos:
+        return None
+    return min(candidatos, key=lambda item: item[0])[1]
+
+
+def planejar_ilhas(corte_cabeca, desespelhos, keyframes, duracao, folga=MIN_COPIA):
+    """Planeja cabeça + ilhas de desespelho alinhadas a keyframes.
+
+    Trechos que terminam dentro da cabeça são atendidos pela própria cabeça.
+    Trechos posteriores viram ilhas [keyframe anterior, keyframe posterior];
+    ilhas adjacentes ou separadas por menos de `folga` s (inclusive com a
+    cabeça) são fundidas. Devolve `(corte_cabeca_final, ilhas)`.
+    """
+    corte = float(corte_cabeca)
+    duracao = float(duracao)
+    kfs = sorted(float(item) for item in keyframes)
+    folga = max(0.0, float(folga))
+    ilhas = []
+    for ini, fim in sorted((float(a), float(b)) for a, b in desespelhos):
+        if fim <= corte + 1e-6:
+            continue
+        anteriores = [k for k in kfs if k <= ini + 1e-6]
+        k_ini = anteriores[-1] if anteriores else 0.0
+        posteriores = [k for k in kfs if k >= fim - 1e-6]
+        if posteriores and posteriores[0] < duracao - 1e-6:
+            k_fim = posteriores[0]
+            ate_o_fim = False
+        else:
+            k_fim = duracao
+            ate_o_fim = True
+
+        if k_ini - corte < folga - 1e-6:
+            corte = max(corte, k_fim)
+            continue
+
+        if ilhas and k_ini - ilhas[-1]['fim'] < folga - 1e-6:
+            anterior = ilhas[-1]
+            anterior['fim'] = max(anterior['fim'], k_fim)
+            anterior['ate_o_fim'] = anterior['ate_o_fim'] or ate_o_fim
+            anterior['trechos'].append((ini, fim))
+        else:
+            ilhas.append({
+                'inicio': k_ini,
+                'fim': k_fim,
+                'ate_o_fim': ate_o_fim,
+                'trechos': [(ini, fim)],
+            })
+    return corte, ilhas
+
+
+def texto_concat_ilhas(cabeca, dur_cabeca, src, corte_cabeca, ilhas,
+                       duracao_src, fps, dts_keyframes=None):
+    """Lista do concat demuxer com cabeça, cópias (inpoint/outpoint) e ilhas."""
+    src_uri = Path(src).resolve().as_posix()
+    linhas = [
+        'ffconcat version 1.0',
+        f"file '{Path(cabeca).resolve().as_posix()}'",
+        f'duration {float(dur_cabeca):.9f}',
+    ]
+    cursor = float(corte_cabeca)
+    meio_quadro = 0.5 / float(fps)
+    dts_map = dts_keyframes or {}
+    for ilha_path, k_ini, k_fim, n_ilha, ate_o_fim in ilhas:
+        k_ini = float(k_ini)
+        k_fim = float(k_fim)
+        if k_ini > cursor + 1e-6:
+            # O concat demuxer compara outpoint contra o DTS; parar meio quadro
+            # antes do DTS do keyframe evita vazar pacotes do próximo GOP.
+            dts_k = _dts_de_keyframe(dts_map, k_ini)
+            outpoint = (dts_k if dts_k is not None else k_ini) - meio_quadro
+            linhas.extend([
+                f"file '{src_uri}'",
+                f'inpoint {cursor:.6f}',
+                f'outpoint {max(cursor, outpoint):.6f}',
+                f'duration {k_ini - cursor:.9f}',
+            ])
+        linhas.extend([
+            f"file '{Path(ilha_path).resolve().as_posix()}'",
+            f'duration {int(n_ilha) / float(fps):.9f}',
+        ])
+        cursor = float(duracao_src) if ate_o_fim else k_fim
+    if cursor < float(duracao_src) - 1e-6:
+        linhas.extend([
+            f"file '{src_uri}'",
+            f'inpoint {cursor:.6f}',
+        ])
+    return '\n'.join(linhas) + '\n'
+
+
 def _clock(segundos):
     milissegundos = int(round(float(segundos) * 1000))
     horas, milissegundos = divmod(milissegundos, 3_600_000)
@@ -358,26 +457,132 @@ def _executar(comando, mensagem):
         )
 
 
-def _keyframes_apos(src, tempo):
-    inicio = max(0.0, float(tempo) - 0.01)
-    fim = float(tempo) + JANELA_KEYFRAME
+def _keyframes_no_intervalo(src, inicio, fim):
+    """Pares (pts_time, dts_time) dos keyframes em [inicio, fim]."""
+    inicio = max(0.0, float(inicio))
+    fim = max(inicio, float(fim))
     try:
         saida = media.run([
-            'ffprobe', '-v', 'error', '-select_streams', 'v',
-            '-skip_frame', 'nokey', '-show_entries', 'frame=pts_time',
-            '-read_intervals', f'{inicio:.3f}%{fim:.3f}', '-of', 'csv=p=0', str(src),
+            'ffprobe', '-v', 'error', '-select_streams', 'v:0',
+            '-show_entries', 'packet=pts_time,dts_time,flags',
+            '-read_intervals', f'{inicio:.3f}%{fim:.3f}', '-of', 'json', str(src),
         ])
-    except RuntimeError as exc:
+        pacotes = json.loads(saida).get('packets') or []
+    except (RuntimeError, ValueError) as exc:
         raise AcabamentoError(f'falha ao procurar keyframes em {src}: {exc}') from None
-    tempos = []
-    for linha in saida.split():
-        try:
-            valor = float(linha.split(',')[0].strip())
-        except ValueError:
+    pares = []
+    for pkt in pacotes:
+        if 'K' not in (pkt.get('flags') or ''):
             continue
-        if valor >= float(tempo) - 1e-6:
-            tempos.append(valor)
-    return tempos
+        try:
+            pts = float(pkt['pts_time'])
+        except (KeyError, TypeError, ValueError):
+            continue
+        try:
+            dts = float(pkt['dts_time'])
+        except (KeyError, TypeError, ValueError):
+            dts = None
+        pares.append((pts, dts))
+    pares.sort(key=lambda item: item[0])
+    return pares
+
+
+def _keyframes_apos(src, tempo):
+    pares = _keyframes_no_intervalo(
+        src, max(0.0, float(tempo) - 0.01), float(tempo) + JANELA_KEYFRAME
+    )
+    return [pts for pts, _ in pares if pts >= float(tempo) - 1e-6]
+
+
+def _propriedades_video(src, fps):
+    """Lê timescale, B-frames e contagem de quadros do stream de vídeo."""
+    try:
+        saida = media.run([
+            'ffprobe', '-v', 'error', '-select_streams', 'v:0',
+            '-show_entries', 'stream=time_base,avg_frame_rate,nb_frames,duration,has_b_frames',
+            '-of', 'json', str(src),
+        ])
+        stream = json.loads(saida)['streams'][0]
+    except (RuntimeError, ValueError, KeyError, IndexError) as exc:
+        raise AcabamentoError(f'falha ao inspecionar vídeo {src}: {exc}') from None
+
+    time_base = Fraction(stream.get('time_base') or '0/1')
+    rate = Fraction(stream.get('avg_frame_rate') or '0/1')
+    timescale_exato = bool(time_base and rate and (1 / (rate * time_base)).denominator == 1)
+    timescale = (
+        time_base.denominator
+        if time_base.numerator == 1 and time_base.denominator > 0
+        else encoding.exact_timescale(fps)
+    )
+    nb_frames = int(stream['nb_frames']) if stream.get('nb_frames') else None
+    duration = float(stream['duration']) if stream.get('duration') else None
+    has_b_frames = int(stream.get('has_b_frames') or 0)
+    return dict(
+        timescale=timescale,
+        timescale_exato=timescale_exato,
+        nb_frames=nb_frames,
+        duration=duration,
+        has_b_frames=has_b_frames,
+    )
+
+
+def _quadros_video(path):
+    """Número de quadros e duração do stream de vídeo via cabeçalho MP4."""
+    try:
+        saida = media.run([
+            'ffprobe', '-v', 'error', '-select_streams', 'v:0',
+            '-show_entries', 'stream=nb_frames,duration',
+            '-of', 'json', str(path),
+        ])
+        stream = json.loads(saida)['streams'][0]
+        duration = float(stream['duration'])
+        if stream.get('nb_frames') is not None:
+            return int(stream['nb_frames']), duration
+        contagem = media.run([
+            'ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v:0',
+            '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', str(path),
+        ])
+        return int(contagem.strip().splitlines()[0]), duration
+    except (RuntimeError, ValueError, KeyError, IndexError) as exc:
+        raise AcabamentoError(f'falha ao verificar quadros de {path}: {exc}') from None
+
+
+def _coletar_keyframes_ilhas(src, alvo_cabeca, desespelhos, duracao):
+    """Procura keyframes e DTS apenas nas janelas de corte e das ilhas."""
+    dts_map = {}
+
+    def registrar(pares):
+        for pts, dts in pares:
+            if pts not in dts_map or (dts_map[pts] is None and dts is not None):
+                dts_map[pts] = dts
+
+    registrar(_keyframes_no_intervalo(
+        src, max(0.0, alvo_cabeca - 0.01), alvo_cabeca + JANELA_KEYFRAME
+    ))
+    for d_ini, d_fim in desespelhos:
+        pares_ini = _keyframes_no_intervalo(
+            src, max(0.0, d_ini - JANELA_KEYFRAME), d_ini + 0.01
+        )
+        if not any(pts <= d_ini + 1e-6 for pts, _ in pares_ini) and d_ini > JANELA_KEYFRAME:
+            pares_ini = _keyframes_no_intervalo(src, 0.0, d_ini + 0.01)
+        registrar(pares_ini)
+
+        fim_busca = min(float(duracao) + 1.0, d_fim + JANELA_KEYFRAME)
+        pares_fim = _keyframes_no_intervalo(src, max(0.0, d_fim - 0.01), fim_busca)
+        if not any(pts >= d_fim - 1e-6 for pts, _ in pares_fim) and fim_busca < float(duracao):
+            pares_fim = _keyframes_no_intervalo(
+                src, max(0.0, d_fim - 0.01), float(duracao) + 1.0
+            )
+        registrar(pares_fim)
+    return sorted(dts_map), dts_map
+
+
+def _bframes_fonte(fps, dts_map, has_b_frames):
+    """Atraso real de DTS (em quadros) medido nos keyframes do export."""
+    for pts, dts in sorted(dts_map.items()):
+        if pts > 0 and dts is not None:
+            return max(0, round((pts - dts) * float(fps)))
+    return max(0, int(has_b_frames or 0))
 
 
 def duracao_cartao(path):
@@ -404,13 +609,17 @@ def _codec(meta):
 
 
 def encode_cabeca(src, info, saida, desespelhos, corte, cartao, dur_cartao,
-                  destino, codigo, config):
+                  destino, codigo, config, timescale=None, bframes=None,
+                  ate_o_fim=False):
     """Recodifica gancho + flash + cartão (e os desespelhos) em um só encode."""
     entradas, filtros = [], []
     for inicio, fim in saida:
         duracao = fim - inicio
         entradas += ['-ss', f'{inicio:.6f}', '-t', f'{duracao:.6f}', '-i', str(src)]
-    entradas += ['-t', f'{float(corte):.6f}', '-i', str(src)]
+    if ate_o_fim:
+        entradas += ['-i', str(src)]
+    else:
+        entradas += ['-t', f'{float(corte):.9f}', '-i', str(src)]
     if cartao:
         entradas += ['-i', str(cartao)]
     principal = len(saida)
@@ -449,35 +658,82 @@ def encode_cabeca(src, info, saida, desespelhos, corte, cartao, dur_cartao,
     else:
         rotulo = '[mv]'
 
+    extra_enc = ['-flags', '+cgop']
+    if bframes is not None:
+        extra_enc += ['-bf', str(int(bframes))]
+    ts = timescale or encoding.exact_timescale(info['fps'])
+
     _executar([
         media.binary('ffmpeg'), '-nostdin', '-v', 'error', '-y', *entradas,
         '-filter_complex', ';'.join(filtros), '-map', rotulo,
-        *encoding.encoder_args(codigo, config, info), '-pix_fmt', 'yuv420p',
-        '-video_track_timescale', str(encoding.exact_timescale(info['fps'])),
+        *encoding.encoder_args(codigo, config, info), *extra_enc,
+        '-pix_fmt', 'yuv420p', '-video_track_timescale', str(ts),
         '-an', str(destino),
     ], 'falha ao recodificar a cabeça')
 
 
-def mux_final(destino, cabeca, src, corte, trilha, info):
+def encode_ilha(src, info, inicio, fim, desespelhos, destino, codigo, config,
+                ate_o_fim=False, timescale=None, bframes=None):
+    """Recodifica uma ilha [inicio, fim] aplicando hflip nos trechos de desespelho."""
+    fps = float(info['fps'])
+    espelho = filtro_hflip(
+        recortar_intervalos(desespelhos, inicio, fim), base=inicio
+    )
+    filtros = ['setpts=PTS-STARTPTS', 'format=yuv420p', *espelho]
+    limite = [] if ate_o_fim else ['-frames:v', str(round((float(fim) - float(inicio)) * fps))]
+    extra_enc = ['-flags', '+cgop']
+    if bframes is not None:
+        extra_enc += ['-bf', str(int(bframes))]
+    ts = timescale or encoding.exact_timescale(fps)
+    _executar([
+        media.binary('ffmpeg'), '-nostdin', '-v', 'error', '-y',
+        '-ss', f'{float(inicio):.9f}', '-i', str(src),
+        '-vf', ','.join(filtros), *limite,
+        *encoding.encoder_args(codigo, config, info), *extra_enc,
+        '-pix_fmt', 'yuv420p', '-video_track_timescale', str(ts),
+        '-an', str(destino),
+    ], 'falha ao recodificar ilha de desespelho')
+
+
+def mux_final(destino, cabeca, src, corte, trilha, info,
+              lista_texto=None, timescale=None, duracao=None):
     parcial = Path(destino).with_name(f'.{Path(destino).stem}.tmp.mp4')
-    if float(corte) < float(info['duration']) - 1e-6:
+    if lista_texto is not None:
+        lista = Path(cabeca).with_name('lista.txt')
+        lista.write_text(lista_texto, encoding='utf-8')
+        entrada = ['-f', 'concat', '-safe', '0', '-i', str(lista)]
+    elif float(corte) < float(info['duration']) - 1e-6:
         lista = Path(cabeca).with_name('lista.txt')
         lista.write_text(texto_concat(cabeca, src, corte), encoding='utf-8')
         entrada = ['-f', 'concat', '-safe', '0', '-i', str(lista)]
     else:
         entrada = ['-i', str(cabeca)]
+    ts_args = ['-video_track_timescale', str(timescale)] if timescale else []
+    limite = ['-t', f'{float(duracao):.9f}'] if duracao is not None else ['-shortest']
     try:
         _executar([
             media.binary('ffmpeg'), '-nostdin', '-v', 'error', '-y', *entrada,
             '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', str(trilha),
             '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac',
-            '-b:a', '192k', '-shortest', '-movflags', '+faststart', str(parcial),
+            '-b:a', '192k', *limite, *ts_args, '-movflags', '+faststart', str(parcial),
         ], 'falha ao montar o vídeo final')
         parcial.replace(destino)
     except Exception:
         parcial.unlink(missing_ok=True)
         raise
     return Path(destino)
+
+
+def verificar_mux(final, quadros_esperados, fps):
+    """Confere após o mux se o nº de quadros é exato e a duração está em ±1 quadro."""
+    quadros_obtidos, duracao_obtida = _quadros_video(final)
+    duracao_esperada = quadros_esperados / float(fps)
+    tolerancia = 1.0 / float(fps) + 1e-6
+    if quadros_obtidos != quadros_esperados or abs(duracao_obtida - duracao_esperada) > tolerancia:
+        raise AcabamentoError(
+            f'verificação pós-mux divergente: {quadros_obtidos}/{quadros_esperados} quadros, '
+            f'duração {duracao_obtida:.3f}/{duracao_esperada:.3f} s'
+        )
 
 
 def escrever_legenda(src, destino, nome, gancho):
@@ -498,6 +754,61 @@ def escrever_capitulos(destino, marcas, timeline, gancho, nome):
     alvo = Path(destino) / f'{nome}-capitulos.txt'
     alvo.write_text('\n'.join(linhas) + ('\n' if linhas else ''), encoding='utf-8')
     return alvo
+
+
+def _executar_em_ilhas(src, info, props, saida, desespelhos, corte_cabeca, ilhas,
+                       dts_map, cartao, dur_cartao, trilha, final, tmp,
+                       codigo, config):
+    fps = float(info['fps'])
+    duracao_video = props['duration'] or float(info.get('video_duration') or info['duration'])
+    timescale = props['timescale']
+    bframes = _bframes_fonte(fps, dts_map, props['has_b_frames'])
+
+    cabeca = tmp / 'cabeca.mp4'
+    encode_cabeca(
+        src, info, saida, desespelhos, corte_cabeca, cartao, dur_cartao,
+        cabeca, codigo, config, timescale=timescale, bframes=bframes,
+    )
+    n_cabeca, _ = _quadros_video(cabeca)
+
+    ilhas_renderizadas = []
+    for idx, ilha in enumerate(ilhas):
+        ilha_path = tmp / f'ilha_{idx:02d}.mp4'
+        encode_ilha(
+            src, info, ilha['inicio'], ilha['fim'], desespelhos, ilha_path,
+            codigo, config, ate_o_fim=ilha['ate_o_fim'],
+            timescale=timescale, bframes=bframes,
+        )
+        n_ilha, _ = _quadros_video(ilha_path)
+        ilhas_renderizadas.append((
+            ilha_path, ilha['inicio'], ilha['fim'], n_ilha, ilha['ate_o_fim']
+        ))
+
+    t2 = time.monotonic()
+    lista_texto = texto_concat_ilhas(
+        cabeca, n_cabeca / fps, src, corte_cabeca, ilhas_renderizadas,
+        duracao_video, fps, dts_keyframes=dts_map,
+    )
+    n_src = props['nb_frames'] or round(duracao_video * fps)
+    quadros_esperados = n_cabeca + (n_src - round(corte_cabeca * fps))
+    mux_final(
+        final, cabeca, src, corte_cabeca, trilha, info,
+        lista_texto=lista_texto, timescale=timescale,
+        duracao=quadros_esperados / fps,
+    )
+    verificar_mux(final, quadros_esperados, fps)
+    t3 = time.monotonic()
+    return t2, t3
+
+
+def _corte_completo(src, dur_cartao, desespelhos, duracao_video):
+    alvo = INICIO_CARTAO + float(dur_cartao) + 0.1 if dur_cartao is not None else FLASH + 0.1
+    alvo = max(alvo, max((fim for _, fim in desespelhos), default=0.0))
+    keyframes = _keyframes_apos(src, alvo)
+    try:
+        return ponto_de_corte(dur_cartao, desespelhos, keyframes)
+    except AcabamentoError:
+        return duracao_video
 
 
 def executar_video(spec, video, destino):
@@ -523,6 +834,7 @@ def executar_video(spec, video, destino):
     )
 
     info = media.probe(src)
+    duracao_video = float(info.get('video_duration') or info['duration'])
     cartao = spec.caminho_cartao(video)
     dur_cartao = duracao_cartao(cartao) if cartao else None
     if cartao and INICIO_CARTAO + dur_cartao > float(info['duration']) + 1e-6:
@@ -530,20 +842,40 @@ def executar_video(spec, video, destino):
             f'{nome}: o cartão termina depois do fim do export '
             f'({INICIO_CARTAO + dur_cartao:.2f} s > {info["duration"]:.2f} s).'
         )
-    alvo = (
-        INICIO_CARTAO + dur_cartao + 0.1 if cartao else FLASH + 0.1
-    )
-    alvo = max(alvo, max((fim for _, fim in desespelhos), default=0.0))
-    corte = ponto_de_corte(dur_cartao, desespelhos, _keyframes_apos(src, alvo))
-    if corte >= float(info['duration']) - 1e-6:
+    alvo_cabeca = INICIO_CARTAO + dur_cartao + 0.1 if cartao else FLASH + 0.1
+    corte_base = ponto_de_corte(dur_cartao, [], _keyframes_apos(src, alvo_cabeca))
+    if corte_base >= duracao_video - 1e-6:
         raise AcabamentoError(
-            f'{nome}: o ponto de cópia ({corte:.3f} s) chega ao fim do export; '
+            f'{nome}: o ponto de cópia ({corte_base:.3f} s) chega ao fim do export; '
             'não sobra vídeo para copiar.'
         )
+
+    ilhas, dts_map, props = [], {}, None
+    corte = corte_base
+    usar_ilhas = False
+    desespelhos_tardios = [(i, f) for i, f in desespelhos if f > corte_base + 1e-6]
+    if desespelhos_tardios:
+        props = _propriedades_video(src, info['fps'])
+        kfs, dts_map = _coletar_keyframes_ilhas(src, alvo_cabeca, desespelhos_tardios, duracao_video)
+        corte_ilhas, ilhas = planejar_ilhas(corte_base, desespelhos, kfs, duracao_video)
+        if ilhas:
+            dts_faltando = any(
+                _dts_de_keyframe(dts_map, ilha['inicio']) is None
+                for ilha in ilhas if ilha['inicio'] > corte_ilhas + 1e-6
+            )
+            if not props['timescale_exato'] or info.get('variable_frame_rate') or dts_faltando:
+                _log(nome, 'aviso: características do export impedem recorte em ilhas; recodificando desde 0')
+            else:
+                corte = corte_ilhas
+                usar_ilhas = True
+        else:
+            corte = corte_ilhas
 
     destino_pasta = Path(destino)
     destino_pasta.mkdir(parents=True, exist_ok=True)
     final = destino_pasta / f'{nome}-final.mp4'
+    codigo = _codec(export['meta'])
+    config = _snapshot_export(export).get('config') or {}
     with tempfile.TemporaryDirectory(prefix=f'.{nome}-', dir=destino_pasta) as tmp:
         tmp = Path(tmp)
         wav, cenas, ganho = preparar_fonte(src, tmp, whoosh=video.whoosh)
@@ -558,14 +890,29 @@ def executar_video(spec, video, destino):
             ]
         trilha = tmp / 'trilha.f32'
         montar_audio(wav, ganho, saida, whoosh, tempos, trilha)
-        cabeca = tmp / 'cabeca.mp4'
-        encode_cabeca(
-            src, info, saida, desespelhos, corte, cartao, dur_cartao,
-            cabeca, _codec(export['meta']), _snapshot_export(export).get('config') or {},
-        )
-        t2 = time.monotonic()
-        mux_final(final, cabeca, src, corte, trilha, info)
-        t3 = time.monotonic()
+
+        if usar_ilhas:
+            try:
+                t2, t3 = _executar_em_ilhas(
+                    src, info, props, saida, desespelhos, corte, ilhas,
+                    dts_map, cartao, dur_cartao, trilha, final, tmp,
+                    codigo, config,
+                )
+            except AcabamentoError as exc:
+                _log(nome, f'aviso: acabamento em ilhas falhou ({exc}); refazendo desde 0')
+                usar_ilhas = False
+
+        if not usar_ilhas:
+            corte = _corte_completo(src, dur_cartao, desespelhos, duracao_video)
+            ilhas = []
+            cabeca = tmp / 'cabeca_desde0.mp4'
+            encode_cabeca(
+                src, info, saida, desespelhos, corte, cartao, dur_cartao,
+                cabeca, codigo, config, ate_o_fim=corte >= duracao_video - 1e-6,
+            )
+            t2 = time.monotonic()
+            mux_final(final, cabeca, src, corte, trilha, info)
+            t3 = time.monotonic()
 
     escrever_legenda(src, destino_pasta, nome, duracao_gancho)
     escrever_capitulos(destino_pasta, video.capitulos, timeline, duracao_gancho, nome)
@@ -577,6 +924,7 @@ def executar_video(spec, video, destino):
         gancho_s=round(duracao_gancho, 3),
         desespelho_s=round(sum(fim - inicio for inicio, fim in desespelhos), 3),
         corte_s=round(corte, 3),
+        ilhas=len(ilhas),
         duracao_s=round(float(media.probe(final)['duration']), 3),
         ganho_db=ganho,
         whooshes=len(tempos),
@@ -585,11 +933,12 @@ def executar_video(spec, video, destino):
         mux_s=round(t3 - t2, 1),
         total_s=round(t3 - t0, 1),
     )
+    detalhe_ilhas = f', {len(ilhas)} ilha(s)' if ilhas else ''
     _log(
         nome,
         f'final {resultado["duracao_s"]:.3f} s em {resultado["total_s"]:.1f} s '
         f'(preparo {resultado["preparo_s"]:.1f} s, cabeça {resultado["cabeca_s"]:.1f} s, '
-        f'mux {resultado["mux_s"]:.1f} s; {resultado["whooshes"]} whoosh(es))',
+        f'mux {resultado["mux_s"]:.1f} s{detalhe_ilhas}; {resultado["whooshes"]} whoosh(es))',
     )
     return resultado
 
