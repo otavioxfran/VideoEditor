@@ -719,7 +719,7 @@ def _is_mention_item(item):
         return False
     if item.get('status') == 'rejected':
         return False
-    if item.get('needs_text') or item.get('claim_id'):
+    if item.get('needs_text') or item.get('claim_id') or item.get('needs_confirmation'):
         return False
     evidence = item.get('evidence') or {}
     if evidence.get('reference') and not (

@@ -10,10 +10,40 @@ from video_editor.finishing import assets, suggest
 
 MAX_DOWNLOADS = 15
 COMMON = {suggest._normalize(word) for word in glossary.COMMON_WORDS}
+CONNECTORS = {'de', 'da', 'do', 'dos', 'das'}
+PRONOUNS = {
+    'eu', 'tu', 'ele', 'ela', 'eles', 'elas', 'nos', 'vos', 'voce', 'voces',
+    'me', 'te', 'se', 'lhe', 'lhes', 'mim', 'ti', 'si',
+    'comigo', 'contigo', 'consigo', 'conosco', 'convosco',
+    'meu', 'minha', 'meus', 'minhas', 'teu', 'tua', 'teus', 'tuas',
+    'seu', 'sua', 'seus', 'suas', 'nosso', 'nossa', 'nossos', 'nossas',
+    'vosso', 'vossa', 'vossos', 'vossas',
+    'dele', 'dela', 'deles', 'delas', 'nele', 'nela', 'neles', 'nelas',
+    'este', 'esta', 'estes', 'estas', 'esse', 'essa', 'esses', 'essas',
+    'aquele', 'aquela', 'aqueles', 'aquelas', 'isto', 'isso', 'aquilo',
+    'disto', 'disso', 'daquilo', 'nisto', 'nisso', 'naquilo',
+    'alguem', 'ninguem', 'algo', 'tudo', 'nada', 'cada', 'quem', 'qual',
+    'quais', 'cujo', 'cuja', 'cujos', 'cujas',
+    'i', 'you', 'he', 'she', 'it', 'we', 'they', 'him', 'her', 'us', 'them',
+    'my', 'mine', 'your', 'yours', 'his', 'hers', 'its', 'our', 'ours',
+    'their', 'theirs', 'myself', 'yourself', 'himself', 'herself', 'itself',
+    'ourselves', 'themselves',
+}
 NON_PERSON = {
     'nvidia', 'china', 'megaspeed', 'pequim', 'cuda', 'deepseek', 'qwen',
     'openai', 'google', 'microsoft', 'apple', 'meta', 'amazon',
+    'lei', 'decreto', 'banco', 'brasil', 'eua', 'estados', 'unidos', 'europa',
+    'tribunal', 'supremo', 'federal', 'ministerio', 'governo', 'instituto',
+    'fundacao', 'universidade', 'agencia', 'empresa', 'grupo', 'produto',
+    'corp', 'inc', 'ltda', 'labs', 'tech', 'systems', 'cloud',
+    'anthropic', 'tesla', 'spacex', 'intel', 'amd', 'tsmc', 'asml', 'oracle',
+    'ibm', 'linux', 'python', 'chatgpt', 'claude', 'gemini', 'youtube',
+    'instagram', 'whatsapp', 'tiktok',
 }
+_PUNCT_STRIP = '.,;:!?()[]"\'«»'
+_SENTENCE_END_RE = re.compile(r'[.!?]["\'»)\]]*$')
+_BREAK_AFTER_RE = re.compile(r'[.,;:!?)\]][\"\'»]*$')
+_BREAK_BEFORE_RE = re.compile(r'^[\[\(]')
 
 
 def _auto_dir(library_path):
@@ -25,35 +55,137 @@ def _tokens(text):
 
 
 def _common(token):
-    return token in COMMON
+    return token in COMMON or token in PRONOUNS
+
+
+def _parse_word(word, index, prev_raw):
+    raw = str(word.get('text') or word.get('word') or '').strip()
+    clean = raw.strip(_PUNCT_STRIP)
+    tokens = _tokens(clean)
+    letters = sum(1 for ch in clean if ch.isalpha())
+    return dict(
+        raw=raw,
+        clean=clean,
+        tokens=tokens,
+        letters=letters,
+        is_cap=bool(clean) and clean[:1].isupper() and letters >= 1,
+        is_pronoun=bool(tokens) and all(token in PRONOUNS for token in tokens),
+        is_common=not tokens or all(_common(token) for token in tokens),
+        is_connector=bool(clean) and clean.islower() and clean in CONNECTORS,
+        breaks_before=bool(_BREAK_BEFORE_RE.search(raw)),
+        breaks_after=bool(_BREAK_AFTER_RE.search(raw)),
+        sentence_start=(index == 0) or bool(_SENTENCE_END_RE.search(prev_raw)),
+    )
+
+
+def _extract_transcript_candidates(transcript):
+    ngram_counts, ngram_surface, ngram_pos = Counter(), {}, {}
+    single_counts, single_surface, single_pos = Counter(), {}, {}
+    position = 0
+
+    def flush_span(span, span_pos):
+        while span and (span[0]['is_connector'] or span[0]['is_common']):
+            span.pop(0)
+        while span and (span[-1]['is_connector'] or span[-1]['is_common']):
+            span.pop()
+        if len(span) < 2:
+            return
+        if len(span) > 4:
+            span = span[:4]
+            while span and (span[-1]['is_connector'] or span[-1]['is_common']):
+                span.pop()
+            if len(span) < 2:
+                return
+        non_common = sum(1 for item in span if item['is_cap'] and not item['is_common'])
+        if non_common < 2:
+            return
+        phrase = ' '.join(item['clean'] for item in span)
+        key = _tokens(phrase)
+        if not key:
+            return
+        ngram_counts[key] += 1
+        ngram_surface.setdefault(key, phrase)
+        ngram_pos.setdefault(key, span_pos)
+
+    for segment in transcript.get('segments') or []:
+        words = segment.get('words') or []
+        parsed = []
+        prev_raw = ''
+        for index, word in enumerate(words):
+            info = _parse_word(word, index, prev_raw)
+            parsed.append(info)
+            prev_raw = info['raw']
+
+        span = []
+        span_start_pos = position
+        for index, item in enumerate(parsed):
+            cur_pos = position + index
+            if index == 0:
+                continue
+            if item['breaks_before'] and span:
+                flush_span(span, span_start_pos)
+                span = []
+            if item['is_cap'] and not item['is_pronoun']:
+                if not span:
+                    span_start_pos = cur_pos
+                span.append(item)
+            elif item['is_connector'] and span and not span[-1]['is_connector']:
+                span.append(item)
+            else:
+                if span:
+                    flush_span(span, span_start_pos)
+                    span = []
+            if item['breaks_after'] and span:
+                flush_span(span, span_start_pos)
+                span = []
+        if span:
+            flush_span(span, span_start_pos)
+
+        for index, item in enumerate(parsed):
+            cur_pos = position + index
+            if (
+                item['sentence_start']
+                or not item['is_cap']
+                or item['letters'] < 4
+                or item['is_common']
+                or item['is_pronoun']
+            ):
+                continue
+            key = item['tokens']
+            if not key:
+                continue
+            single_counts[key] += 1
+            single_surface.setdefault(key, item['clean'])
+            single_pos.setdefault(key, cur_pos)
+
+        position += len(parsed)
+
+    items = []
+    for key, count in ngram_counts.items():
+        items.append((ngram_surface[key], count, ngram_pos[key]))
+    for key, count in single_counts.items():
+        if count >= 2:
+            items.append((single_surface[key], count, single_pos[key]))
+    items.sort(key=lambda entry: (-entry[1], entry[2]))
+    return [term for term, _, _ in items]
 
 
 def _candidates(jobs, job_id, existing):
     existing_terms = [_tokens(term) for asset in existing for term in asset.get('terms') or []]
     existing_tokens = {token for term in existing_terms for token in term}
     transcript = jobs.read(job_id, 'transcript.json')
-    values = Counter()
-    for segment in transcript.get('segments') or []:
-        words = segment.get('words') or []
-        for index, word in enumerate(words):
-            text = str(word.get('text') or '').strip('.,;:!?()[]')
-            if index == 0 or len(text) <= 2 or not text[:1].isupper():
-                continue
-            if not _common(_tokens(text)[0] if _tokens(text) else text):
-                values[text] += 1
+    transcript_terms = _extract_transcript_candidates(transcript)
     ocr = []
     screen = jobs.path(job_id, 'visual/screen_terms.json')
     if screen.is_file():
         ocr.extend(storage.read(screen).get('terms') or [])
     user = glossary.user_terms()
     raw = [(term, True) for term in ocr] + [(term, True) for term in user]
-    raw += [(term, False) for term, count in values.items() if count >= 2]
+    raw += [(term, False) for term in transcript_terms]
     candidates, seen = [], set()
     for term, trusted in raw:
         tokens = _tokens(term)
         if not tokens or all(_common(token) for token in tokens):
-            continue
-        if len(tokens) == 1 and not trusted:
             continue
         if any(set(term) <= set(tokens) for term in existing_terms):
             continue

@@ -574,6 +574,118 @@ def test_relatorio_lista_imagens_e_aviso_biblioteca_web(tmp_path, monkeypatch):
     assert 'descrição' in relatorio.lower()
 
 
+def test_auto_producao_ignora_pessoa_pendente_e_aplica_marca_e_palavra_unica(tmp_path, monkeypatch):
+    from video_editor.finishing import assets
+
+    job_dir = _preparar_job(tmp_path, duracao_fonte=120.0)
+    transcript = {
+        'segments': [
+            {
+                'id': 0,
+                'start': 5.0,
+                'end': 9.0,
+                'text': 'Comentei Vortex Labs com Mateus Tavares.',
+                'words': [
+                    {'text': 'Comentei', 'start': 5.0, 'end': 5.5},
+                    {'text': 'Vortex', 'start': 5.5, 'end': 6.0},
+                    {'text': 'Labs', 'start': 6.0, 'end': 6.5},
+                    {'text': 'com', 'start': 6.5, 'end': 7.0},
+                    {'text': 'Mateus', 'start': 7.0, 'end': 7.5},
+                    {'text': 'Tavares.', 'start': 7.5, 'end': 8.2},
+                ],
+            },
+            {
+                'id': 1,
+                'start': 20.0,
+                'end': 24.0,
+                'text': 'Eu vi Kobra por lá.',
+                'words': [
+                    {'text': 'Eu', 'start': 20.0, 'end': 20.5},
+                    {'text': 'vi', 'start': 20.5, 'end': 21.0},
+                    {'text': 'Kobra', 'start': 21.0, 'end': 21.5},
+                    {'text': 'por', 'start': 21.5, 'end': 22.0},
+                    {'text': 'lá.', 'start': 22.0, 'end': 22.5},
+                ],
+            },
+            {
+                'id': 2,
+                'start': 85.0,
+                'end': 89.0,
+                'text': 'Depois Kobra voltou.',
+                'words': [
+                    {'text': 'Depois', 'start': 85.0, 'end': 85.5},
+                    {'text': 'Kobra', 'start': 85.5, 'end': 86.0},
+                    {'text': 'voltou.', 'start': 86.0, 'end': 87.0},
+                ],
+            },
+        ]
+    }
+    (job_dir / 'transcript.json').write_text(json.dumps(transcript), encoding='utf-8')
+    (job_dir / 'edit.json').write_text(
+        json.dumps({
+            'schema': 1,
+            'revision': 1,
+            'transcript_hash': digest(transcript),
+            'cuts': [],
+            'protected': [],
+            'markers': [],
+            'undo': [],
+            'history': [],
+        }),
+        encoding='utf-8',
+    )
+
+    biblioteca = tmp_path / 'finishing_library.local.json'
+    biblioteca.write_text(json.dumps({'assets': [], 'webcam_rect': None}), encoding='utf-8')
+    monkeypatch.setattr(suggest, 'LIBRARY_PATH', biblioteca)
+    monkeypatch.setattr(suggest, 'HAZARDS_DIR', tmp_path / 'sem_hazards')
+    monkeypatch.setattr(resolver, 'duracao', lambda _p: 120.0)
+
+    def fake_get(url, request=None):
+        if 'api.php' in url:
+            if 'Vortex+Labs' in url:
+                title, img = 'File:Vortex Labs.png', 'https://example.test/vortex.png'
+            elif 'Kobra' in url:
+                title, img = 'File:Kobra.png', 'https://example.test/kobra.png'
+            else:
+                return json.dumps({'query': {'pages': {}}}).encode()
+            return json.dumps({'query': {'pages': {'1': {
+                'title': title, 'index': 1,
+                'imageinfo': [{
+                    'width': 1000, 'thumburl': img, 'descriptionurl': img,
+                    'extmetadata': {
+                        'LicenseShortName': {'value': 'CC BY 4.0'},
+                        'Artist': {'value': 'Autor'},
+                    },
+                }],
+            }}}}).encode()
+        return b'fake-png'
+
+    def fake_render(base, _plan_path, output):
+        Path(output).write_bytes(Path(base).read_bytes() + b'+imgs')
+        return {'path': str(output)}
+
+    monkeypatch.setattr(assets, '_get', fake_get)
+    monkeypatch.setattr(finishing_render, 'render', fake_render)
+
+    spec = _escrever_spec(tmp_path, {
+        'videos': [{'nome': 'v', 'job': 'abc123', 'imagens': 'auto', 'imagens_biblioteca_web': True}],
+    })
+    assert _rodar(tmp_path, spec, _acoes_ate_acabar()) == 0
+
+    plano = json.loads((tmp_path / 'saida' / 'v-imagens.json').read_text(encoding='utf-8'))
+    imagens_aplicadas = [Path(ov['image']).name for ov in plano['overlays']]
+    assert len(imagens_aplicadas) == 2
+    assert any('vortex-labs' in nome for nome in imagens_aplicadas)
+    assert any('kobra' in nome for nome in imagens_aplicadas)
+    assert not any('mateus' in nome for nome in imagens_aplicadas)
+
+    salva = json.loads(biblioteca.read_text(encoding='utf-8'))
+    pessoa = next(item for item in salva['assets'] if item.get('terms') == ['Mateus Tavares'])
+    assert pessoa['needs_confirmation'] is True
+    assert pessoa['image'] == ''
+
+
 # ---- slow: vídeo sintético com PIL + render real --------------------------
 
 ffmpeg = pytest.mark.skipif(not shutil.which('ffmpeg'), reason='ffmpeg ausente')
