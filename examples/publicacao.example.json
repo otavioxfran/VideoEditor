@@ -1,0 +1,19 @@
+{
+  "titulo": "Título do vídeo (até 100 caracteres)",
+  "descricao": "Primeira linha da descrição, repetindo o título ou parte dele.\n\nUm ou dois parágrafos explicando o vídeo. Os capítulos entram sozinhos no fim.",
+  "tags": ["assunto", "dica rápida", "tutorial"],
+  "playlist": "Nome da playlist",
+  "agendar_para": "2026-12-10T18:00:00-03:00",
+  "thumb": "meu-video-thumbs/melhor-01.jpg",
+  "idioma": "pt-BR",
+  "categoria": "Entretenimento",
+  "feito_para_criancas": false,
+  "conteudo_alterado_ou_sintetico": true,
+  "reels": [
+    {
+      "arquivo": "C:/Users/User/Videos/Editados/Reels/meu-video-reel-01.mp4",
+      "titulo": "O trecho principal",
+      "descricao": "Descrição do Short."
+    }
+  ]
+}

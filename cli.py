@@ -247,6 +247,29 @@ def main():
                           help='Não planeja nem aplica os cortes de tropeços')
     produzir.add_argument('--jobs-dir', default=None,
                           help='Pasta de jobs alternativa (vence o "jobs" do SPEC)')
+    publicacao = sub.add_parser(
+        'publicacao',
+        help='Monta e valida o pacote para colar no YouTube Studio (sem enviar nada)',
+    )
+    publicacao_sub = publicacao.add_subparsers(
+        dest='publicacao_command', required=True,
+    )
+    publicacao_montar = publicacao_sub.add_parser(
+        'montar',
+        help='Gera <nome>-publicar/ com vídeo, legenda, thumb e campos prontos',
+    )
+    publicacao_montar.add_argument('spec', help='Caminho do SPEC.json da produção')
+    publicacao_montar.add_argument('--only', nargs='+', metavar='NOME',
+                                   help='Monta somente estes vídeos')
+    publicacao_montar.add_argument('--out', help='Pasta de saída (padrão: o "out" do SPEC)')
+    publicacao_status = publicacao_sub.add_parser(
+        'status',
+        help='Mostra o que falta em cada pacote, sem gerar nada',
+    )
+    publicacao_status.add_argument('spec', help='Caminho do SPEC.json da produção')
+    publicacao_status.add_argument('--only', nargs='+', metavar='NOME',
+                                   help='Confere somente estes vídeos')
+    publicacao_status.add_argument('--out', help='Pasta de saída (padrão: o "out" do SPEC)')
     args = parser.parse_args()
     if args.command == 'analytics':
         from video_editor.analytics.cli import run as run_analytics
@@ -623,6 +646,9 @@ def main():
             refazer=args.refazer, sem_tropecos=args.sem_tropecos,
             jobs_dir=args.jobs_dir,
         ))
+    elif args.command == 'publicacao':
+        from video_editor.publicacao.cli import run as run_publicacao
+        raise SystemExit(run_publicacao(args))
 
 
 if __name__ == '__main__':
