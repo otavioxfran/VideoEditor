@@ -8,13 +8,11 @@ from pathlib import Path
 
 from video_editor import storage
 from video_editor.timeline import build_timeline, source_to_output
-from video_editor.tropecos import aplicacao, audio, deteccao, verificacao
+from video_editor.tropecos import aplicacao, audio, deteccao, fonte_literal, verificacao
 
 PLANO = 'editorial/tropecos.json'
-LITERAL = 'editorial/tropecos-literal.json'
-# Prompt disfluente: puxa o Whisper para transcrever o que foi falado, sem limpar gagueiras.
-PROMPT = ("Transcrição literal, palavra por palavra, incluindo hesitações e repetições: "
-          "hã, hum, ahn, é, é..., eh, ah, tipo, tipo assim, né, eu eu, a a, ele ele.")
+LITERAL = fonte_literal.LITERAL
+PROMPT = fonte_literal.PROMPT
 
 
 class TropecosErro(ValueError):
@@ -35,19 +33,8 @@ def _conteudo(transcript):
 
 
 def _literal(jobs, job_id, caminho, transcritor, modelo, log):
-    cache = jobs.path(job_id, LITERAL)
-    estado = Path(caminho).stat()
-    if cache.is_file():
-        dado = jobs.read(job_id, LITERAL)
-        if (dado.get('modelo') == modelo and dado.get('prompt') == PROMPT
-                and dado.get('audio_size') == estado.st_size
-                and dado.get('audio_mtime_ns') == estado.st_mtime_ns):
-            return dado.get('palavras', [])
-    log(f'Transcrevendo literalmente ({modelo})...')
-    palavras = transcritor.transcrever(str(caminho), prompt=PROMPT, vad=True)
-    jobs.write(job_id, LITERAL, dict(modelo=modelo, prompt=PROMPT, audio_size=estado.st_size,
-                                     audio_mtime_ns=estado.st_mtime_ns, palavras=palavras))
-    return palavras
+    """Transcrição literal pelo Whisper (cache em `tropecos-literal.json`)."""
+    return fonte_literal.literal_whisper(jobs, job_id, caminho, transcritor, modelo, log)
 
 
 def planejar(jobs, job_id, transcritor, modelo='large-v3-turbo', log=print):
@@ -62,11 +49,11 @@ def planejar(jobs, job_id, transcritor, modelo='large-v3-turbo', log=print):
     amostras = audio.ler_audio(caminho)
     db = audio.energia(amostras)
     voz = audio.mascara_voz(db)
-    literal = _literal(jobs, job_id, caminho, transcritor, modelo, log)
+    literal = fonte_literal.obter_literal(jobs, job_id, caminho, transcritor, modelo, log)
     conteudo = _conteudo(transcript)
-    candidatos = deteccao.detectar(literal, referencia, timeline['keeps'], voz,
+    candidatos = deteccao.detectar(literal['palavras'], referencia, timeline['keeps'], voz,
                                    edit.get('protected', []), conteudo)
-    extras = deteccao.extras_literais(literal, referencia)
+    extras = deteccao.extras_literais(literal['palavras'], referencia)
     propostos, aceitos_intervalos = [], []
     for candidato in candidatos:
         resultado = verificacao.verificar(
@@ -89,7 +76,8 @@ def planejar(jobs, job_id, transcritor, modelo='large-v3-turbo', log=print):
             ouvido_antes=resultado['ouvido_antes'], ouvido_depois=resultado['ouvido_depois']))
     aceitos = [p for p in propostos if p['aceito']]
     plano = dict(schema=1, job_id=job_id, revisao=edit['revision'], modelo=modelo,
-                 criado_em=storage.now(), propostos=propostos,
+                 fonte_literal=literal['fonte'], criado_em=storage.now(),
+                 propostos=propostos,
                  resumo=dict(propostos=len(propostos), aceitos=len(aceitos),
                              segundos=round(sum(p['fim'] - p['inicio'] for p in aceitos), 2),
                              protegidos=len(edit.get('protected', []))))
