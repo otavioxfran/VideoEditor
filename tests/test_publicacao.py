@@ -437,3 +437,9 @@ def test_cli_publicacao_status(monkeypatch, tmp_path, capsys):
 def test_custo_tags_conta_as_virgulas():
     assert regras.custo_tags(['a', 'b c', 'd']) == 1 + 5 + 1 + 2
     assert regras.custo_tags([]) == 0
+
+
+def test_titulo_parcial_no_inicio_da_descricao_basta():
+    titulo = 'O fim da 6x1 vai sair caro (pra você e pra mim)'
+    assert regras.sugerir_titulo_na_descricao(titulo, 'O fim da 6x1 vai sair caro. Não porque...') == []
+    assert regras.sugerir_titulo_na_descricao(titulo, 'Um vídeo sobre trabalho.')

@@ -252,6 +252,14 @@ def sugerir_titulo_na_descricao(titulo, descricao):
         )]
     if alvo in texto:
         return []
+    # "Parte dele": um trecho contínuo com pelo menos metade das palavras do título (mínimo 3).
+    palavras = alvo.split()
+    minimo = max(3, -(-len(palavras) // 2))
+    texto_marcado = f' {texto} '
+    for tamanho in range(len(palavras), minimo - 1, -1):
+        for inicio in range(len(palavras) - tamanho + 1):
+            if f" {' '.join(palavras[inicio:inicio + tamanho])} " in texto_marcado:
+                return []
     for linha in linhas:
         normal = _normalizar(linha)
         if len(normal) >= 4 and normal in alvo:
