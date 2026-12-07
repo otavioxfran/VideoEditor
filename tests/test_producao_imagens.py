@@ -574,7 +574,7 @@ def test_relatorio_lista_imagens_e_aviso_biblioteca_web(tmp_path, monkeypatch):
     assert 'descrição' in relatorio.lower()
 
 
-def test_auto_producao_ignora_pessoa_pendente_e_aplica_marca_e_palavra_unica(tmp_path, monkeypatch):
+def test_auto_producao_baixa_marca_e_palavra_mas_nao_aplica_sem_aprovacao(tmp_path, monkeypatch):
     from video_editor.finishing import assets
 
     job_dir = _preparar_job(tmp_path, duracao_fonte=120.0)
@@ -673,12 +673,14 @@ def test_auto_producao_ignora_pessoa_pendente_e_aplica_marca_e_palavra_unica(tmp
     })
     assert _rodar(tmp_path, spec, _acoes_ate_acabar()) == 0
 
-    plano = json.loads((tmp_path / 'saida' / 'v-imagens.json').read_text(encoding='utf-8'))
-    imagens_aplicadas = [Path(ov['image']).name for ov in plano['overlays']]
-    assert len(imagens_aplicadas) == 2
-    assert any('vortex-labs' in nome for nome in imagens_aplicadas)
-    assert any('kobra' in nome for nome in imagens_aplicadas)
-    assert not any('mateus' in nome for nome in imagens_aplicadas)
+    # Web images found by keyword enter the library but never the video by themselves:
+    # they wait for approval in the panel.
+    assert not (tmp_path / 'saida' / 'v-imagens.json').exists()
+    salva = json.loads(biblioteca.read_text(encoding='utf-8'))
+    baixadas = [Path(item['image']).name for item in salva['assets'] if item.get('image')]
+    assert any('vortex-labs' in nome for nome in baixadas)
+    assert any('kobra' in nome for nome in baixadas)
+    assert not any('mateus' in nome for nome in baixadas)
 
     salva = json.loads(biblioteca.read_text(encoding='utf-8'))
     pessoa = next(item for item in salva['assets'] if item.get('terms') == ['Mateus Tavares'])
@@ -852,3 +854,14 @@ def test_slow_imagens_em_video_sintetico_com_pil_e_audio(tmp_path, monkeypatch):
     ).max() > 30
     assert _psnr(_quadro_rgb(final, 1.0), _quadro_rgb(final_copia, 1.0)) > 40.0
     assert _psnr(_quadro_rgb(final, 7.0), _quadro_rgb(final_copia, 7.0)) > 40.0
+
+
+def test_auto_policy_skips_web_images_found_by_keyword():
+    from video_editor.finishing import suggest
+    doc = dict(items=[
+        dict(id='a', kind='overlay', start=10.0, end=12.0, status='pending', auto=True,
+             asset_id='auto-x', reason="Menção a 'Xpto' na fala.", payload=dict(image='x.png')),
+        dict(id='b', kind='overlay', start=80.0, end=82.0, status='pending', auto=False,
+             asset_id='logo-y', reason="Menção a 'Ypsilon' na fala.", payload=dict(image='y.png')),
+    ])
+    assert [item['id'] for item in suggest.select_auto_suggestions(doc)] == ['b']

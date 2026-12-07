@@ -717,6 +717,11 @@ AUTO_MAX_IMAGES = 8
 def _is_mention_item(item):
     if item.get('kind') not in ('overlay', 'cover'):
         return False
+    # Web images found by keyword (library auto-expansion) miss the context too often
+    # (a word that is also a place, an object or another person): they only go in
+    # after a human approves them in the panel, never in the automatic policy.
+    if item.get('auto'):
+        return False
     if item.get('status') == 'rejected':
         return False
     if item.get('needs_text') or item.get('claim_id') or item.get('needs_confirmation'):
