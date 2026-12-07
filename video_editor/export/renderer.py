@@ -1,5 +1,10 @@
 """Execute supplied keeps verbatim, with bounded filter fan-out on long edits."""
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextvars import ContextVar, copy_context
+import logging
+import os
 import subprocess
+import threading
 from pathlib import Path
 from video_editor import media, storage
 from video_editor.analysis import framing
@@ -18,6 +23,76 @@ BATCH_GAP_SECONDS = 10.0
 
 
 MIN_CROSSFADE_HALF = .002
+_LOGGER = logging.getLogger(__name__)
+_PARALLEL = ContextVar('export_parallel', default=1)
+_ERROS_SESSAO_NVENC = ('openencodesessionex', 'incompatible client key', 'out of memory')
+
+
+def _paralelo(config):
+    """Quantidade de lotes FFmpeg simultâneos no export (padrão 2, mínimo 1)."""
+    valor = (config or {}).get('export_parallel', 2)
+    try:
+        return max(1, int(2 if valor is None else valor))
+    except (TypeError, ValueError):
+        return 2
+
+
+def _erro_sessao_nvenc(result):
+    """Indica falha de NVENC por excesso de sessões simultâneas ou falta de VRAM."""
+    texto = (getattr(result, 'stderr', None) or '').lower()
+    return any(termo in texto for termo in _ERROS_SESSAO_NVENC)
+
+
+def _executar_lotes_paralelo(total_lotes, rodar_indice, parallel):
+    """Executa lotes em paralelo até `parallel`, cancelando pendentes na primeira falha."""
+    cancelado = threading.Event()
+
+    def _executar_se_ativo(index):
+        if cancelado.is_set():
+            return None
+        try:
+            result = rodar_indice(index, parallel)
+        except BaseException:
+            cancelado.set()
+            raise
+        if result.returncode:
+            cancelado.set()
+        return result
+
+    workers = min(parallel, total_lotes)
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        futuros = [
+            executor.submit(copy_context().run, _executar_se_ativo, index)
+            for index in range(total_lotes)
+        ]
+        for futuro in as_completed(futuros):
+            if futuro.cancelled():
+                continue
+            try:
+                resultado = futuro.result()
+            except BaseException:
+                cancelado.set()
+                for item in futuros:
+                    item.cancel()
+                continue
+            if resultado is not None and resultado.returncode:
+                cancelado.set()
+                for item in futuros:
+                    item.cancel()
+
+    results = [None] * total_lotes
+    excecao = None
+    for index, futuro in enumerate(futuros):
+        if futuro.cancelled():
+            continue
+        try:
+            results[index] = futuro.result()
+        except BaseException as exc:
+            if excecao is None:
+                excecao = exc
+    if excecao is not None:
+        raise excecao
+    return results
 
 
 def batch_ranges(keeps, max_keeps=None, gap=None):
@@ -32,10 +107,13 @@ def batch_ranges(keeps, max_keeps=None, gap=None):
     return ranges
 
 
-def filter_threads():
-    """Threads for the filter graph (zoom scaling, trims): every core but one, at least 2."""
-    import os
-    return str(max(2, (os.cpu_count() or 4) - 1))
+def filter_threads(parallel=None):
+    """Threads for the filter graph (zoom scaling, trims): divided across parallel FFmpeg workers."""
+    cores = os.cpu_count() or 4
+    n = _PARALLEL.get() if parallel is None else max(1, int(parallel))
+    if n > 1:
+        return str(max(2, cores // n))
+    return str(max(2, cores - 1))
 
 
 def crossfade_halves(keeps, crossfade_seconds):
@@ -111,7 +189,8 @@ def render(snapshot, output, root):
     nome = Path(root).name
     job_id = nome if len(nome) == 32 and all(c in '0123456789abcdef' for c in nome) else None
     with etapa('export', job_id, _diretorio=Path(root),
-               render_id=Path(output).parent.name, revision=snapshot.get('revision')):
+               render_id=Path(output).parent.name, revision=snapshot.get('revision'),
+               paralelo=_paralelo(snapshot.get('config'))):
         return _render(snapshot, output, root)
 
 
@@ -187,35 +266,76 @@ def _render(snapshot, output, root):
         # Seeking limits decoding to each batch's source range. Video is encoded once;
         # PCM audio is concatenated before a single AAC encode, avoiding per-batch priming.
         manifest = destination(output.parent / 'concat.txt', root, sources)
-        lines = ['ffconcat version 1.0']
-        graphs = []
+        total_lotes = len(ranges)
+        lotes = []
         for index, (left, right) in enumerate(ranges):
-            with etapa('lote', lote=index + 1, lotes=len(ranges), **metricas):
-                batch = keeps[left:right]
-                # Decode AAC from before the kept boundary. Seeking exactly onto it can
-                # discard a priming packet; STARTPTS would then hide lost leading audio.
-                offset = max(0, batch[0]['source_start'] - 1)
-                span = batch[-1]['source_end'] - offset
-                batch_graph = destination(output.parent / f'filtergraph-{index:04d}.txt', root, sources)
-                chunk = destination(output.parent / f'part-{index:04d}.mov', root, sources)
-                if chunk not in intermediates:
-                    intermediates.append(chunk)
-                with etapa('montar grafo', **metricas):
-                    storage.write_text(batch_graph, _graph(batch, snapshot['config']['fade_seconds'], offset, origin, fps,audio_index,snapshot['media'].get('tail_padding',0),snapshot['config'].get('crossfade_seconds',0),frames[left:right]))
-                graphs.append(batch_graph.name)
-                seek_time=offset+(origin or 0)
-                seek = ['-ss', f'{seek_time:.9f}'] if seek_time else []
-                with etapa('montar entradas', **metricas):
-                    batch_inputs=inputs(seek,span)
-                with etapa('ffmpeg (decode+filtros+encode)', codec=codec, hardware_decode=hardware_decode, **metricas):
-                    result = _execute([*batch_inputs,
-                                       '-/filter_complex', str(batch_graph), '-map', '[outv]', '-map', '[outa]',
-                                       *_encoder(codec, snapshot['config'], snapshot['media']), '-c:a', 'pcm_s16le',
-                                       '-video_track_timescale', str(timescale), str(chunk)])
+            batch_graph = destination(output.parent / f'filtergraph-{index:04d}.txt', root, sources)
+            chunk = destination(output.parent / f'part-{index:04d}.mov', root, sources)
+            if chunk not in intermediates:
+                intermediates.append(chunk)
+            batch = keeps[left:right]
+            duration = sum(k['source_end'] - k['source_start'] for k in batch)
+            lotes.append((index, left, right, batch, batch_graph, chunk, duration))
+
+        def rodar_lote(index, threads_parallel):
+            _, left, right, batch, batch_graph, chunk, _ = lotes[index]
+            token = _PARALLEL.set(threads_parallel)
+            try:
+                with etapa('lote', lote=index + 1, lotes=total_lotes, **metricas):
+                    # Decode AAC from before the kept boundary. Seeking exactly onto it can
+                    # discard a priming packet; STARTPTS would then hide lost leading audio.
+                    offset = max(0, batch[0]['source_start'] - 1)
+                    span = batch[-1]['source_end'] - offset
+                    with etapa('montar grafo', **metricas):
+                        storage.write_text(
+                            batch_graph,
+                            _graph(
+                                batch, snapshot['config']['fade_seconds'], offset, origin, fps,
+                                audio_index, snapshot['media'].get('tail_padding', 0),
+                                snapshot['config'].get('crossfade_seconds', 0), frames[left:right],
+                            ),
+                        )
+                    seek_time = offset + (origin or 0)
+                    seek = ['-ss', f'{seek_time:.9f}'] if seek_time else []
+                    with etapa('montar entradas', **metricas):
+                        batch_inputs = inputs(seek, span)
+                    with etapa('ffmpeg (decode+filtros+encode)', codec=codec, hardware_decode=hardware_decode, **metricas):
+                        return _execute([
+                            *batch_inputs,
+                            '-/filter_complex', str(batch_graph), '-map', '[outv]', '-map', '[outa]',
+                            *_encoder(codec, snapshot['config'], snapshot['media']), '-c:a', 'pcm_s16le',
+                            '-video_track_timescale', str(timescale), str(chunk),
+                        ])
+            finally:
+                _PARALLEL.reset(token)
+
+        parallel = _paralelo(snapshot.get('config'))
+        if parallel == 1:
+            for index in range(total_lotes):
+                result = rodar_lote(index, 1)
                 if result.returncode:
                     return result
-                duration = sum(k['source_end'] - k['source_start'] for k in batch)
-                lines.extend([f"file '{chunk.name}'", f'duration {duration:.9f}'])
+        else:
+            results = _executar_lotes_paralelo(total_lotes, rodar_lote, parallel)
+            falhas = [(i, res) for i, res in enumerate(results) if res is not None and res.returncode]
+            if falhas:
+                if 'nvenc' in codec and all(_erro_sessao_nvenc(res) for _, res in falhas):
+                    pendentes = [i for i, res in enumerate(results) if res is None or res.returncode]
+                    _LOGGER.warning(
+                        'Sessões NVENC esgotadas no export paralelo (N=%d); refazendo %d lote(s) em série.',
+                        parallel, len(pendentes),
+                    )
+                    for index in pendentes:
+                        result = rodar_lote(index, 1)
+                        if result.returncode:
+                            return result
+                else:
+                    return falhas[0][1]
+
+        graphs = [batch_graph.name for _, _, _, _, batch_graph, _, _ in lotes]
+        lines = ['ffconcat version 1.0']
+        for _, _, _, _, _, chunk, duration in lotes:
+            lines.extend([f"file '{chunk.name}'", f'duration {duration:.9f}'])
         storage.write_text(graph, '# Bounded graphs, executed in source order:\n' + '\n'.join(graphs))
         storage.write_text(manifest, '\n'.join(lines) + '\n')
         with etapa('encode final', **metricas):

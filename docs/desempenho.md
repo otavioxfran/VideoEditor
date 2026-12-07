@@ -59,7 +59,8 @@ Aninhamento vira `pai/filho`: `export/lote/ffmpeg (decode+filtros+encode)`, `exp
 
 - **Preparação**: `transcrição` e `análise` (rough cut) em
   `video_editor/pipeline.py`.
-- **Export**: `export` (run inteiro), `export/lote[montar grafo|montar entradas|ffmpeg (decode+filtros+encode)]`,
+- **Export**: `export` (run inteiro, com `paralelo=N` em `extra`),
+  `export/lote[montar grafo|montar entradas|ffmpeg (decode+filtros+encode)]`,
   `export/encode final` e `export/aguardando_gpu` quando há fallback de GPU em
   `video_editor/export/renderer.py`.
 - **Auditoria**: `frames`, `emendas visuais`, `emendas`, `fala`, `ocr` e
@@ -82,6 +83,31 @@ Além do `metricas.jsonl`, o comando lê o que os jobs já gravavam:
 Assim a comparação com a mediana já funciona em jobs antigos, sem precisar
 reexportar nada. Quando um export antigo também tem métrica nova, as duas
 fontes são deduplicadas pelo `render_id`.
+
+## Lotes em paralelo no export
+
+Quando o vídeo tem mais de um lote (`batch_ranges`), `video_editor/export/renderer.py`
+executa até `N` processos FFmpeg simultâneos via `ThreadPoolExecutor`, onde `N` vem
+de `snapshot['config'].get('export_parallel', 2)` (`1` mantém a execução em série).
+
+- **Ordem determinística**: mesmo quando os lotes terminam fora de ordem, o
+  `concat.txt` e o `filtergraph.txt` mantêm sempre a ordem original dos trechos.
+- **Divisão de threads**: `filter_threads()` passa a dividir os núcleos entre
+  os processos paralelos (`max(2, núcleos // N)` para `N > 1`), voltando para
+  `max(2, núcleos - 1)` no `encode final` e quando `N = 1`.
+- **Métricas**: `export` registra `paralelo=N` em `extra` e cada lote continua
+  gravando `export/lote` dentro do mesmo `run`.
+- **Recuo automático**: se um lote falhar, os pendentes são cancelados, os em
+  curso são aguardados e o primeiro erro na ordem dos lotes é devolvido (mantendo
+  o recuo GPU → CPU já existente). Se o NVENC falhar por excesso de sessões ou
+  VRAM (`OpenEncodeSessionEx`, `incompatible client key`, `out of memory`), os
+  lotes não concluídos são refeitos automaticamente em série (`N = 1`) com aviso
+  no log antes de qualquer queda para `libx264`.
+
+Medição em vídeo sintético (90 s, 320×180, 30 fps, ~40 cortes em 4 lotes,
+`h264_nvenc`): `N=1` em `4.05 s` vs `N=2` em `2.88 s`, com exatamente os mesmos
+`1530` quadros e `PSNR = inf dB`. A medição em vídeo real de produção fica a
+cargo da revisão.
 
 ## Limites conhecidos
 
