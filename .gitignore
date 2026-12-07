@@ -70,3 +70,7 @@ venv/
 __pycache__/
 .next/
 *.log
+
+# YouTube OAuth (analytics): client and token are the user's, never committed.
+tokens/
+config/youtube_oauth.local.json
