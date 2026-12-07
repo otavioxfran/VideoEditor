@@ -1,0 +1,95 @@
+# Acabamento do vídeo final (`cli.py acabar`)
+
+Fecha o vídeo em **um só encode**: coloca o gancho, o flash, o cartão e desfaz o
+espelho de um trecho, monta a trilha final (gancho + voz masterizada + whooshes)
+e grava o vídeo, a legenda e os capítulos. É o antigo `private/fase1/acabamento.py`
+como comando geral, dirigido por um SPEC.
+
+## Como usar
+
+```bash
+python cli.py acabar examples/acabamento-spec.example.json
+python cli.py acabar SPEC.json --only namorada-ia --out C:/temp/acabamento
+```
+
+| Opção | Para quê |
+|---|---|
+| `--only NOME ...` | Acaba só estes vídeos (aceita vírgula também). Sem a opção, roda todos. |
+| `--out PASTA` | Pasta de saída (padrão: `~/Videos/Editados/v2`). |
+
+Saída por vídeo, em `<out>/`:
+
+- `<nome>-final.mp4`: vídeo final;
+- `<nome>.srt`: legenda do export deslocada pela duração do gancho;
+- `<nome>-capitulos.txt`: capítulos do YouTube, com 0:00 em 0:00 e os demais
+  deslocados pelo gancho.
+
+## O SPEC
+
+```json
+{
+  "jobs": "C:/Dev/video-editor/jobs",
+  "videos": [
+    {
+      "nome": "namorada-ia",
+      "job": "79e0e17182fd4f0ba25b7e27581c405d",
+      "gancho": [[797.15, 802.10]],
+      "cartao": "C:/Dev/video-editor/private/fase1/card.mov",
+      "desespelhar": [],
+      "capitulos": [{"t": 0.0, "titulo": "Introdução"}],
+      "whoosh": true
+    }
+  ]
+}
+```
+
+- `jobs`: raiz dos jobs. Sem ele, vale `JOBS_DIR` (padrão `jobs/` do projeto).
+  Caminhos relativos são resolvidos a partir da pasta do SPEC.
+- `nome`: nome dos arquivos de saída (letras, números, `_` e `-`).
+- `job`: id da pasta em `jobs/`.
+- `gancho`: trechos do vídeo **bruto** (transcrição) que tocam primeiro. Podem
+  ser vários; cada um ganha um fade branco de 0,12 s no fim.
+- `cartao`: arquivo com o cartão animado (com alfa) ou `null`. Fica no canto
+  inferior esquerdo, começando 1,5 s depois do início do vídeo principal. A
+  duração é medida no próprio arquivo.
+- `desespelhar`: trechos do vídeo **bruto** que estão espelhados (webcam em tela
+  cheia mostrando texto/livro). São desvirados com `hflip` no mesmo encode da
+  cabeça.
+- `capitulos`: marcas no tempo **bruto** `{"t": segundos, "titulo": "..."}`.
+  São convertidas pelos cortes do `edit.json` e deslocadas pelo gancho.
+- `whoosh`: `true` (padrão) liga o whoosh na troca do gancho para o vídeo e nas
+  trocas de cena; `false` desliga todos.
+
+Todos os tempos do SPEC são **brutos**; o comando converte pela timeline do
+export usado. Os trechos de `gancho` e `desespelhar` precisam estar dentro da
+duração da gravação, e os de `desespelhar` não podem se sobrepor.
+
+## O que o comando faz
+
+1. Lê o `edit.json` e usa o **último export completo** (`state: complete`). Se
+   esse export for de uma revisão antiga, recusa com uma mensagem clara e pede
+   para exportar a revisão atual.
+2. Em paralelo, sem decodificar o vídeo inteiro: masteriza o áudio no perfil
+   `natural` (alvo -14 LUFS) e detecta as trocas de cena do export.
+3. Monta a trilha final em numpy: pedaços do gancho (com fade-out de 80 ms),
+   voz masterizada com o ganho que compensa o limiter e os whooshes.
+4. Recodifica só a cabeça (gancho + flash + cartão, até o primeiro keyframe
+   depois do cartão) com os parâmetros do encoder do export
+   (`encoding.encoder_args` e `exact_timescale`). O resto do export entra por
+   cópia pelo concat demuxer, a partir de um keyframe.
+5. Se algum trecho de desespelho terminar depois desse corte, a cabeça é
+   estendida até o primeiro keyframe após o último trecho. O `hflip` é aplicado
+   no mesmo encode, antes do cartão. Nunca há junção cópia → recodificação.
+6. Vários vídeos rodam em paralelo, com uma linha de log por vídeo e o tempo de
+   cada etapa (preparo, cabeça, mux, total).
+
+## Requisitos e limites
+
+- FFmpeg/ffprobe no PATH. Usa NVENC quando o export usou e o driver responde;
+  senão cai para `libx264`.
+- O export precisa ter áudio (o master sai dele).
+- A legenda é a do export (`exports/<id>/subtitles.srt`); se ela não existir, o
+  comando não cria uma.
+- O cartão é sempre colocado a 1,5 s do início do vídeo principal e no canto
+  inferior esquerdo, como na cadeia antiga.
+- O comando só lê `jobs/` e a gravação; escreve apenas em `--out`.

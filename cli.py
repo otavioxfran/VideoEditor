@@ -170,7 +170,17 @@ def main():
                          help='Etapas a pular: frames visual emendas fala ocr removida')
     auditar.add_argument('--tiras', action='store_true',
                          help='Grava também a tira de 12 quadros de cada emenda na pasta do relatório')
+    acabar = sub.add_parser(
+        'acabar',
+        help='Acabamento do vídeo final a partir de um SPEC JSON (gancho, cartão, desespelho)',
+    )
+    acabar.add_argument('spec', help='Caminho do SPEC.json com a lista de vídeos')
+    acabar.add_argument('--only', nargs='+', metavar='NOME', help='Acaba somente estes vídeos')
+    acabar.add_argument('--out', help='Pasta de saída (padrão: ~/Videos/Editados/v2)')
     args = parser.parse_args()
+    if args.command == 'acabar':
+        from video_editor.acabamento.cli import run as run_acabamento
+        raise SystemExit(run_acabamento(args.spec, only=args.only, out=args.out))
     if args.command == 'auditar':
         from video_editor.auditoria.resolver import AuditoriaErro
         from video_editor.auditoria.run import auditar as rodar_auditoria
