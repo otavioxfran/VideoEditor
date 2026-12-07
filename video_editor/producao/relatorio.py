@@ -8,6 +8,7 @@ _ROTULOS = {
     'tropecos': 'tropecos (limpeza de fala)',
     'exportar': 'exportar',
     'acabar': 'acabar (gancho, cartão, legendas)',
+    'imagens': 'imagens',
     'auditar': 'auditar',
     'thumbs': 'thumbs',
 }
@@ -25,6 +26,8 @@ def _status(registro):
         return 'ok'
     if status == 'pulado':
         return 'pulado'
+    if status == 'pendente':
+        return 'pendente'
     if status == 'erro':
         return 'erro'
     return 'não rodou'
@@ -32,7 +35,9 @@ def _status(registro):
 
 def _tempo(registro):
     valor = (registro or {}).get('duracao_s')
-    if valor is None or (registro or {}).get('status') not in ('ok', 'pulado', 'erro'):
+    if valor is None or (registro or {}).get('status') not in (
+        'ok', 'pulado', 'pendente', 'erro',
+    ):
         return '—'
     return f'{float(valor):.1f} s'
 
@@ -104,6 +109,11 @@ def montar(nome, estado):
         linhas.append(f'- Legendas: `{artefatos["srt"]}`')
     if artefatos.get('capitulos'):
         linhas.append(f'- Capítulos: `{artefatos["capitulos"]}`')
+    imagens_reg = etapas.get('imagens') or {}
+    imagens_res = imagens_reg.get('resultado') or {}
+    imagens_art = imagens_reg.get('artefatos') or {}
+    if imagens_art.get('plano'):
+        linhas.append(f'- Imagens: `{imagens_art["plano"]}`')
     auditar = etapas.get('auditar') or {}
     relatorio = (auditar.get('artefatos') or {}).get('relatorio')
     if relatorio:
@@ -112,6 +122,34 @@ def montar(nome, estado):
     if thumbs.get('pasta'):
         linhas.append(f'- Thumbs: `{thumbs["pasta"]}`')
     linhas.append('')
+
+    imagens_lista = imagens_res.get('imagens') or []
+    if imagens_lista or imagens_res.get('biblioteca_expandida') or imagens_reg.get('status') == 'pendente' or imagens_reg.get('motivo') == 'nenhuma imagem':
+        linhas += ['## Imagens', '']
+        if imagens_lista:
+            linhas += _tabela(
+                ['Tempo', 'Termo', 'Arquivo', 'Licença / Crédito'],
+                [
+                    [
+                        f"{_mmss(item['inicio'])}–{_mmss(item['fim'])}",
+                        item.get('termo') or '—',
+                        Path(item['arquivo']).name if item.get('arquivo') else '—',
+                        item.get('credito') or item.get('licenca') or '—',
+                    ]
+                    for item in imagens_lista
+                ],
+            )
+        elif imagens_reg.get('status') == 'pendente':
+            linhas.append('_Pendente: aguardando aprovação das imagens no painel._')
+        else:
+            linhas.append('_Nenhuma imagem aplicada._')
+        if imagens_res.get('biblioteca_expandida'):
+            linhas.append('')
+            linhas.append(
+                '- **Aviso:** `imagens_biblioteca_web` baixou imagem(ns) nova(s) na '
+                'biblioteca — lembre-se de conferir e incluir o crédito na descrição.'
+            )
+        linhas.append('')
 
     linhas += ['## Alertas da auditoria', '']
     contagens = _contagens(estado)
@@ -122,6 +160,13 @@ def montar(nome, estado):
     linhas.append('')
 
     linhas += ['## Falta você', '']
+    if imagens_reg.get('status') == 'pendente':
+        linhas.append(f'- Aprovar imagens no painel (job {job}).')
+    if imagens_res.get('biblioteca_expandida'):
+        linhas.append(
+            '- Conferir e incluir o crédito das imagens baixadas pelo '
+            '`imagens_biblioteca_web` na descrição do vídeo.'
+        )
     if relatorio:
         linhas.append(
             f'- Revisar os alertas da auditoria em `{relatorio}` e decidir o que corrigir.'

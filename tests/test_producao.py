@@ -165,7 +165,7 @@ def test_ordem_das_etapas_com_job_informado(tmp_path):
     # processar é pulado porque o job veio no SPEC.
     assert chamadas == [
         ('v', 'tropecos'), ('v', 'exportar'), ('v', 'acabar'),
-        ('v', 'auditar'), ('v', 'thumbs'),
+        ('v', 'imagens'), ('v', 'auditar'), ('v', 'thumbs'),
     ]
 
 
@@ -180,7 +180,7 @@ def test_segunda_execucao_pula_tudo(tmp_path):
     chamadas.clear()
     assert rodar(tmp_path, spec, acoes(chamadas)) == 0
     assert chamadas == []
-    assert len(primeira) == 5
+    assert len(primeira) == 6
     estado = json.loads((tmp_path / 'saida' / 'v-producao.json').read_text(encoding='utf-8'))
     assert estado['etapas']['processar']['status'] == 'pulado'
     assert estado['etapas']['acabar']['status'] == 'ok'
@@ -215,7 +215,8 @@ def test_revisao_nova_invalida_exportar_em_diante(tmp_path):
     escrever_job(tmp_path, revisao=2)
     assert rodar(tmp_path, spec, acoes(chamadas)) == 0
     assert chamadas == [
-        ('v', 'exportar'), ('v', 'acabar'), ('v', 'auditar'), ('v', 'thumbs'),
+        ('v', 'exportar'), ('v', 'acabar'), ('v', 'imagens'),
+        ('v', 'auditar'), ('v', 'thumbs'),
     ]
 
 
@@ -242,8 +243,11 @@ def test_refazer_forca_somente_a_etapa_pedida(tmp_path):
     chamadas = []
     assert rodar(tmp_path, spec, acoes(chamadas)) == 0
     chamadas.clear()
+    assert rodar(tmp_path, spec, acoes(chamadas), refazer=['auditar']) == 0
+    assert chamadas == [('v', 'auditar')]
+    chamadas.clear()
     assert rodar(tmp_path, spec, acoes(chamadas), refazer=['acabar']) == 0
-    assert chamadas == [('v', 'acabar')]
+    assert chamadas == [('v', 'acabar'), ('v', 'imagens')]
 
 
 def test_ate_para_depois_da_etapa(tmp_path):

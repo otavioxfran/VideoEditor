@@ -151,3 +151,113 @@ def test_library_remembers_misses_and_survives_network_errors(jobs, ready, tmp_p
     _screen(jobs, job2, ['Pequim'])
     third = library.expand(jobs, job2['job_id'], library_path=path, out_dir=tmp_path / 'auto', request=offline)
     assert third['downloaded'] == [] and third['missing'] == ['Pequim'] or third['failed'] == ['Pequim']
+
+
+def _words(sentence, start=1.0, step=0.4):
+    items = []
+    t = start
+    for token in sentence.split():
+        items.append({'text': token, 'start': round(t, 2), 'end': round(t + step, 2)})
+        t += step
+    return {'start': start, 'end': round(t, 2), 'text': sentence, 'words': items}
+
+
+def test_candidates_extracts_ngrams_and_ignores_segment_start(jobs, ready, tmp_path):
+    segments = [
+        _words('Zorak Alpha falou com Vortex Labs hoje.', start=1.0),
+        _words('Ele citou João de Souza e a Lei Drakkar ontem.', start=6.0),
+        _words('Conversei com Carlos, Maria Oliveira chegou.', start=12.0),
+        _words('Falaram do Novo Banco Solis e Fundo de Garantia Regional.', start=18.0),
+    ]
+    job = ready(duration=30, segments=segments)
+    path = tmp_path / 'library.json'
+    value = library.expand(
+        jobs, job['job_id'], library_path=path, out_dir=tmp_path / 'auto', dry_run=True,
+    )
+    by_term = {item['term']: item for item in value['candidates']}
+    assert 'Vortex Labs' in by_term
+    assert by_term['Vortex Labs']['needs_confirmation'] is False
+    assert 'Lei Drakkar' in by_term
+    assert by_term['Lei Drakkar']['needs_confirmation'] is False
+    assert 'Banco Solis' in by_term
+    assert by_term['Banco Solis']['needs_confirmation'] is False
+    assert 'João de Souza' in by_term
+    assert by_term['João de Souza']['needs_confirmation'] is True
+    assert 'Maria Oliveira' in by_term
+    assert by_term['Maria Oliveira']['needs_confirmation'] is True
+    assert 'Fundo de Garantia Regional' in by_term
+    # 1ª palavra do segmento ("Zorak") é ignorada; vírgula separa "Carlos," de "Maria Oliveira".
+    assert 'Zorak Alpha' not in by_term
+    assert 'Carlos Maria Oliveira' not in by_term
+    assert 'Novo Banco Solis' not in by_term
+
+
+def test_candidates_single_word_repeated_and_garbage_filtered(jobs, ready, tmp_path):
+    segments = [
+        _words('O sistema Kobra funciona bem.', start=1.0),
+        _words('Todo mundo usa Kobra e Vortex Labs.', start=5.0),
+        _words('Mas Vortex apareceu aqui.', start=9.0),
+        _words('Eu disse Eu e Z e Lei e Deles e Empresa.', start=13.0),
+        _words('Repeti Eu e Z e Lei e Deles e Empresa.', start=18.0),
+        _words('Xyzzy começou o bloco.', start=23.0),
+        _words('Xyzzy começou outro. Xyzzy depois do ponto.', start=27.0),
+        _words('Apareceu Quasar uma vez só.', start=32.0),
+    ]
+    job = ready(duration=40, segments=segments)
+    path = tmp_path / 'library.json'
+    value = library.expand(
+        jobs, job['job_id'], library_path=path, out_dir=tmp_path / 'auto', dry_run=True,
+    )
+    terms = {item['term'] for item in value['candidates']}
+    assert 'Kobra' in terms
+    assert 'Vortex Labs' in terms
+    # "Vortex" está dentro do n-grama aceito "Vortex Labs".
+    assert 'Vortex' not in terms
+    for lixo in ('Eu', 'Z', 'Lei', 'Deles', 'Empresa', 'Xyzzy', 'Quasar'):
+        assert lixo not in terms
+
+
+def test_expand_downloads_brands_and_single_words_keeps_person_pending(jobs, ready, tmp_path):
+    segments = [
+        _words('Usei Vortex Labs com Mateus Tavares.', start=1.0),
+        _words('O sistema Kobra ajuda muito.', start=6.0),
+        _words('Testei Kobra novamente hoje.', start=11.0),
+    ]
+    job = ready(duration=20, segments=segments)
+    searched = []
+
+    def request(url):
+        if 'api.php' in url:
+            searched.append(url)
+            if 'Vortex+Labs' in url:
+                title = 'File:Vortex Labs logo.png'
+                img_url = 'https://example.test/vortex.png'
+            elif 'Kobra' in url:
+                title = 'File:Kobra icon.png'
+                img_url = 'https://example.test/kobra.png'
+            else:
+                return json.dumps({'query': {'pages': {}}}).encode()
+            return json.dumps({'query': {'pages': {'1': {
+                'title': title, 'index': 1,
+                'imageinfo': [{
+                    'width': 1200, 'thumburl': img_url,
+                    'descriptionurl': img_url,
+                    'extmetadata': {
+                        'LicenseShortName': {'value': 'CC BY 4.0'},
+                        'Artist': {'value': 'Autor'},
+                    },
+                }],
+            }}}}).encode()
+        return b'img-bytes'
+
+    path = tmp_path / 'library.json'
+    value = library.expand(
+        jobs, job['job_id'], library_path=path, out_dir=tmp_path / 'auto', request=request,
+    )
+    downloaded_terms = {term for item in value['downloaded'] for term in item['terms']}
+    pending_terms = {item['term'] for item in value['pending']}
+    assert downloaded_terms == {'Vortex Labs', 'Kobra'}
+    assert pending_terms == {'Mateus Tavares'}
+    assert not any('Mateus' in url for url in searched)
+    loaded_terms = {term for asset in suggest.load_library(path)['assets'] for term in asset['terms']}
+    assert loaded_terms == {'Vortex Labs', 'Kobra'}

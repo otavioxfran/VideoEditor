@@ -1,4 +1,4 @@
-"""Orquestra a produção: processar → tropeços → exportar → acabar → auditar → thumbs.
+"""Orquestra a produção: processar → tropeços → exportar → acabar → imagens → auditar → thumbs.
 
 O estado de cada vídeo fica em `<out>/<nome>-producao.json`. Na segunda execução
 uma etapa concluída é pulada quando a assinatura das entradas (hash do trecho do
@@ -6,8 +6,9 @@ SPEC + tamanho/mtime dos arquivos + revisão do edit.json, de `exportar` em dian
 não mudou. `--refazer` força uma etapa; `--ate` para depois dela.
 
 As etapas de GPU (`processar`, `tropecos`, `exportar`) rodam um vídeo por vez, com
-`jobs.runtime_lock()`. As etapas finais (`acabar`, `auditar`, `thumbs`) podem rodar
-em paralelo entre vídeos, no máximo duas. Nada é publicado e nada usa a rede.
+`jobs.runtime_lock()`. As etapas finais (`acabar`, `imagens`, `auditar`, `thumbs`) podem rodar
+em paralelo entre vídeos, no máximo duas. Nada é publicado e nada usa a rede
+(salvo quando `imagens_biblioteca_web` estiver ligado no SPEC).
 """
 import json
 import os
@@ -128,9 +129,13 @@ def _assinatura_arquivo(path):
     return [estado.st_size, estado.st_mtime_ns]
 
 
-def _artefato(ctx, estado, etapa_nome, chave):
+def _artefato_valor(estado, etapa_nome, chave):
     registro = (estado.get('etapas') or {}).get(etapa_nome) or {}
-    valor = (registro.get('artefatos') or {}).get(chave)
+    return (registro.get('artefatos') or {}).get(chave)
+
+
+def _artefato(ctx, estado, etapa_nome, chave):
+    valor = _artefato_valor(estado, etapa_nome, chave)
     return Path(valor) if valor else None
 
 
@@ -157,6 +162,8 @@ def _arquivos_da_etapa(ctx, video, estado, nome, job_id):
             caminhos.append(Path(ctx.jobs_dir) / str(job_id) / 'edit.json')
     elif nome == 'acabar':
         caminhos.append(_artefato(ctx, estado, 'exportar', 'export'))
+    elif nome == 'imagens':
+        caminhos.append(_final_do_estado(ctx, video, estado))
     elif nome == 'auditar':
         caminhos.append(_final_do_estado(ctx, video, estado))
     elif nome == 'thumbs':
@@ -190,6 +197,8 @@ def _motivo_ainda_vale(ctx, video, motivo):
         return bool(ctx.sem_tropecos)
     if motivo.startswith('job informado'):
         return bool(video.job)
+    if motivo.startswith('imagens: nao'):
+        return video.imagens == 'nao'
     return True
 
 
@@ -215,6 +224,8 @@ def _pular_por_regra(ctx, video, nome):
         return 'job informado no SPEC'
     if nome == 'tropecos' and ctx.sem_tropecos:
         return 'sem-tropecos (--sem-tropecos)'
+    if nome == 'imagens' and video.imagens == 'nao':
+        return 'imagens: nao no SPEC'
     return None
 
 
@@ -264,13 +275,38 @@ def executar_etapa(ctx, video, estado, nome, acao, job_id, revisao, refazer):
         return True
 
     duracao = round(time.monotonic() - inicio, 3)
+    if resultado.get('status') == 'pendente':
+        registro.update(
+            status='pendente', ok=False, erro=None,
+            motivo=resultado.get('motivo'), duracao_s=duracao,
+            assinatura=assinatura, revisao=revisao, etapa_revisao=revisao,
+            resultado=resultado.get('resultado') or {},
+            artefatos=resultado.get('artefatos') or {},
+            atualizado_em=_agora(),
+        )
+        salvar_estado(ctx, estado)
+        ctx.log(f"[{video.nome}] {nome}: pendente ({resultado.get('motivo')})")
+        return False
+
+    if nome == 'imagens':
+        assinatura = assinatura_etapa(ctx, video, estado, nome, job_id, revisao)
     registro.update(
-        status='ok', ok=True, erro=None, motivo=None, duracao_s=duracao,
-        assinatura=assinatura, revisao=revisao, etapa_revisao=revisao,
+        status='ok', ok=True, erro=None, motivo=resultado.get('motivo'),
+        duracao_s=duracao, assinatura=assinatura, revisao=revisao,
+        etapa_revisao=revisao,
         resultado=resultado.get('resultado') or {},
         artefatos=resultado.get('artefatos') or {},
         atualizado_em=_agora(),
     )
+    if 'final_antes' in resultado:
+        registro['final_antes'] = resultado['final_antes']
+    if 'final_depois' in resultado:
+        registro['final_depois'] = resultado['final_depois']
+    if nome == 'acabar':
+        imagens_reg = (estado.get('etapas') or {}).get('imagens')
+        if isinstance(imagens_reg, dict):
+            imagens_reg.pop('final_depois', None)
+            imagens_reg.pop('assinatura', None)
     if resultado.get('job'):
         estado['job'] = resultado['job']
     if resultado.get('revisao') is not None:
@@ -485,6 +521,145 @@ def ler_contagens(relatorio):
     return contagens
 
 
+def acao_imagens(ctx, video, estado):
+    from video_editor.auditoria import resolver as auditoria_resolver
+    from video_editor.finishing import models, render, suggest
+
+    if video.imagens == 'nao':
+        return dict(
+            motivo='imagens: nao no SPEC',
+            resultado=dict(aplicadas=0, imagens=[]),
+        )
+
+    job_id = estado.get('job') or video.job
+    if not job_id:
+        raise ValueError('job desconhecido; a etapa processar precisa rodar antes')
+    final = _final_do_estado(ctx, video, estado)
+    if not final.is_file():
+        raise FileNotFoundError(f'vídeo final não encontrado: {final}')
+
+    sig_atual = _assinatura_arquivo(final)
+    registro = (estado.get('etapas') or {}).get('imagens') or {}
+    sig_depois_salva = registro.get('final_depois')
+    if sig_depois_salva is not None and sig_atual == sig_depois_salva:
+        ctx.log(
+            f'[{video.nome}] imagens: final já possui camadas aplicadas; não reaplicando'
+        )
+        return dict(
+            motivo=registro.get('motivo'),
+            final_antes=registro.get('final_antes'),
+            final_depois=sig_depois_salva,
+            resultado=registro.get('resultado') or dict(aplicadas=0, imagens=[]),
+            artefatos=registro.get('artefatos') or {},
+        )
+
+    info_final = auditoria_resolver.calcular_offset(
+        Path(ctx.jobs_dir) / str(job_id), final
+    )
+    offset = float(info_final['offset'])
+    dur_final = float(info_final['duracao'])
+    export_id = info_final.get('export_id') or _artefato_valor(
+        estado, 'exportar', 'render_id'
+    )
+
+    document = suggest.suggest(
+        ctx.jobs, str(job_id), export_id=export_id,
+        expand_library=bool(video.imagens_biblioteca_web),
+    )
+    warning = str(document.get('warning') or '')
+    biblioteca_expandida = bool(video.imagens_biblioteca_web) and (
+        'nova(s) na biblioteca' in warning or bool(document.get('downloaded'))
+    )
+
+    if video.imagens == 'revisar':
+        items = document.get('items') or []
+        if items and not suggest.has_review_decisions(document):
+            return dict(
+                status='pendente',
+                motivo=f'aprovar imagens no painel (job {job_id})',
+                resultado=dict(
+                    pendente=True,
+                    job=str(job_id),
+                    sugestoes=len(items),
+                    biblioteca_expandida=biblioteca_expandida,
+                    aviso_biblioteca=warning if biblioteca_expandida else None,
+                ),
+                artefatos=dict(
+                    sugestoes=str(
+                        ctx.jobs.path(str(job_id), 'finishing/suggestions.json')
+                    ),
+                ),
+            )
+        escolhidas = suggest.select_review_suggestions(document)
+    else:
+        escolhidas = suggest.select_auto_suggestions(document)
+
+    montado = suggest.build_production_plan(
+        escolhidas,
+        offset=offset,
+        final_duration=dur_final,
+        enable_sound=bool(video.imagens_som),
+    )
+    plano = montado['plan']
+    aplicadas = montado['aplicadas']
+
+    if not plano['overlays'] and not plano['banners']:
+        ctx.log(f'[{video.nome}] imagens: nenhuma imagem')
+        return dict(
+            motivo='nenhuma imagem',
+            final_antes=sig_atual,
+            resultado=dict(
+                aplicadas=0,
+                mensagem='nenhuma imagem',
+                imagens=[],
+                offset_s=round(offset, 3),
+                biblioteca_expandida=biblioteca_expandida,
+                aviso_biblioteca=warning if biblioteca_expandida else None,
+            ),
+            artefatos=dict(),
+        )
+
+    plano_destino = ctx.out / f'{video.nome}-imagens.json'
+    with tempfile.TemporaryDirectory(
+        prefix=f'.{video.nome}-imagens-', dir=ctx.out
+    ) as tmp:
+        tmp_dir = Path(tmp)
+        plano_tmp = tmp_dir / f'{video.nome}-imagens.json'
+        plano_tmp.write_text(
+            json.dumps(plano, ensure_ascii=False, indent=2), encoding='utf-8'
+        )
+        models.load_plan(plano_tmp)
+        tmp_video = tmp_dir / f'{video.nome}-final.mp4'
+        render.render(final, plano_tmp, tmp_video)
+        if not tmp_video.is_file():
+            raise RuntimeError(
+                f'renderização de imagens terminou sem gerar {tmp_video.name}'
+            )
+        os.replace(tmp_video, final)
+        os.replace(plano_tmp, plano_destino)
+
+    sig_depois = _assinatura_arquivo(final)
+    registro_img = estado.setdefault('etapas', {}).setdefault('imagens', {})
+    registro_img['final_antes'] = sig_atual
+    registro_img['final_depois'] = sig_depois
+    return dict(
+        final_antes=sig_atual,
+        final_depois=sig_depois,
+        resultado=dict(
+            aplicadas=len(aplicadas),
+            imagens=aplicadas,
+            offset_s=round(offset, 3),
+            som=bool(video.imagens_som),
+            biblioteca_expandida=biblioteca_expandida,
+            aviso_biblioteca=warning if biblioteca_expandida else None,
+        ),
+        artefatos=dict(
+            final=str(final),
+            plano=str(plano_destino),
+        ),
+    )
+
+
 def acao_auditar(ctx, video, estado):
     from video_editor.auditoria.run import auditar
     from video_editor.transcription import release_model
@@ -529,6 +704,7 @@ ACOES_PADRAO = dict(
     tropecos=acao_tropecos,
     exportar=acao_exportar,
     acabar=acao_acabar,
+    imagens=acao_imagens,
     auditar=acao_auditar,
     thumbs=acao_thumbs,
 )
@@ -556,7 +732,7 @@ def fase_gpu(ctx, video, estado, limite_idx, refazer, acoes):
 
 
 def fase_cauda(ctx, video, estado, limite_idx, refazer, acoes):
-    """Acabar/auditar/thumbs de um vídeo, em sequência. Devolve True se falhou."""
+    """Acabar/imagens/auditar/thumbs de um vídeo, em sequência. Devolve True se falhou."""
     job_id = estado.get('job') or video.job
     for nome in ETAPAS_CAUDA:
         if _indice(nome) > limite_idx:
@@ -581,6 +757,7 @@ def resumo_video(video, estado):
     etapas = estado.get('etapas') or {}
     ok = sum(1 for item in etapas.values() if item.get('status') == 'ok')
     puladas = sum(1 for item in etapas.values() if item.get('status') == 'pulado')
+    pendentes = sum(1 for item in etapas.values() if item.get('status') == 'pendente')
     erro = next(
         (nome for nome in ETAPAS
          if (etapas.get(nome) or {}).get('status') == 'erro'),
@@ -590,7 +767,8 @@ def resumo_video(video, estado):
         return f'{video.nome}: erro em {erro}'
     duracao = ((etapas.get('acabar') or {}).get('resultado') or {}).get('duracao_s')
     final = _mmss(duracao) if duracao else 'sem final'
-    return f'{video.nome}: {final} · {ok} ok, {puladas} pulada(s)'
+    extra = f', {pendentes} pendente(s)' if pendentes else ''
+    return f'{video.nome}: {final} · {ok} ok, {puladas} pulada(s){extra}'
 
 
 def executar(spec_path, only=None, out=None, ate=None, refazer=None,
@@ -609,6 +787,8 @@ def executar(spec_path, only=None, out=None, ate=None, refazer=None,
     desconhecidas = sorted(forcadas - set(ETAPAS))
     if desconhecidas:
         raise ValueError('etapa desconhecida em --refazer: ' + ', '.join(desconhecidas))
+    if 'acabar' in forcadas:
+        forcadas.add('imagens')
 
     destino = spec.caminho_out(out)
     try:

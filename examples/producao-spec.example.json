@@ -21,7 +21,8 @@
         {"t": 558.33, "titulo": "E onde você entra nessa conta?"},
         {"t": 647.58, "titulo": "Então vai sair caro pra você?"}
       ],
-      "whoosh": true
+      "whoosh": true,
+      "imagens": "auto"
     },
     {
       "nome": "namorada-ia",
@@ -39,7 +40,8 @@
         {"t": 607.19, "titulo": "É coisa só de homem?"},
         {"t": 719.34, "titulo": "Então, por que os homens estão namorando IA?"}
       ],
-      "whoosh": true
+      "whoosh": true,
+      "imagens": "auto"
     },
     {
       "nome": "ia-mesada",
@@ -57,7 +59,8 @@
         {"t": 1523.13, "titulo": "Quem decide o valor?"},
         {"t": 1621.66, "titulo": "Então eu aceito ou não?"}
       ],
-      "whoosh": true
+      "whoosh": true,
+      "imagens": "auto"
     }
   ]
 }
