@@ -82,11 +82,42 @@ def casar_export(job_dir, dur_final):
     return None
 
 
+def _resolver_export_e_offset(job_dir, dur_final, meta, edit):
+    avisos = []
+    casado = casar_export(job_dir, dur_final)
+    if casado:
+        export_id, snap, off = casado
+        timeline, revisao = snap['timeline'], snap.get('revision')
+        if edit and edit.get('revision') != revisao:
+            avisos.append(f'o final veio do export da revisão {revisao}; o edit.json já está na {edit.get("revision")}')
+        return export_id, revisao, timeline, off, avisos
+    export_id, revisao = None, edit.get('revision')
+    timeline = build_timeline(meta['media']['duration'], edit.get('cuts', []), meta['media'].get('fps'))
+    off = min(max(dur_final - timeline['duration'], 0.0), MAX_GANCHO)
+    avisos.append('nenhum export completo casa com a duração do final: usei o edit.json atual (tempos podem estar deslocados)')
+    return export_id, revisao, timeline, off, avisos
+
+
+def calcular_offset(job_dir, final_video):
+    """Calcula export_id, offset de gancho e duração para um vídeo final."""
+    job_dir = Path(job_dir)
+    if not (job_dir / 'job.json').exists():
+        raise AuditoriaErro(f'Job não encontrado: {job_dir.name}')
+    final_video = Path(final_video)
+    if not final_video.exists():
+        raise AuditoriaErro(f'Vídeo final não encontrado: {final_video}')
+    dur = duracao(final_video)
+    meta = json.loads((job_dir / 'job.json').read_text(encoding='utf-8'))
+    edit = json.loads((job_dir / 'edit.json').read_text(encoding='utf-8')) if (job_dir / 'edit.json').exists() else {}
+    export_id, revisao, timeline, off, avisos = _resolver_export_e_offset(job_dir, dur, meta, edit)
+    return dict(export_id=export_id, revisao=revisao, timeline=timeline, offset=off, duracao=dur, avisos=avisos)
+
+
 def resolver(alvo, jobs_dir=None, finais=None, video=None, job=None):
     jobs_dir = Path(jobs_dir or REPO / 'jobs')
     finais = Path(finais or FINAIS)
     avisos = []
-    if (jobs_dir / alvo / 'job.json').exists():
+    if not job and (jobs_dir / alvo / 'job.json').exists():
         job, nome = alvo, None
     else:
         nome = alvo
@@ -113,17 +144,8 @@ def resolver(alvo, jobs_dir=None, finais=None, video=None, job=None):
         raise AuditoriaErro(f'Job não encontrado: {job}')
     meta = json.loads((job_dir / 'job.json').read_text(encoding='utf-8'))
     edit = json.loads((job_dir / 'edit.json').read_text(encoding='utf-8')) if (job_dir / 'edit.json').exists() else {}
-    casado = casar_export(job_dir, dur)
-    if casado:
-        export_id, snap, off = casado
-        timeline, revisao = snap['timeline'], snap.get('revision')
-        if edit and edit.get('revision') != revisao:
-            avisos.append(f'o final veio do export da revisão {revisao}; o edit.json já está na {edit.get("revision")}')
-    else:
-        export_id, revisao = None, edit.get('revision')
-        timeline = build_timeline(meta['media']['duration'], edit.get('cuts', []), meta['media'].get('fps'))
-        off = min(max(dur - timeline['duration'], 0.0), MAX_GANCHO)
-        avisos.append('nenhum export completo casa com a duração do final: usei o edit.json atual (tempos podem estar deslocados)')
+    export_id, revisao, timeline, off, extra_avisos = _resolver_export_e_offset(job_dir, dur, meta, edit)
+    avisos.extend(extra_avisos)
     wav = job_dir / 'audio' / 'extracted_16k.wav'
     return dict(nome=nome, video=video, job_id=job, job_dir=job_dir, export_id=export_id, revisao=revisao,
                 timeline=timeline, offset=off, duracao=dur, fonte=meta['source']['path'],

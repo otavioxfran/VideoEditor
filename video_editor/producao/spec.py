@@ -19,9 +19,9 @@ from video_editor.acabamento.spec import (
     DEFAULT_OUT, ID_PATTERN, Capitulo, SpecError, format_error,
 )
 
-ETAPAS = ('processar', 'tropecos', 'exportar', 'acabar', 'auditar', 'thumbs')
+ETAPAS = ('processar', 'tropecos', 'exportar', 'acabar', 'imagens', 'auditar', 'thumbs')
 ETAPAS_GPU = ('processar', 'tropecos', 'exportar')
-ETAPAS_CAUDA = ('acabar', 'auditar', 'thumbs')
+ETAPAS_CAUDA = ('acabar', 'imagens', 'auditar', 'thumbs')
 
 
 class VideoProducao(BaseModel):
@@ -37,6 +37,9 @@ class VideoProducao(BaseModel):
     desespelhar: list[tuple[float, float]] = Field(default_factory=list)
     capitulos: list[Capitulo] = Field(default_factory=list)
     whoosh: bool = True
+    imagens: str = 'auto'
+    imagens_biblioteca_web: bool = False
+    imagens_som: bool = False
 
     @field_validator('nome')
     @classmethod
@@ -67,6 +70,16 @@ class VideoProducao(BaseModel):
         if not ID_PATTERN.match(value):
             raise ValueError('use o id da pasta em jobs/ (sem espaços ou barras)')
         return value
+
+    @field_validator('imagens')
+    @classmethod
+    def _imagens(cls, value):
+        valor = value.strip().lower()
+        if valor == 'não':
+            valor = 'nao'
+        if valor not in ('auto', 'revisar', 'nao'):
+            raise ValueError('use "auto", "revisar" ou "nao"')
+        return valor
 
     @field_validator('gancho', 'desespelhar')
     @classmethod

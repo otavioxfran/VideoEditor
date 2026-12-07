@@ -707,3 +707,220 @@ def describe(jobs, job_id):
     finishing_path.parent.mkdir(parents=True, exist_ok=True)
     storage.write_text(finishing_path, text)
     return dict(path=str(path), text=text)
+
+
+AUTO_MIN_INTERVAL = 45.0
+AUTO_TERM_COOLDOWN = 90.0
+AUTO_MAX_IMAGES = 8
+
+
+def _is_mention_item(item):
+    if item.get('kind') not in ('overlay', 'cover'):
+        return False
+    if item.get('status') == 'rejected':
+        return False
+    if item.get('needs_text') or item.get('claim_id'):
+        return False
+    evidence = item.get('evidence') or {}
+    if evidence.get('reference') and not (
+        item.get('asset_id') or evidence.get('asset_id')
+    ):
+        return False
+    if item.get('kind') == 'cover' and not (
+        item.get('asset_id')
+        or evidence.get('asset_id')
+        or item.get('term')
+        or item.get('termo')
+        or str(item.get('reason') or '').casefold().startswith('menção')
+    ):
+        return False
+    return True
+
+
+def _item_term(item):
+    for key in ('term', 'termo'):
+        value = item.get(key)
+        if value:
+            return str(value).strip()
+    reason = str(item.get('reason') or '')
+    match = re.search(r"Men[çc][ãa]o a '([^']+)'", reason, re.I)
+    if match:
+        return match.group(1).strip()
+    words = (item.get('evidence') or {}).get('words')
+    if isinstance(words, list) and words:
+        text = ' '.join(
+            str(word).strip('.,;:!?()[]"\'') for word in words if str(word).strip()
+        )
+        if text:
+            return text
+    return str(item.get('asset_id') or (item.get('evidence') or {}).get('asset_id') or '').strip()
+
+
+def _item_score(item):
+    for key in ('confidence', 'confianca', 'score'):
+        value = item.get(key)
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return float(value)
+    evidence = item.get('evidence') or {}
+    for key in ('confidence', 'confianca', 'score'):
+        value = evidence.get(key)
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return float(value)
+    return None
+
+
+def select_auto_suggestions(
+    document,
+    min_interval=AUTO_MIN_INTERVAL,
+    term_cooldown=AUTO_TERM_COOLDOWN,
+    max_images=AUTO_MAX_IMAGES,
+):
+    """Select mention overlay/cover items for automatic production."""
+    candidates = [
+        item for item in (document.get('items') or [])
+        if _is_mention_item(item)
+    ]
+    if not candidates:
+        return []
+    has_scores = any(_item_score(item) is not None for item in candidates)
+    if has_scores:
+        ordered = sorted(
+            candidates,
+            key=lambda item: (
+                -(_item_score(item) if _item_score(item) is not None else float('-inf')),
+                float(item['start']),
+                float(item['end']),
+            ),
+        )
+    else:
+        ordered = sorted(
+            candidates,
+            key=lambda item: (float(item['start']), float(item['end'])),
+        )
+
+    chosen = []
+    for item in ordered:
+        if len(chosen) >= max_images:
+            break
+        start = float(item['start'])
+        end = float(item['end'])
+        if any(
+            abs(start - float(other['start'])) < min_interval
+            or (start < float(other['end']) and end > float(other['start']))
+            for other in chosen
+        ):
+            continue
+        term_key = _normalize(_item_term(item))
+        if term_key and any(
+            term_key == _normalize(_item_term(other))
+            and abs(start - float(other['start'])) < term_cooldown
+            for other in chosen
+        ):
+            continue
+        chosen.append(item)
+
+    return sorted(chosen, key=lambda item: (float(item['start']), float(item['end'])))
+
+
+def has_review_decisions(document):
+    """True when at least one suggestion has been accepted, edited, or rejected."""
+    return any(
+        item.get('status') in ('accepted', 'edited', 'rejected')
+        for item in (document.get('items') or [])
+    )
+
+
+def select_review_suggestions(document):
+    """Select accepted/edited overlay, cover, and banner items (never cards)."""
+    candidates = [
+        item for item in (document.get('items') or [])
+        if item.get('status') in ('accepted', 'edited')
+        and not item.get('needs_text')
+        and item.get('kind') in ('overlay', 'cover', 'banner')
+    ]
+    chosen_overlays = []
+    chosen_banners = []
+    result = []
+    for item in sorted(candidates, key=lambda it: (float(it['start']), float(it['end']))):
+        start, end = float(item['start']), float(item['end'])
+        if item.get('kind') == 'banner':
+            if any(start < float(b['end']) and end > float(b['start']) for b in chosen_banners):
+                continue
+            chosen_banners.append(item)
+            result.append(item)
+        else:
+            if any(start < float(o['end']) and end > float(o['start']) for o in chosen_overlays):
+                continue
+            chosen_overlays.append(item)
+            result.append(item)
+    return result
+
+
+def _production_layer_sound(mode, enable_sound):
+    if not enable_sound:
+        return 'none'
+    from video_editor.finishing import sound as sound_module
+    return sound_module.default_sound(mode) or 'none'
+
+
+def build_production_plan(items, offset=0.0, final_duration=None, enable_sound=False):
+    """Build a finishing plan dict for the final video (overlays/banners only, no cards)."""
+    offset = float(offset or 0.0)
+    overlays, banners, applied = [], [], []
+    for item in sorted(items, key=lambda it: (float(it['start']), float(it['end']))):
+        kind = item.get('kind')
+        if kind not in ('overlay', 'cover', 'banner'):
+            continue
+        start = round(max(0.0, float(item['start']) + offset), 3)
+        end = round(float(item['end']) + offset, 3)
+        if final_duration is not None:
+            limit = round(float(final_duration), 3)
+            if start >= limit:
+                continue
+            end = min(end, limit)
+        if end <= start:
+            continue
+        payload = dict(item.get('payload') or {})
+        if kind in ('overlay', 'cover'):
+            mode = str(payload.get('mode') or ('fill' if kind == 'cover' else 'contain'))
+            image = payload.get('image')
+            overlays.append(dict(
+                start=start,
+                end=end,
+                image=image,
+                mode=mode,
+                webcam_rect=payload.get('webcam_rect'),
+                sound=_production_layer_sound(mode, enable_sound),
+            ))
+            applied.append(dict(
+                kind=kind,
+                inicio=start,
+                fim=end,
+                termo=_item_term(item),
+                arquivo=str(image or ''),
+                licenca=str(item.get('license') or ''),
+                credito=str(item.get('credit') or ''),
+            ))
+        elif kind == 'banner':
+            banners.append(dict(
+                start=start,
+                end=end,
+                first=payload.get('first', ''),
+                second=payload.get('second', ''),
+            ))
+            applied.append(dict(
+                kind=kind,
+                inicio=start,
+                fim=end,
+                termo=_item_term(item) or str(payload.get('first', '')),
+                arquivo='',
+                licenca='',
+                credito='',
+            ))
+    plan = dict(
+        overlays=overlays,
+        banners=banners,
+        cards=[],
+        sound=dict(effects=bool(enable_sound), music='none'),
+    )
+    return dict(plan=plan, aplicadas=applied)
