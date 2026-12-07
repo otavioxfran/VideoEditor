@@ -29,6 +29,7 @@ def montar(d):
     frases = d.get('frases_repetidas') or []
     sobras = d.get('fragmentos') or []
     sons = d.get('sons_sem_palavra') or []
+    inteiro = d.get('sons_sem_palavra_inteiro') or []
     nums = d.get('numeros') or []
     espelho = d.get('espelhado') or []
     removida = d.get('fala_removida') or []
@@ -36,6 +37,7 @@ def montar(d):
     L += [f"- Vídeo: `{r['video']}` ({ts(r['duracao'])})",
           f"- Job: `{r['job_id']}` · export `{r['export_id'] or '—'}` (revisão {r['revisao']})",
           f"- Gancho na frente do export: {r['offset']:.2f} s (todos os tempos abaixo são do FINAL)",
+          f"- Transcrição da fala: {d.get('transcritor') or 'não rodou'}",
           f"- Gerado em {d['gerado_em']} em {d['segundos']:.0f} s"]
     for a in r['avisos']:
         L.append(f'- **Aviso:** {a}')
@@ -47,6 +49,7 @@ def montar(d):
         ['Frases repetidas', len(frases)],
         ['Sobras de frase', len(sobras)],
         ['Tropeços (palavra)', len(trop)],
+        ['Voz sem palavra (vídeo inteiro)', len(inteiro)],
         ['Números fala × tela', len(nums)],
         ['Texto espelhado', len(espelho)],
         ['Falas removidas ≥ 1 s', len(removida)],
@@ -64,7 +67,8 @@ def montar(d):
                f"{e['removido']:.1f} s", f"{e['fonte'][0]}–{e['fonte'][1]}"] for e in emendas]))
 
     L += ['## 3. Repetições e sobras na fala final', '',
-          'Do áudio do FINAL transcrito de novo (Whisper, modo literal). Conferir ouvindo: o Whisper às vezes inventa.', '']
+          f"Do áudio do FINAL transcrito de novo com {d.get('transcritor') or 'o transcritor local'}. "
+          'Conferir ouvindo: o transcritor às vezes inventa.', '']
     pul = _pulado(d, 'fala')
     if pul:
         L.append(pul)
@@ -84,6 +88,11 @@ def montar(d):
                   'Voz no áudio sem palavra transcrita, a menos de 1 s de uma emenda (meia palavra que sobrou?).', '']
             L.append(_tabela(['Final', 'Duração', 'Emenda'],
                      [[ts(s['t']), f"{s['dur']:.2f} s", ts(s['emenda'])] for s in sons]))
+        L += ['### Voz sem palavra (vídeo inteiro)', '',
+              'Trechos com energia de voz e nenhuma palavra transcrita em qualquer ponto do final '
+              '(≥ 0,6 s), ordenados por duração. Até 30 linhas.', '']
+        L.append(_tabela(['Final', 'Duração'],
+                 [[ts(s['t']), f"{s['dur']:.2f} s"] for s in inteiro]))
 
     L += ['## 4. Números falados diferente do card', '',
           'Número que entra na tela (OCR) e número falado perto, parecidos mas diferentes.', '']

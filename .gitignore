@@ -16,6 +16,7 @@ channel_profile.json
 venv/
 env/
 ENV/
+.venv-crisper/
 .coverage
 htmlcov/
 
