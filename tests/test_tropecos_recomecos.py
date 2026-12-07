@@ -345,3 +345,14 @@ def test_verificacao_aceita_take_que_a_referencia_ouviu_duas_vezes():
     # Palavra que some de vez continua sendo perda.
     d = decidir(base, 'é ali quem a regra'.split(), ref, [], 'take repetido', 'é ali quem votou')
     assert 'votou' in d['perdeu']
+
+
+def test_verificacao_tolera_palavra_de_borda_engolida_no_take():
+    from video_editor.tropecos.verificacao import decidir
+    ref = 'a semana cai de quarenta e oito para quarenta e duas horas em'.split()
+    base = 'a semana cai de quarenta e a semana cai de quarenta e oito para quarenta e duas horas em'.split()
+    depois = 'a semana cai de quarenta e oito para quarenta e duas horas'.split()
+    d = decidir(base, depois, ref, [], 'take repetido', 'a semana cai de quarenta e qu-')
+    assert d['ok']
+    # Fora dos tipos de repetição, a borda continua contando.
+    assert not decidir(base, depois, ref, [], 'palavra cortada', 'qu-')['ok']

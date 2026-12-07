@@ -97,6 +97,12 @@ def decidir(base, depois, referencia, extras_no_corte, tipo, texto):
         # ouvida depois do corte (na tentativa que ficou).
         cortadas = {deteccao.norm(p) for p in str(texto).split()}
         perdeu = [w for w in perdeu if not (w in cortadas and w in depois)]
+        # O transcritor costuma engolir a palavra que encosta na borda da janela; depois
+        # do corte a janela muda e isso aparece como perda. Só vale para uma palavra de
+        # borda que some uma vez, e o resto da referência tem que estar inteiro.
+        if len(perdeu) == 1 and referencia and perdeu[0] in (referencia[0], referencia[-1]):
+            if faltam_depois.count(perdeu[0]) - faltam_base.count(perdeu[0]) == 1:
+                perdeu = []
     evidencia = sorted({e['norm'] for e in extras_no_corte if e.get('norm')})
     encurtou = len(depois) < len(base)
     muleta = tipo == 'muleta' and (deteccao.norm(texto) in MULETAS
@@ -148,7 +154,7 @@ def verificar(candidato, referencia, amostras, timeline, db, extras, transcritor
         if deteccao.protegido(protected, a, b):
             tentativas.append(dict(corte=[a, b], motivo='cairia em trecho protegido'))
             continue
-        if deteccao.sobrepoe(conteudo, a, b):
+        if candidato['tipo'] not in TIPOS_REPETICAO and deteccao.sobrepoe(conteudo, a, b):
             tentativas.append(dict(corte=[a, b], motivo='cairia em número ou porcentagem'))
             continue
         clip_corte, _ = audio.janela(amostras, timeline, candidato['deteccao'][0],
@@ -179,4 +185,6 @@ def verificar(candidato, referencia, amostras, timeline, db, extras, transcritor
     primeira = tentativas[0] if tentativas else {}
     return dict(aceito=False, inicio=candidato.get('ini'), fim=candidato.get('fim'),
                 perdeu=perdeu, evidencia=[], ouvido_antes=primeira.get('ouvido_antes', ''),
-                ouvido_depois=primeira.get('ouvido_depois', ''), motivo=motivo)
+                ouvido_depois=primeira.get('ouvido_depois', ''), motivo=motivo,
+                tentativas=[{k: t[k] for k in ('corte', 'motivo', 'perdeu', 'ouvido_depois')
+                             if k in t} for t in tentativas])

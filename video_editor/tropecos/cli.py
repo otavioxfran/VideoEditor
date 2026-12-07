@@ -73,7 +73,8 @@ def planejar(jobs, job_id, transcritor, modelo='large-v3-turbo', log=print):
             aceito=bool(resultado['aceito']), motivo=resultado['motivo'],
             perdeu=resultado['perdeu'], evidencia=resultado.get('evidencia', []),
             encurtou=bool(resultado.get('encurtou')),
-            ouvido_antes=resultado['ouvido_antes'], ouvido_depois=resultado['ouvido_depois']))
+            ouvido_antes=resultado['ouvido_antes'], ouvido_depois=resultado['ouvido_depois'],
+            **({'tentativas': resultado['tentativas']} if resultado.get('tentativas') else {})))
     aceitos = [p for p in propostos if p['aceito']]
     plano = dict(schema=1, job_id=job_id, revisao=edit['revision'], modelo=modelo,
                  fonte_literal=literal['fonte'], criado_em=storage.now(),
