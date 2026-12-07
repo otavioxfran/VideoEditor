@@ -312,3 +312,36 @@ def test_reformulacao_aceita_abreviacao_com_plural():
     assert _reformula('apto', 'apartamento') is False  # prefixo comum curto
     assert _reformula('bicicleta', 'bicicletas')
     assert not _reformula('casaco', 'casamento')
+
+
+def _lit(texto, inicio=0.0, passo=0.3, pausas=()):
+    palavras, t = [], inicio
+    for k, w in enumerate(texto.split()):
+        if k in pausas:
+            t += 0.8
+        palavras.append(dict(w=w, s=round(t, 2), e=round(t + passo - 0.05, 2),
+                             corte=w.endswith('-')))
+        t += passo
+    return palavras
+
+
+def test_take_com_palavra_cortada_e_pausa_interna_vira_take():
+    from video_editor.tropecos import recomecos
+    texto = ('Olha só, existe na Câmara, o deputado e o médico Fulano Silv- '
+             'Olha só, existe na Câmara, o deputado e o médico Fulano Silveira falou')
+    lit = _lit(texto, pausas=(4, 15))
+    achados = [c for c in recomecos.detectar(lit) if c['tipo'] == 'take repetido']
+    assert achados and achados[0]['inicio'] == lit[0]['s']
+    assert achados[0]['fim'] == lit[12]['s']
+
+
+def test_verificacao_aceita_take_que_a_referencia_ouviu_duas_vezes():
+    from video_editor.tropecos.verificacao import decidir
+    ref = 'é ali quem votou é ali quem votou a regra'.split()
+    base = list(ref)
+    depois = 'é ali quem votou a regra'.split()
+    d = decidir(base, depois, ref, [], 'take repetido', 'é ali quem votou')
+    assert d['ok'] and d['perdeu'] == []
+    # Palavra que some de vez continua sendo perda.
+    d = decidir(base, 'é ali quem a regra'.split(), ref, [], 'take repetido', 'é ali quem votou')
+    assert 'votou' in d['perdeu']

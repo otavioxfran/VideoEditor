@@ -91,6 +91,12 @@ def decidir(base, depois, referencia, extras_no_corte, tipo, texto):
     faltam_depois = faltando(referencia, depois)
     perdeu = [w for w in sorted(set(faltam_depois))
               if faltam_depois.count(w) > faltam_base.count(w)]
+    if tipo in TIPOS_REPETICAO and perdeu:
+        # Quando a referência também ouviu as duas tentativas, cortar a primeira some com
+        # palavras dela; não é perda se a palavra está no trecho cortado e continua sendo
+        # ouvida depois do corte (na tentativa que ficou).
+        cortadas = {deteccao.norm(p) for p in str(texto).split()}
+        perdeu = [w for w in perdeu if not (w in cortadas and w in depois)]
     evidencia = sorted({e['norm'] for e in extras_no_corte if e.get('norm')})
     encurtou = len(depois) < len(base)
     muleta = tipo == 'muleta' and (deteccao.norm(texto) in MULETAS

@@ -20,6 +20,7 @@ REFORMULACAO_DISTANCIA = 3  # palavras entre as duas âncoras
 PREFIXO_MIN = 4  # letras em comum na reformulação
 PAUSA_FRASE = 0.35  # s de pausa que separa frases mesmo sem pontuação
 PAUSA_ENFASE = 0.25  # s de pausa que fecha a frase na anadiplose
+TIPOS = ('take repetido', 'recomeço', 'reformulação')
 
 # Números por extenso: são conteúdo, mas podem ser cortados quando a segunda
 # ocorrência repete o mesmo número (um take repetido, por exemplo).
@@ -168,8 +169,11 @@ def takes_repetidos(literal):
             # Recomeço: a segunda ocorrência abre uma frase e a primeira ainda seguia
             # com conteúdo próprio depois do trecho repetido (não só tropeço). Aí o
             # tipo próprio é 'recomeço'.
-            if inicio_frase(literal, j) and any(
-                    not _cortada(w) and not _muleta(w) for w in literal[i + k:j]):
+            # (Uma palavra cortada entre as duas ocorrências denuncia o take refeito,
+            # mesmo com conteúdo próprio antes dela: "... o empresário Fulano Silv- ...".)
+            entre = literal[i + k:j]
+            if inicio_frase(literal, j) and entre and not any(
+                    _cortada(w) or _muleta(w) for w in entre):
                 continue
             if not conteudo_seguro(literal, i, j, range(j, j + k)):
                 continue

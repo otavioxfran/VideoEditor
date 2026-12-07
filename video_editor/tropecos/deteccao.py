@@ -234,7 +234,7 @@ def detectar(literal, referencia, keeps, voz, protected=(), conteudo=(), hop=HOP
         cortes = [(a, b) for a, b in x['cortes']
                   if keep_de(keeps, a, b) is not None
                   and not protegido(protected, a, b)
-                  and not sobrepoe(conteudo, a, b)
+                  and (x['tipo'] in recomecos.TIPOS or not sobrepoe(conteudo, a, b))
                   and not protegido(protected, *x['deteccao'])
                   and not any(_intervalo_sobrepoe(a, b, oa, ob) for oa, ob in ocupados)]
         if not cortes:
