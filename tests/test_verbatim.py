@@ -331,3 +331,27 @@ def test_worker_real_devolve_lista(tmp_path):
     audio = _wav(tmp_path / 'tom.wav', segundos=5.0)
     palavras = verbatim.transcrever_arquivo(audio, modelo='turbo')
     assert isinstance(palavras, list)
+
+
+def test_um_worker_por_vez(tmp_path):
+    import threading
+    import time as _time
+    from video_editor import verbatim
+    trava = tmp_path / 'trava.lock'
+    dentro, maximo, lock = [0], [0], threading.Lock()
+
+    def tarefa():
+        with verbatim._um_por_vez(trava, espera=0.01):
+            with lock:
+                dentro[0] += 1
+                maximo[0] = max(maximo[0], dentro[0])
+            _time.sleep(0.05)
+            with lock:
+                dentro[0] -= 1
+
+    threads = [threading.Thread(target=tarefa) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert maximo[0] == 1

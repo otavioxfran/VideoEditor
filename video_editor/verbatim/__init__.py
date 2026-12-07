@@ -4,11 +4,13 @@ O venv principal não tem torch e não importa `crisperwhisper`: o trabalho pesa
 subprocesso (`worker.py`) apontado para `C:\\Dev\\video-editor\\.venv-crisper`. Quando o
 ambiente não existe, quem chama decide cair para o Whisper (`VerbatimIndisponivel`).
 """
+import contextlib
 import json
 import os
 import re
 import subprocess
 import tempfile
+import time
 import unicodedata
 from pathlib import Path
 
@@ -81,7 +83,46 @@ def _extrair_wav(origem, destino, inicio=None, fim=None):
         raise VerbatimIndisponivel(f'Não foi possível extrair o áudio para a transcrição: {detalhe.strip()}')
 
 
+# Um worker carrega o modelo inteiro (~4 GB de RAM e ~2 GB de VRAM numa RTX 2060). Dois ao
+# mesmo tempo (auditorias de vídeos em paralelo) esgotam a memória e travam a máquina, então
+# um trava de arquivo deixa um só rodar por vez em todo o computador.
+TRAVA = Path(tempfile.gettempdir()) / 'video-editor-crisperwhisper.lock'
+
+
+@contextlib.contextmanager
+def _um_por_vez(caminho=None, espera=0.5):
+    caminho = Path(caminho or TRAVA)
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    with open(caminho, 'a+b') as arquivo:
+        if os.name == 'nt':
+            import msvcrt
+            arquivo.seek(0)
+            while True:
+                try:
+                    msvcrt.locking(arquivo.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError:
+                    time.sleep(espera)
+            try:
+                yield
+            finally:
+                arquivo.seek(0)
+                msvcrt.locking(arquivo.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(arquivo.fileno(), fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(arquivo.fileno(), fcntl.LOCK_UN)
+
+
 def _chamar_worker(python, pedido, temporario):
+    with _um_por_vez():
+        return _chamar_worker_livre(python, pedido, temporario)
+
+
+def _chamar_worker_livre(python, pedido, temporario):
     pedido_path = Path(temporario) / 'pedido.json'
     saida_path = Path(temporario) / 'saida.json'
     pedido_path.write_text(json.dumps(pedido, ensure_ascii=False), encoding='utf-8')
