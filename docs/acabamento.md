@@ -77,11 +77,34 @@ duração da gravação, e os de `desespelhar` não podem se sobrepor.
    depois do cartão) com os parâmetros do encoder do export
    (`encoding.encoder_args` e `exact_timescale`). O resto do export entra por
    cópia pelo concat demuxer, a partir de um keyframe.
-5. Se algum trecho de desespelho terminar depois desse corte, a cabeça é
-   estendida até o primeiro keyframe após o último trecho. O `hflip` é aplicado
-   no mesmo encode, antes do cartão. Nunca há junção cópia → recodificação.
+5. Se algum trecho de desespelho terminar depois desse corte, o comando usa
+   **ilhas de desespelho** (descritas abaixo) para não recodificar do zero até
+   o fim do trecho.
 6. Vários vídeos rodam em paralelo, com uma linha de log por vídeo e o tempo de
    cada etapa (preparo, cabeça, mux, total).
+
+## Ilhas de desespelho
+
+Quando há `desespelhar` depois do corte da cabeça (por exemplo, nos minutos
+finais de um vídeo longo), o comando evita recodificar todo o miolo inalterado:
+
+- **Cabeça + ilhas**: a cabeça cobre apenas gancho + flash + cartão até o 1º
+  keyframe seguinte. Cada grupo de trechos de `desespelhar` (trechos separados
+  por menos de `MIN_COPIA` = 2 s são fundidos; trechos colados na cabeça são
+  absorvidos por ela) vira uma ilha recodificada do keyframe **anterior** ao
+  início até o keyframe **posterior** ao fim.
+- **Alinhamento com B-frames**: cabeça e ilhas são gravadas em GOP fechado
+  (`-flags +cgop`), com o mesmo `timescale` do export (`exact_timescale`), os
+  mesmos parâmetros (`encoding.encoder_args`) e `-bf` igual ao atraso de DTS
+  medido nos keyframes do export. Na montagem final pelo concat demuxer
+  (`ffconcat version 1.0`), cada trecho copiado usa `inpoint` no keyframe
+  inicial, `outpoint` meio quadro antes do DTS do keyframe da ilha (para não
+  vazar pacotes do próximo GOP) e `duration` explícita por segmento.
+- **Verificação e fallback automático**: logo após o mux, o comando confere se
+  o arquivo final tem o nº de quadros exato esperado e duração dentro de ±1
+  quadro (ou se o export tiver timescale inexato / VFR). Se divergir ou falhar,
+  registra um aviso no log e refaz automaticamente pelo caminho antigo
+  (recodificando desde 0 até após o último desespelho).
 
 ## Requisitos e limites
 
