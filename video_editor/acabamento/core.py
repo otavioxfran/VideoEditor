@@ -344,13 +344,20 @@ def recortar_intervalos(intervalos, inicio, fim):
     return resultado
 
 
-def filtro_hflip(intervalos, base=0.0):
-    """Filtros hflip com enable entre os tempos (relativos a `base`)."""
+def filtro_hflip(intervalos, base=0.0, fps=None):
+    """Filtros hflip com enable entre os tempos (relativos a `base`).
+
+    Com `fps`, a janela abre e fecha um quarto de quadro além dos limites: o quadro
+    cujo tempo cai exatamente no início do trecho entra mesmo quando o PTS, depois
+    de `setpts`/timescale, fica uma fração de microssegundo antes (sem a folga esse
+    1º quadro sai espelhado, um piscar)."""
     partes = []
+    folga = 0.25 / float(fps) if fps else 0.0
     for inicio, fim in intervalos:
         inicio, fim = float(inicio) - float(base), float(fim) - float(base)
         if fim <= inicio:
             continue
+        inicio, fim = max(0.0, inicio - folga), fim + folga
         partes.append(
             f"hflip=enable='between(t\\,{inicio:.6f}\\,{fim:.6f})'"
         )
@@ -628,14 +635,15 @@ def encode_cabeca(src, info, saida, desespelhos, corte, cartao, dur_cartao,
     for indice, (inicio, fim) in enumerate(saida):
         duracao = fim - inicio
         espelho = filtro_hflip(
-            recortar_intervalos(desespelhos, inicio, fim), base=inicio
+            recortar_intervalos(desespelhos, inicio, fim), base=inicio,
+            fps=info['fps'],
         )
         espelho = ''.join(',' + item for item in espelho)
         filtros.append(
             f'[{indice}:v]setpts=PTS-STARTPTS,format=yuv420p{espelho},'
             f'fade=out:st={max(0.0, duracao - 0.12):.3f}:d=0.12:c=white[gv{indice}]'
         )
-    espelho = filtro_hflip(recortar_intervalos(desespelhos, 0, corte))
+    espelho = filtro_hflip(recortar_intervalos(desespelhos, 0, corte), fps=info['fps'])
     espelho = ''.join(',' + item for item in espelho)
     filtros.append(
         f'[{principal}:v]format=yuv420p{espelho},fade=in:st=0:d={FLASH}:c=white[mv0]'
@@ -677,7 +685,7 @@ def encode_ilha(src, info, inicio, fim, desespelhos, destino, codigo, config,
     """Recodifica uma ilha [inicio, fim] aplicando hflip nos trechos de desespelho."""
     fps = float(info['fps'])
     espelho = filtro_hflip(
-        recortar_intervalos(desespelhos, inicio, fim), base=inicio
+        recortar_intervalos(desespelhos, inicio, fim), base=inicio, fps=fps
     )
     filtros = ['setpts=PTS-STARTPTS', 'format=yuv420p', *espelho]
     limite = [] if ate_o_fim else ['-frames:v', str(round((float(fim) - float(inicio)) * fps))]

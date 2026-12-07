@@ -587,3 +587,12 @@ def test_acabamento_ilha_desespelho_no_fim_com_bframes(tmp_path):
     # Quadros fora da cabeça e da ilha devem ser idênticos ao fonte (PSNR > 50).
     for tempo in (10.0, 30.0, 50.0):
         assert psnr(quadro(final, tempo), quadro(video, tempo)) > 50.0
+
+
+def test_filtro_hflip_com_fps_inclui_o_quadro_do_inicio():
+    # 60 fps: folga de 1/4 de quadro antes e depois, nunca abaixo de zero.
+    assert core.filtro_hflip([(10.0, 12.0)], base=0.0, fps=60) == [
+        "hflip=enable='between(t\,9.995833\,12.004167)'"
+    ]
+    assert core.filtro_hflip([(0.0, 1.0)], fps=60)[0].startswith(
+        "hflip=enable='between(t\,0.000000")
