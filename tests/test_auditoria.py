@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 
 from video_editor.auditoria import emendas, fala, frames, relatorio, resolver, run, tela
+from video_editor import verbatim
 from video_editor.timeline import build_timeline
 
 
@@ -270,6 +271,7 @@ def test_auditar_ponta_a_ponta_sem_whisper_nem_ocr(tmp_path, monkeypatch):
     (jd / 'audio').mkdir()
     shutil.copy(video, jd / 'audio' / 'extracted_16k.wav')  # any audio ffmpeg can read
     monkeypatch.setattr(resolver, 'mapa_privado', lambda repo=None: {'teste': 'abc'})
+    monkeypatch.setattr(verbatim, 'disponivel', lambda: False)  # this test covers the Whisper path
     monkeypatch.setattr(fala, 'transcrever', lambda au, **k: dict(
         modelo=fala.MODELO, palavras=palavras('o card diz setenta e dois por cento e eu eu repito'),
         segmentos=[dict(texto='o card diz setenta e dois por cento', s=0.0, e=2.0)]))
@@ -282,7 +284,7 @@ def test_auditar_ponta_a_ponta_sem_whisper_nem_ocr(tmp_path, monkeypatch):
     assert sorted(p.name for p in jd.rglob('*')) == antes  # jobs/ untouched
     assert 'imagem congelada' in md and 'flash' in md and 'preto' in md
     assert 'eu eu' in md  # stumble from the final transcription
-    assert '82% dizem' in md and 'setenta e dois' in md  # card x speech
+    assert '82% dizem' in md and '72%' in md  # card x speech, spoken number normalized
     assert 'uma piada que foi cortada' in md  # removed speech
     assert (tmp_path / 'rel' / 'teste-fala.json').exists()
 

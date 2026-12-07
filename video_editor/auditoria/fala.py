@@ -43,6 +43,37 @@ def transcrever(au, sr=16000, modelo=MODELO):
     return dict(modelo=modelo, palavras=palavras, segmentos=segmentos)
 
 
+def _segmentos_de_palavras(ws, pausa=1.2, maximo=18):
+    """Sentences for `fragmentos`, assembled from word timestamps (CrisperWhisper has no segments)."""
+    segmentos, atuais = [], []
+    for i, w in enumerate(ws):
+        texto = str(w.get('w', '')).strip()
+        if not texto:
+            continue
+        atuais.append(w)
+        proximo = ws[i + 1] if i + 1 < len(ws) else None
+        termina = bool(re.search(r'[.!?…]$', texto))
+        silencio = proximo is None or (proximo['s'] - w['e'] > pausa)
+        if termina or silencio or len(atuais) >= maximo:
+            segmentos.append(dict(texto=' '.join(x['w'] for x in atuais).strip(),
+                                  s=round(atuais[0]['s'], 2), e=round(atuais[-1]['e'], 2),
+                                  corte=bool(atuais[-1].get('corte'))))
+            atuais = []
+    if atuais:
+        segmentos.append(dict(texto=' '.join(x['w'] for x in atuais).strip(),
+                              s=round(atuais[0]['s'], 2), e=round(atuais[-1]['e'], 2),
+                              corte=bool(atuais[-1].get('corte'))))
+    return segmentos
+
+
+def transcrever_crisper(video, modelo='turbo'):
+    """Literal transcription of the final video with CrisperWhisper (separate venv)."""
+    from video_editor import verbatim
+    palavras = verbatim.transcrever_arquivo(str(video), modelo=modelo)
+    return dict(modelo=f'crisper-{modelo}', palavras=palavras,
+                segmentos=_segmentos_de_palavras(palavras))
+
+
 def _contexto(ws, i, antes=5, depois=8):
     return ' '.join(w['w'] for w in ws[max(0, i - antes):i + depois])
 
@@ -71,6 +102,9 @@ def tropecos(ws):
             out.append(dict(tipo='muleta', t=ws[i]['s'], texto=ws[i]['w'], contexto=_contexto(ws, i)))
     for i, w in enumerate(ws):
         d, n = w['e'] - w['s'], len(n_[i])
+        if w.get('corte'):
+            # CrisperWhisper ends a cut-off word with '-': the take was abandoned mid-word.
+            out.append(dict(tipo='palavra cortada', t=w['s'], texto=w['w'], contexto=_contexto(ws, i)))
         # Whisper stretches numbers and the first word after a pause on its own: only alphabetic words,
         # held well past their size, inside running speech
         corrida = i > 0 and w['s'] - ws[i - 1]['e'] < 0.15
@@ -81,10 +115,10 @@ def tropecos(ws):
 
 def _dedup(itens, passo=0.3):
     vistos, lista = [], []
-    for x in sorted(itens, key=lambda x: x['t']):
-        if any(abs(x['t'] - v) < passo for v in vistos):
+    for x in sorted(itens, key=lambda x: (x['t'], x['tipo'])):
+        if any(x['tipo'] == v[0] and abs(x['t'] - v[1]) < passo for v in vistos):
             continue
-        vistos.append(x['t'])
+        vistos.append((x['tipo'], x['t']))
         lista.append(x)
     return lista
 
@@ -129,6 +163,8 @@ def fragmentos(segmentos, emendas=()):
         motivo = None
         if s['texto'].rstrip().endswith(('...', '…')):
             motivo = 'frase termina no ar (reticências)'
+        elif s.get('corte'):
+            motivo = 'palavra cortada no fim (recomeço de frase)'
         elif prox and prox['s'] - s['e'] < 4 and 2 <= len(palavras) <= 6:
             # the whole short sentence is said again at the start of the next one (anaphora like
             # "Por que homens... / Por que esse..." shares only the first words and is style, not a retake)
@@ -145,11 +181,13 @@ def fragmentos(segmentos, emendas=()):
     return out
 
 
-def voz_sem_palavra(voz, ws, hop=0.01, minimo=0.3, maximo=1.5):
-    """Voice energy with no transcribed word: what Whisper swallowed (stutter, half word left at a join)."""
+def _trechos_sem_palavra(voz, ws, hop, minimo, maximo):
     coberto = np.zeros(len(voz), bool)
     for w in ws:
-        coberto[int(w['s'] / hop):int(w['e'] / hop) + 1] = True
+        a = max(0, int(w['s'] / hop))
+        b = min(len(voz), int(w['e'] / hop) + 1)
+        if b > a:
+            coberto[a:b] = True
     solto = voz & ~coberto
     out, i = [], 0
     while i < len(solto):
@@ -157,12 +195,24 @@ def voz_sem_palavra(voz, ws, hop=0.01, minimo=0.3, maximo=1.5):
             j = i
             while j < len(solto) and solto[j]:
                 j += 1
-            if minimo <= (j - i) * hop <= maximo:
-                out.append(dict(tipo='som sem palavra', t=round(i * hop, 2), dur=round((j - i) * hop, 2)))
+            dur = (j - i) * hop
+            if dur >= minimo - 1e-9 and (maximo is None or dur <= maximo + 1e-9):
+                out.append(dict(tipo='som sem palavra', t=round(i * hop, 2), dur=round(dur, 2)))
             i = j
         else:
             i += 1
     return out
+
+
+def voz_sem_palavra(voz, ws, hop=0.01, minimo=0.3, maximo=1.5):
+    """Voice energy with no transcribed word: what Whisper swallowed (stutter, half word left at a join)."""
+    return _trechos_sem_palavra(voz, ws, hop, minimo, maximo)
+
+
+def voz_sem_palavra_inteiro(voz, ws, hop=0.01, minimo=0.6, limite=30):
+    """Every >= `minimo` s of voice energy without any word, anywhere in the final (longest first)."""
+    trechos = _trechos_sem_palavra(voz, ws, hop, minimo, None)
+    return sorted(trechos, key=lambda x: (-x['dur'], x['t']))[:limite]
 
 
 # ---- numbers ----
@@ -235,7 +285,9 @@ def numeros(tokens):
         if v is not None:
             if j + 1 < len(toks) and norm(toks[j][0]) == 'por' and norm(toks[j + 1][0]) == 'cento':
                 j += 2  # "por cento" belongs to this number, it is not a "cem"
-            out.append((v, t, ' '.join(x for x, _ in toks[i:j])))
+            bruto = ' '.join(x for x, _ in toks[i:j])
+            from video_editor.verbatim import normalizar_numeros
+            out.append((v, t, normalizar_numeros(bruto)))
             i = j
         else:
             i += 1

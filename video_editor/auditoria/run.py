@@ -11,6 +11,7 @@ from pathlib import Path
 from video_editor.auditoria import emendas as em
 from video_editor.auditoria import fala, frames, relatorio, tela
 from video_editor.auditoria.resolver import info_video, resolver
+from video_editor import verbatim
 from video_editor.observabilidade import etapa
 
 
@@ -19,12 +20,16 @@ def assinatura(video):
     return f'{Path(video).name} {st.st_size} {st.st_mtime_ns}'
 
 
-def _fala_cache(path, sig, au):
+def _fala_cache(path, sig, au=None, motor=None, video=None):
+    motor = motor or fala.MODELO
     if path.exists():
         dado = json.loads(path.read_text(encoding='utf-8'))
-        if dado.get('assinatura') == sig and dado.get('modelo') == fala.MODELO:
+        if dado.get('assinatura') == sig and dado.get('modelo') == motor:
             return dado
-    dado = fala.transcrever(au)
+    if motor.startswith('crisper-'):
+        dado = fala.transcrever_crisper(video, modelo=motor.split('-', 1)[1])
+    else:
+        dado = fala.transcrever(au, modelo=motor)
     dado['assinatura'] = sig
     path.write_text(json.dumps(dado, ensure_ascii=False), encoding='utf-8')
     return dado
@@ -71,18 +76,33 @@ def auditar(alvo, out=None, video=None, job=None, pular=(), tiras=False, log=pri
     if 'fala' in pular:
         d['pulado']['fala'] = 'pulado (--pular fala)'
     else:
-        log('  fala: transcrevendo o final (Whisper large-v3-turbo)...')
         with etapa('fala', **metricas):
             au = em.audio_mono(r['video'])
-            tr = _fala_cache(out / f"{r['nome']}-fala.json", sig, au)
+            if verbatim.disponivel():
+                motor = 'crisper-turbo'
+                log('  fala: transcrevendo o final (CrisperWhisper literal)...')
+                try:
+                    tr = _fala_cache(out / f"{r['nome']}-fala.json", sig, au, motor=motor,
+                                     video=r['video'])
+                except verbatim.VerbatimIndisponivel as erro:
+                    log(f'  fala: CrisperWhisper indisponível ({erro}); usando o Whisper')
+                else:
+                    d['transcritor'] = (f'CrisperWhisper (modelo {motor.split("-", 1)[1]}, '
+                                        'transcrição literal)')
+            if 'transcritor' not in d:
+                log(f'  fala: transcrevendo o final (Whisper {fala.MODELO})...')
+                tr = _fala_cache(out / f"{r['nome']}-fala.json", sig, au, motor=fala.MODELO)
+                d['transcritor'] = f'Whisper {fala.MODELO}'
         ws = tr['palavras']
         d['tropecos'] = fala.tropecos(ws)
         d['frases_repetidas'] = fala.frases_repetidas(ws)
         d['fragmentos'] = fala.fragmentos(tr['segmentos'], t_emendas)
-        sons = fala.voz_sem_palavra(em.mascara_voz(em.energia(au)), ws)
+        voz = em.mascara_voz(em.energia(au))
+        sons = fala.voz_sem_palavra(voz, ws)
         d['sons_sem_palavra'] = [dict(s, emenda=e) for s in sons
                                  for e in [min(t_emendas, key=lambda x: abs(x - s['t']), default=None)]
                                  if e is not None and s['t'] - 1.0 <= e <= s['t'] + s['dur'] + 1.0]
+        d['sons_sem_palavra_inteiro'] = fala.voz_sem_palavra_inteiro(voz, ws)
         falados = fala.numeros([(w['w'], w['s']) for w in ws])
 
     if 'ocr' in pular or not tela.ocr_disponivel():

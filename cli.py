@@ -170,6 +170,15 @@ def main():
                          help='Etapas a pular: frames visual emendas fala ocr removida')
     auditar.add_argument('--tiras', action='store_true',
                          help='Grava também a tira de 12 quadros de cada emenda na pasta do relatório')
+    verbatim_parser = sub.add_parser(
+        'verbatim',
+        help='Transcrição literal (CrisperWhisper) da mídia de origem de um job',
+    )
+    verbatim_parser.add_argument('job_id')
+    verbatim_parser.add_argument('--modelo', default='turbo', choices=['turbo', 'small', 'medium', 'large'],
+                                 help='Modelo do CrisperWhisper (padrão: turbo)')
+    verbatim_parser.add_argument('--refazer', action='store_true',
+                                 help='Ignora o cache e transcreve de novo')
     analytics = sub.add_parser(
         'analytics',
         help='Análise somente leitura de desempenho do canal no YouTube',
@@ -295,6 +304,21 @@ def main():
                             pular=set(args.pular), tiras=args.tiras)
         except AuditoriaErro as erro:
             parser.error(str(erro))
+        return
+    if args.command == 'verbatim':
+        import time
+        from video_editor import verbatim
+        try:
+            inicio = time.time()
+            dado = verbatim.garantir(app.state.jobs, args.job_id, modelo=args.modelo,
+                                     refazer=args.refazer)
+        except (verbatim.VerbatimIndisponivel, FileNotFoundError, KeyError, ValueError, OSError) as erro:
+            print(f'Erro: {erro}', file=sys.stderr)
+            sys.exit(1)
+        cortes = sum(1 for palavra in dado['palavras'] if palavra.get('corte'))
+        print(f"verbatim: {len(dado['palavras'])} palavras, {cortes} cortes ('-'), "
+              f"{time.time() - inicio:.1f} s")
+        print(f"arquivo: {app.state.jobs.path(args.job_id, 'editorial/verbatim.json')}")
         return
     if args.command == 'reels':
         from video_editor.reels.cli import run as run_reels
