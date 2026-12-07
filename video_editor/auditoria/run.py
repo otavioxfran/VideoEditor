@@ -1,0 +1,114 @@
+"""`cli.py auditar`: runs every check on a final video and writes `<name>-auditoria.md`.
+
+Writes only into the report folder (default `<video folder>/auditoria/`): the report and the caches it
+reuses on the next run (final transcription and OCR, keyed by the video's size and date).
+"""
+import json
+import time
+from datetime import datetime
+from pathlib import Path
+
+from video_editor.auditoria import emendas as em
+from video_editor.auditoria import fala, frames, relatorio, tela
+from video_editor.auditoria.resolver import info_video, resolver
+
+
+def assinatura(video):
+    st = Path(video).stat()
+    return f'{Path(video).name} {st.st_size} {st.st_mtime_ns}'
+
+
+def _fala_cache(path, sig, au):
+    if path.exists():
+        dado = json.loads(path.read_text(encoding='utf-8'))
+        if dado.get('assinatura') == sig and dado.get('modelo') == fala.MODELO:
+            return dado
+    dado = fala.transcrever(au)
+    dado['assinatura'] = sig
+    path.write_text(json.dumps(dado, ensure_ascii=False), encoding='utf-8')
+    return dado
+
+
+def auditar(alvo, out=None, video=None, job=None, pular=(), tiras=False, log=print, jobs_dir=None, finais=None):
+    inicio = time.time()
+    r = resolver(alvo, jobs_dir=jobs_dir, finais=finais, video=video, job=job)
+    out = Path(out) if out else r['video'].parent / 'auditoria'
+    out.mkdir(parents=True, exist_ok=True)
+    info = info_video(r['video'])
+    sig = assinatura(r['video'])
+    d = dict(resolvido=r, pulado={})
+    log(f"auditando {r['nome']}: job {r['job_id']}, revisão {r['revisao']}, gancho {r['offset']:.2f} s")
+    for aviso in r['avisos']:
+        log(f'  aviso: {aviso}')
+    tl, off = r['timeline'], r['offset']
+    t_emendas = [k['output_start'] + off for k in tl['keeps'][1:]]
+
+    visuais = []
+    if 'frames' in pular and 'visual' in pular:
+        d['pulado']['frames'] = 'pulado (--pular frames visual)'
+    if 'frames' not in pular:
+        log('  frames: decodificando todos os quadros...')
+        visuais += frames.medir(r['video'], info)['alarmes']
+    if 'visual' not in pular:
+        log(f'  emendas visuais: {len(t_emendas)} emendas...')
+        visuais += frames.emendas_visuais(r['video'], tl, off, info['fps'],
+                                          out / f"{r['nome']}-emendas" if tiras else None)
+    d['alarmes_visuais'] = sorted(visuais, key=lambda a: a['t'])
+
+    if 'emendas' in pular:
+        d['pulado']['emendas'] = 'pulado (--pular emendas)'
+    else:
+        log('  emendas: energia do áudio original...')
+        voz_fonte = em.mascara_voz(em.energia(em.audio_mono(r['audio_fonte'])))
+        d['emendas'] = em.analisar_emendas(voz_fonte, tl, off)
+
+    falados = []
+    if 'fala' in pular:
+        d['pulado']['fala'] = 'pulado (--pular fala)'
+    else:
+        log('  fala: transcrevendo o final (Whisper large-v3-turbo)...')
+        au = em.audio_mono(r['video'])
+        tr = _fala_cache(out / f"{r['nome']}-fala.json", sig, au)
+        ws = tr['palavras']
+        d['tropecos'] = fala.tropecos(ws)
+        d['frases_repetidas'] = fala.frases_repetidas(ws)
+        d['fragmentos'] = fala.fragmentos(tr['segmentos'], t_emendas)
+        sons = fala.voz_sem_palavra(em.mascara_voz(em.energia(au)), ws)
+        d['sons_sem_palavra'] = [dict(s, emenda=e) for s in sons
+                                 for e in [min(t_emendas, key=lambda x: abs(x - s['t']), default=None)]
+                                 if e is not None and s['t'] - 1.0 <= e <= s['t'] + s['dur'] + 1.0]
+        falados = fala.numeros([(w['w'], w['s']) for w in ws])
+
+    if 'ocr' in pular or not tela.ocr_disponivel():
+        motivo = 'pulado (--pular ocr)' if 'ocr' in pular else 'OCR do Windows indisponível (precisa do powershell.exe)'
+        d['pulado']['numeros'] = d['pulado']['espelho'] = motivo
+    else:
+        log('  tela: OCR do Windows, 1 quadro por segundo...')
+        ocr, esp, cheia = tela.ler_tela(r['video'], cache=dict(normal=out / f"{r['nome']}-ocr.tsv",
+                                                               espelho=out / f"{r['nome']}-ocr-espelho.tsv"),
+                                        cabecalho=sig)
+        # the video's own Portuguese: what is said (final and reference) and what is on screen
+        pt = [fala.norm(w) for linhas in ocr.values() for linha in linhas for w in linha.split()]
+        if r['transcript'].exists():
+            pt += [fala.norm(w) for w, _, _ in em.palavras_transcript(r['transcript'])]
+        if 'fala' in pular:
+            d['pulado']['numeros'] = 'precisa da transcrição do final (--pular fala)'
+        else:
+            d['numeros'] = fala.comparar_numeros(tela.numeros_novos(ocr), falados)
+            pt += [fala.norm(w['w']) for w in tr['palavras']]
+        d['espelhado'] = tela.texto_espelhado(ocr, esp, pt)
+        log(f'  tela: {len(ocr)} quadros lidos, {len(cheia)} com webcam em tela cheia')
+
+    if 'removida' in pular:
+        d['pulado']['removida'] = 'pulado (--pular removida)'
+    elif r['transcript'].exists():
+        d['fala_removida'] = em.fala_removida(em.palavras_transcript(r['transcript']), tl, off)
+    else:
+        d['pulado']['removida'] = 'job sem transcript.json'
+
+    d['gerado_em'] = datetime.now().strftime('%Y-%m-%d %H:%M')
+    d['segundos'] = time.time() - inicio
+    destino = out / f"{r['nome']}-auditoria.md"
+    destino.write_text(relatorio.montar(d), encoding='utf-8')
+    log(f'relatório: {destino}')
+    return destino

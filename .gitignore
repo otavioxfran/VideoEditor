@@ -9,7 +9,7 @@ __pycache__/
 # Environments
 .env
 config/editorial_provider.local.json
-config/asr_calibration.local.json
+config/asr_calibration*.local.json
 config/channel_profile.local.json
 config/glossary.local.json
 channel_profile.json

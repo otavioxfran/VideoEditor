@@ -157,7 +157,29 @@ def main():
     thumbs_render = thumbs_sub.add_parser('render', help='Renderiza as thumbs de um SPEC JSON')
     thumbs_render.add_argument('spec', help='Caminho do SPEC.json com a lista de thumbs')
     thumbs_render.add_argument('--out', help='Pasta de saída (padrão: ~/Videos/Editados/Thumbs)')
+    auditar = sub.add_parser(
+        'auditar',
+        help='Auditoria completa de um vídeo final (frames, emendas, fala, OCR); só gera relatório',
+    )
+    auditar.add_argument('alvo', help='Nome do vídeo (ex.: namorada-ia -> v2/namorada-ia-final.mp4) ou job_id')
+    auditar.add_argument('--video', help='Caminho do vídeo final (padrão: ~/Videos/Editados/v2/<nome>-final.mp4)')
+    auditar.add_argument('--job', help='job_id que gerou o vídeo (padrão: deduzido)')
+    auditar.add_argument('--out', help='Pasta do relatório (padrão: <pasta do vídeo>/auditoria)')
+    auditar.add_argument('--pular', nargs='+', default=[], metavar='ETAPA',
+                         choices=['frames', 'visual', 'emendas', 'fala', 'ocr', 'removida'],
+                         help='Etapas a pular: frames visual emendas fala ocr removida')
+    auditar.add_argument('--tiras', action='store_true',
+                         help='Grava também a tira de 12 quadros de cada emenda na pasta do relatório')
     args = parser.parse_args()
+    if args.command == 'auditar':
+        from video_editor.auditoria.resolver import AuditoriaErro
+        from video_editor.auditoria.run import auditar as rodar_auditoria
+        try:
+            rodar_auditoria(args.alvo, out=args.out, video=args.video, job=args.job,
+                            pular=set(args.pular), tiras=args.tiras)
+        except AuditoriaErro as erro:
+            parser.error(str(erro))
+        return
     if args.command == 'reels':
         from video_editor.reels.cli import run as run_reels
         raise SystemExit(run_reels(args.spec, only=args.only, out=args.out))
