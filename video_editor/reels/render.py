@@ -5,6 +5,7 @@ import tempfile
 from pathlib import Path
 
 from video_editor import encoding, media
+from video_editor.observabilidade import etapa
 
 from .captions import POSICOES, build_ass
 from .face import detect_centers, smooth_centers, write_sendcmd
@@ -123,12 +124,14 @@ def render_reel(spec, reel, out_dir, camera_info=None):
         ass = build_ass(palavras, temp / f'{reel.id}.ass', y=POSICOES[reel.molde])
 
         amostras = camera_samples(pieces, gravacao.offset)
-        detectados = detect_centers(camera, amostras)
-        centros = smooth_centers(detectados, 0.0, duracao, info['width'] / 2.0)
-        comandos = write_sendcmd(
-            temp / f'{reel.id}.sendcmd',
-            crop_tracks(reel.molde, centros, info['width'], info['height']),
-        )
+        metricas = dict(job_id=job_dir.name, _diretorio=job_dir)
+        with etapa('rosto', amostras=len(amostras), **metricas):
+            detectados = detect_centers(camera, amostras)
+            centros = smooth_centers(detectados, 0.0, duracao, info['width'] / 2.0)
+            comandos = write_sendcmd(
+                temp / f'{reel.id}.sendcmd',
+                crop_tracks(reel.molde, centros, info['width'], info['height']),
+            )
 
         seek = max(0.0, min(inicio for inicio, _ in pieces) - gravacao.offset - 1.0)
         comprimento = max(0.05, max(fim for _, fim in pieces) - gravacao.offset - seek + 0.5)
@@ -136,8 +139,9 @@ def render_reel(spec, reel, out_dir, camera_info=None):
             reel.molde, pieces, comandos, duracao, info['width'], info['height'], ass,
             offset=gravacao.offset, seek=seek,
         )
-        _render_ffmpeg(media.binary('ffmpeg'), seek, comprimento, camera, hook, filtro,
-                       destino)
+        with etapa('render', reel=reel.id, molde=reel.molde, **metricas):
+            _render_ffmpeg(media.binary('ffmpeg'), seek, comprimento, camera, hook, filtro,
+                           destino)
 
     return dict(
         id=reel.id,

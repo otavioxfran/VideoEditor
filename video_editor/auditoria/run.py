@@ -11,6 +11,7 @@ from pathlib import Path
 from video_editor.auditoria import emendas as em
 from video_editor.auditoria import fala, frames, relatorio, tela
 from video_editor.auditoria.resolver import info_video, resolver
+from video_editor.observabilidade import etapa
 
 
 def assinatura(video):
@@ -34,6 +35,7 @@ def auditar(alvo, out=None, video=None, job=None, pular=(), tiras=False, log=pri
     r = resolver(alvo, jobs_dir=jobs_dir, finais=finais, video=video, job=job)
     out = Path(out) if out else r['video'].parent / 'auditoria'
     out.mkdir(parents=True, exist_ok=True)
+    metricas = dict(job_id=r['job_id'], _diretorio=out)
     info = info_video(r['video'])
     sig = assinatura(r['video'])
     d = dict(resolvido=r, pulado={})
@@ -48,27 +50,31 @@ def auditar(alvo, out=None, video=None, job=None, pular=(), tiras=False, log=pri
         d['pulado']['frames'] = 'pulado (--pular frames visual)'
     if 'frames' not in pular:
         log('  frames: decodificando todos os quadros...')
-        visuais += frames.medir(r['video'], info)['alarmes']
+        with etapa('frames', **metricas):
+            visuais += frames.medir(r['video'], info)['alarmes']
     if 'visual' not in pular:
         log(f'  emendas visuais: {len(t_emendas)} emendas...')
-        visuais += frames.emendas_visuais(r['video'], tl, off, info['fps'],
-                                          out / f"{r['nome']}-emendas" if tiras else None)
+        with etapa('emendas visuais', **metricas):
+            visuais += frames.emendas_visuais(r['video'], tl, off, info['fps'],
+                                              out / f"{r['nome']}-emendas" if tiras else None)
     d['alarmes_visuais'] = sorted(visuais, key=lambda a: a['t'])
 
     if 'emendas' in pular:
         d['pulado']['emendas'] = 'pulado (--pular emendas)'
     else:
         log('  emendas: energia do áudio original...')
-        voz_fonte = em.mascara_voz(em.energia(em.audio_mono(r['audio_fonte'])))
-        d['emendas'] = em.analisar_emendas(voz_fonte, tl, off)
+        with etapa('emendas', **metricas):
+            voz_fonte = em.mascara_voz(em.energia(em.audio_mono(r['audio_fonte'])))
+            d['emendas'] = em.analisar_emendas(voz_fonte, tl, off)
 
     falados = []
     if 'fala' in pular:
         d['pulado']['fala'] = 'pulado (--pular fala)'
     else:
         log('  fala: transcrevendo o final (Whisper large-v3-turbo)...')
-        au = em.audio_mono(r['video'])
-        tr = _fala_cache(out / f"{r['nome']}-fala.json", sig, au)
+        with etapa('fala', **metricas):
+            au = em.audio_mono(r['video'])
+            tr = _fala_cache(out / f"{r['nome']}-fala.json", sig, au)
         ws = tr['palavras']
         d['tropecos'] = fala.tropecos(ws)
         d['frases_repetidas'] = fala.frases_repetidas(ws)
@@ -84,9 +90,10 @@ def auditar(alvo, out=None, video=None, job=None, pular=(), tiras=False, log=pri
         d['pulado']['numeros'] = d['pulado']['espelho'] = motivo
     else:
         log('  tela: OCR do Windows, 1 quadro por segundo...')
-        ocr, esp, cheia = tela.ler_tela(r['video'], cache=dict(normal=out / f"{r['nome']}-ocr.tsv",
-                                                               espelho=out / f"{r['nome']}-ocr-espelho.tsv"),
-                                        cabecalho=sig)
+        with etapa('ocr', **metricas):
+            ocr, esp, cheia = tela.ler_tela(r['video'], cache=dict(normal=out / f"{r['nome']}-ocr.tsv",
+                                                                   espelho=out / f"{r['nome']}-ocr-espelho.tsv"),
+                                            cabecalho=sig)
         # the video's own Portuguese: what is said (final and reference) and what is on screen
         pt = [fala.norm(w) for linhas in ocr.values() for linha in linhas for w in linha.split()]
         if r['transcript'].exists():
@@ -102,7 +109,8 @@ def auditar(alvo, out=None, video=None, job=None, pular=(), tiras=False, log=pri
     if 'removida' in pular:
         d['pulado']['removida'] = 'pulado (--pular removida)'
     elif r['transcript'].exists():
-        d['fala_removida'] = em.fala_removida(em.palavras_transcript(r['transcript']), tl, off)
+        with etapa('fala removida', **metricas):
+            d['fala_removida'] = em.fala_removida(em.palavras_transcript(r['transcript']), tl, off)
     else:
         d['pulado']['removida'] = 'job sem transcript.json'
 

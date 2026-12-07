@@ -170,6 +170,14 @@ def main():
                          help='Etapas a pular: frames visual emendas fala ocr removida')
     auditar.add_argument('--tiras', action='store_true',
                          help='Grava também a tira de 12 quadros de cada emenda na pasta do relatório')
+    desempenho = sub.add_parser(
+        'desempenho',
+        help='Onde o tempo vai: métricas por etapa do último run de cada job',
+    )
+    desempenho.add_argument('job_id', nargs='?', help='Job específico (padrão: os mais recentes)')
+    desempenho.add_argument('--ultimos', type=int, default=None,
+                            help='Mostrar somente os N jobs mais recentes (padrão: todos)')
+    desempenho.add_argument('--json', action='store_true')
     args = parser.parse_args()
     if args.command == 'auditar':
         from video_editor.auditoria.resolver import AuditoriaErro
@@ -191,6 +199,15 @@ def main():
                 mirror=args.espelhar, n=args.n,
             ))
         raise SystemExit(run_render(args.spec, out=args.out))
+    if args.command == 'desempenho':
+        import json
+        from video_editor import observabilidade
+        valor = observabilidade.relatorio(
+            app.state.jobs.root, job_id=args.job_id, ultimos=args.ultimos,
+        )
+        print(json.dumps(valor, ensure_ascii=False, indent=2)
+              if args.json else observabilidade.texto(valor))
+        return
     jobs, worker = app.state.jobs, app.state.worker
     if args.command == 'studio':
         serve(not args.no_browser)
