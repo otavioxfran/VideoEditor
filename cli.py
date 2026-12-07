@@ -209,10 +209,35 @@ def main():
     desempenho.add_argument('--ultimos', type=int, default=None,
                             help='Mostrar somente os N jobs mais recentes (padrão: todos)')
     desempenho.add_argument('--json', action='store_true')
+    tropecos = sub.add_parser(
+        'tropecos',
+        help='Planeja cortes de tropeços de fala; --aplicar aplica só os verificados',
+    )
+    tropecos.add_argument('job_id')
+    tropecos.add_argument('--aplicar', action='store_true',
+                          help='Aplica os cortes aceitos pela verificação por áudio')
+    tropecos.add_argument('--revisao', type=int, default=None,
+                          help='Recusa se o edit.json não estiver nesta revisão')
+    tropecos.add_argument('--modelo', default='large-v3-turbo',
+                          help='Modelo Whisper da transcrição literal (padrão: large-v3-turbo)')
+    tropecos.add_argument('--dispositivo', default='cuda', choices=['cuda', 'cpu'],
+                          help='Dispositivo do Whisper; cuda cai para cpu se não subir')
+    tropecos.add_argument('--jobs-dir', default=None,
+                          help='Pasta de jobs alternativa (plano de conferência, sem tocar em jobs/)')
     args = parser.parse_args()
     if args.command == 'analytics':
         from video_editor.analytics.cli import run as run_analytics
         raise SystemExit(run_analytics(args))
+    if args.command == 'tropecos':
+        from video_editor.tropecos.cli import TropecosErro, executar
+        try:
+            executar(args.job_id, aplicar=args.aplicar, revisao=args.revisao,
+                     modelo=args.modelo, dispositivo=args.dispositivo,
+                     jobs_dir=args.jobs_dir)
+        except (TropecosErro, ValueError, FileNotFoundError, RuntimeError, OSError) as erro:
+            print(erro, file=sys.stderr)
+            sys.exit(1)
+        return
     if args.command == 'auditar':
         from video_editor.auditoria.resolver import AuditoriaErro
         from video_editor.auditoria.run import auditar as rodar_auditoria
