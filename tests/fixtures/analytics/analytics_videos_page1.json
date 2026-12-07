@@ -1,0 +1,21 @@
+{
+  "kind": "youtubeAnalytics#resultTable",
+  "columnHeaders": [
+    {"name": "video", "columnType": "DIMENSION", "dataType": "STRING"},
+    {"name": "views", "columnType": "METRIC", "dataType": "INTEGER"},
+    {"name": "estimatedMinutesWatched", "columnType": "METRIC", "dataType": "INTEGER"},
+    {"name": "averageViewDuration", "columnType": "METRIC", "dataType": "INTEGER"},
+    {"name": "averageViewPercentage", "columnType": "METRIC", "dataType": "FLOAT"},
+    {"name": "likes", "columnType": "METRIC", "dataType": "INTEGER"},
+    {"name": "comments", "columnType": "METRIC", "dataType": "INTEGER"},
+    {"name": "shares", "columnType": "METRIC", "dataType": "INTEGER"},
+    {"name": "subscribersGained", "columnType": "METRIC", "dataType": "INTEGER"}
+  ],
+  "rows": [
+    ["VID_S01", 26000, 16900, 39, 92.8, 1320, 58, 190, 64],
+    ["VID_S02", 21000, 17200, 49, 89.1, 1040, 44, 150, 52],
+    ["VID_S03", 15200, 8400, 33, 86.8, 790, 30, 110, 38],
+    ["VID_L01", 13500, 91800, 408, 53.7, 590, 42, 85, 145],
+    ["VID_L02", 9100, 51200, 338, 55.0, 395, 29, 60, 98]
+  ]
+}

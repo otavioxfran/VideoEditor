@@ -170,7 +170,41 @@ def main():
                          help='Etapas a pular: frames visual emendas fala ocr removida')
     auditar.add_argument('--tiras', action='store_true',
                          help='Grava também a tira de 12 quadros de cada emenda na pasta do relatório')
+    analytics = sub.add_parser(
+        'analytics',
+        help='Análise somente leitura de desempenho do canal no YouTube',
+    )
+    analytics_sub = analytics.add_subparsers(dest='analytics_command', required=True)
+    analytics_sub.add_parser('login', help='Autentica no YouTube (OAuth somente leitura)')
+    analytics_sub.add_parser('status', help='Mostra se está conectado e qual canal está ativo')
+    analytics_coletar = analytics_sub.add_parser(
+        'coletar',
+        help='Coleta métricas dos vídeos e salva em ~/.video_editor/analytics/',
+    )
+    analytics_coletar.add_argument(
+        '--dias', type=int, default=90,
+        help='Janela de dias para coletar no YouTube Analytics (padrão: 90)',
+    )
+    analytics_coletar.add_argument(
+        '--out',
+        help='Pasta de saída (padrão: ~/.video_editor/analytics)',
+    )
+    analytics_relatorio = analytics_sub.add_parser(
+        'relatorio',
+        help='Gera relatório com rankings, Shorts x longos e conclusões objetivas',
+    )
+    analytics_relatorio.add_argument(
+        '--formato', choices=('md', 'json'), default='md',
+        help='Formato exibido no terminal (sempre grava relatorio-<data>.md)',
+    )
+    analytics_relatorio.add_argument(
+        '--out',
+        help='Pasta com consolidado.json (padrão: ~/.video_editor/analytics)',
+    )
     args = parser.parse_args()
+    if args.command == 'analytics':
+        from video_editor.analytics.cli import run as run_analytics
+        raise SystemExit(run_analytics(args))
     if args.command == 'auditar':
         from video_editor.auditoria.resolver import AuditoriaErro
         from video_editor.auditoria.run import auditar as rodar_auditoria

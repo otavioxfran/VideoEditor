@@ -1,0 +1,135 @@
+{
+  "kind": "youtube#videoListResponse",
+  "items": [
+    {
+      "id": "VID_L01",
+      "snippet": {
+        "title": "3 erros que travam sua edição de vídeo",
+        "description": "Guia prático com 3 ajustes simples.",
+        "publishedAt": "2026-10-06T21:00:00Z",
+        "thumbnails": {
+          "maxres": {"url": "https://example.invalid/l01.jpg", "width": 1280, "height": 720}
+        }
+      },
+      "contentDetails": {"duration": "PT12M40S"},
+      "statistics": {"viewCount": "14200", "likeCount": "620", "commentCount": "45"}
+    },
+    {
+      "id": "VID_L02",
+      "snippet": {
+        "title": "Como organizar projetos em 5 passos",
+        "description": "Fluxo completo de organização.",
+        "publishedAt": "2026-10-13T21:30:00Z",
+        "thumbnails": {
+          "maxres": {"url": "https://example.invalid/l02.jpg", "width": 1280, "height": 720}
+        }
+      },
+      "contentDetails": {"duration": "PT10M15S"},
+      "statistics": {"viewCount": "9800", "likeCount": "410", "commentCount": "31"}
+    },
+    {
+      "id": "VID_L03",
+      "snippet": {
+        "title": "Vale a pena gravar em 4K para o YouTube?",
+        "description": "Comparativo técnico de bitrate e export.",
+        "publishedAt": "2026-10-08T15:00:00Z",
+        "thumbnails": {
+          "maxres": {"url": "https://example.invalid/l03.jpg", "width": 1280, "height": 720}
+        }
+      },
+      "contentDetails": {"duration": "PT9M05S"},
+      "statistics": {"viewCount": "6400", "likeCount": "290", "commentCount": "28"}
+    },
+    {
+      "id": "VID_L04",
+      "snippet": {
+        "title": "Aviso rápido sobre a agenda do mês",
+        "description": "Recado curto em formato horizontal.",
+        "publishedAt": "2026-10-12T12:00:00Z",
+        "thumbnails": {
+          "maxres": {"url": "https://example.invalid/l04.jpg", "width": 1280, "height": 720}
+        }
+      },
+      "contentDetails": {"duration": "PT2M00S"},
+      "statistics": {"viewCount": "1200", "likeCount": "45", "commentCount": "7"}
+    },
+    {
+      "id": "VID_L05",
+      "snippet": {
+        "title": "Revisão completa do setup de áudio",
+        "description": "Microfones e tratamento acústico simples.",
+        "publishedAt": "2026-10-24T14:00:00Z",
+        "thumbnails": {
+          "maxres": {"url": "https://example.invalid/l05.jpg", "width": 1280, "height": 720}
+        }
+      },
+      "contentDetails": {"duration": "PT15M20S"},
+      "statistics": {"viewCount": "4100", "likeCount": "180", "commentCount": "19"}
+    },
+    {
+      "id": "VID_S01",
+      "snippet": {
+        "title": "Por que seu áudio parece distante?",
+        "description": "Dica rápida de ganho e distância.",
+        "publishedAt": "2026-10-20T22:00:00Z",
+        "thumbnails": {
+          "maxres": {"url": "https://example.invalid/s01.jpg", "width": 720, "height": 1280}
+        }
+      },
+      "contentDetails": {"duration": "PT42S"},
+      "statistics": {"viewCount": "28000", "likeCount": "1400", "commentCount": "62"}
+    },
+    {
+      "id": "VID_S02",
+      "snippet": {
+        "title": "Você corta pausas demais no vídeo?",
+        "description": "Ritmo natural sem parecer robótico #shorts",
+        "publishedAt": "2026-10-21T21:00:00Z",
+        "thumbnails": {
+          "high": {"url": "https://example.invalid/s02.jpg", "width": 480, "height": 360}
+        }
+      },
+      "contentDetails": {"duration": "PT55S"},
+      "statistics": {"viewCount": "22500", "likeCount": "1100", "commentCount": "48"}
+    },
+    {
+      "id": "VID_S03",
+      "snippet": {
+        "title": "Qual atalho economiza 1 hora por dia?",
+        "description": "Atalho simples no editor.",
+        "publishedAt": "2026-10-15T16:00:00Z",
+        "thumbnails": {
+          "maxres": {"url": "https://example.invalid/s03.jpg", "width": 1080, "height": 1920}
+        }
+      },
+      "contentDetails": {"duration": "PT38S"},
+      "statistics": {"viewCount": "16000", "likeCount": "830", "commentCount": "34"}
+    },
+    {
+      "id": "VID_S04",
+      "snippet": {
+        "title": "Ajuste rápido de luz para webcam",
+        "description": "Iluminação básica em 30 segundos.",
+        "publishedAt": "2026-10-19T13:00:00Z",
+        "thumbnails": {
+          "maxres": {"url": "https://example.invalid/s04.jpg", "width": 720, "height": 1280}
+        }
+      },
+      "contentDetails": {"duration": "PT49S"},
+      "statistics": {"viewCount": "5400", "likeCount": "210", "commentCount": "11"}
+    },
+    {
+      "id": "VID_S05",
+      "snippet": {
+        "title": "Atalho de legenda automática #Shorts",
+        "description": "Fluxo rápido de legendas.",
+        "publishedAt": "2026-10-23T15:00:00Z",
+        "thumbnails": {
+          "maxres": {"url": "https://example.invalid/s05.jpg", "width": 720, "height": 1280}
+        }
+      },
+      "contentDetails": {"duration": "PT51S"},
+      "statistics": {"viewCount": "4300", "likeCount": "175", "commentCount": "9"}
+    }
+  ]
+}
