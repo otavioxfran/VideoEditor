@@ -224,6 +224,13 @@ def main():
                           help='Dispositivo do Whisper; cuda cai para cpu se não subir')
     tropecos.add_argument('--jobs-dir', default=None,
                           help='Pasta de jobs alternativa (plano de conferência, sem tocar em jobs/)')
+    acabar = sub.add_parser(
+        'acabar',
+        help='Acabamento do vídeo final a partir de um SPEC JSON (gancho, cartão, desespelho)',
+    )
+    acabar.add_argument('spec', help='Caminho do SPEC.json com a lista de vídeos')
+    acabar.add_argument('--only', nargs='+', metavar='NOME', help='Acaba somente estes vídeos')
+    acabar.add_argument('--out', help='Pasta de saída (padrão: ~/Videos/Editados/v2)')
     args = parser.parse_args()
     if args.command == 'analytics':
         from video_editor.analytics.cli import run as run_analytics
@@ -238,6 +245,9 @@ def main():
             print(erro, file=sys.stderr)
             sys.exit(1)
         return
+    if args.command == 'acabar':
+        from video_editor.acabamento.cli import run as run_acabamento
+        raise SystemExit(run_acabamento(args.spec, only=args.only, out=args.out))
     if args.command == 'auditar':
         from video_editor.auditoria.resolver import AuditoriaErro
         from video_editor.auditoria.run import auditar as rodar_auditoria
