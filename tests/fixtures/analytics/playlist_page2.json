@@ -1,0 +1,10 @@
+{
+  "kind": "youtube#playlistItemListResponse",
+  "items": [
+    {"contentDetails": {"videoId": "VID_S01"}},
+    {"contentDetails": {"videoId": "VID_S02"}},
+    {"contentDetails": {"videoId": "VID_S03"}},
+    {"contentDetails": {"videoId": "VID_S04"}},
+    {"contentDetails": {"videoId": "VID_S05"}}
+  ]
+}

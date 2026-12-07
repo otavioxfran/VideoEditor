@@ -1,0 +1,21 @@
+{
+  "kind": "youtube#channelListResponse",
+  "items": [
+    {
+      "id": "UC_EXEMPLO_CANAL_01",
+      "snippet": {
+        "title": "Canal Exemplo Produtividade"
+      },
+      "contentDetails": {
+        "relatedPlaylists": {
+          "uploads": "UU_EXEMPLO_CANAL_01"
+        }
+      },
+      "statistics": {
+        "viewCount": "148500",
+        "subscriberCount": "4200",
+        "videoCount": "10"
+      }
+    }
+  ]
+}

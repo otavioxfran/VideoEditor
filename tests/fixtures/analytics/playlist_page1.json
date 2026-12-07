@@ -1,0 +1,11 @@
+{
+  "kind": "youtube#playlistItemListResponse",
+  "nextPageToken": "PAGE_2_TOKEN",
+  "items": [
+    {"contentDetails": {"videoId": "VID_L01"}},
+    {"contentDetails": {"videoId": "VID_L02"}},
+    {"contentDetails": {"videoId": "VID_L03"}},
+    {"contentDetails": {"videoId": "VID_L04"}},
+    {"contentDetails": {"videoId": "VID_L05"}}
+  ]
+}

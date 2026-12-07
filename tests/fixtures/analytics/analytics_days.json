@@ -1,0 +1,20 @@
+{
+  "kind": "youtubeAnalytics#resultTable",
+  "columnHeaders": [
+    {"name": "day", "columnType": "DIMENSION", "dataType": "STRING"},
+    {"name": "views", "columnType": "METRIC", "dataType": "INTEGER"},
+    {"name": "estimatedMinutesWatched", "columnType": "METRIC", "dataType": "INTEGER"},
+    {"name": "averageViewDuration", "columnType": "METRIC", "dataType": "INTEGER"},
+    {"name": "averageViewPercentage", "columnType": "METRIC", "dataType": "FLOAT"},
+    {"name": "likes", "columnType": "METRIC", "dataType": "INTEGER"},
+    {"name": "comments", "columnType": "METRIC", "dataType": "INTEGER"},
+    {"name": "shares", "columnType": "METRIC", "dataType": "INTEGER"},
+    {"name": "subscribersGained", "columnType": "METRIC", "dataType": "INTEGER"}
+  ],
+  "rows": [
+    ["2026-10-06", 12500, 42000, 201, 68.4, 540, 32, 95, 78],
+    ["2026-10-13", 18400, 56100, 183, 71.2, 820, 41, 130, 105],
+    ["2026-10-20", 39200, 72800, 111, 79.5, 1890, 92, 260, 198],
+    ["2026-10-24", 34800, 78150, 135, 74.0, 1708, 95, 219, 151]
+  ]
+}
