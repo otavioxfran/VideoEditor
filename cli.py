@@ -210,6 +210,34 @@ def main():
         '--out',
         help='Pasta com consolidado.json (padrão: ~/.video_editor/analytics)',
     )
+    analytics_retencao = analytics_sub.add_parser(
+        'retencao',
+        help='Curva de retenção do vídeo cruzada com o que estava na tela',
+    )
+    analytics_retencao.add_argument(
+        '--mapa', action='append', metavar='NOME=VIDEO_ID', default=[],
+        help='Liga o nome da produção ao ID do vídeo no YouTube (pode repetir)',
+    )
+    analytics_retencao.add_argument(
+        '--mapa-json',
+        help='JSON {nome: videoId} ou lista [{"nome": ..., "video_id": ...}]',
+    )
+    analytics_retencao.add_argument(
+        '--formato', choices=('md', 'json'), default='md',
+        help='Formato exibido no terminal (sempre grava retencao-<nome>.md)',
+    )
+    analytics_retencao.add_argument(
+        '--out',
+        help='Pasta de dados e relatórios (padrão: ~/.video_editor/analytics)',
+    )
+    analytics_retencao.add_argument(
+        '--editados',
+        help='Pasta das produções (padrão: ~/Videos/Editados)',
+    )
+    analytics_retencao.add_argument(
+        '--dias', type=int, default=365,
+        help='Janela de dias da curva no YouTube Analytics (padrão: 365)',
+    )
     desempenho = sub.add_parser(
         'desempenho',
         help='Onde o tempo vai: métricas por etapa do último run de cada job',

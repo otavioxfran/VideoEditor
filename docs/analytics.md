@@ -73,3 +73,46 @@ Sempre grava `relatorio-<data>.md` em `~/.video_editor/analytics/` com:
 - **Ranking por views** e **ranking por retenção média**;
 - **Melhor dia da semana e faixa de horário** de publicação (em UTC-3);
 - Lista de vídeos **acima e abaixo da mediana** do canal.
+
+## 5. Curva de retenção cruzada com a produção
+
+```bat
+python cli.py analytics retencao --mapa meu-video=VIDEO_ID
+python cli.py analytics retencao --mapa meu-video=VIDEO_ID --formato json
+python cli.py analytics retencao --mapa-json mapa.json --editados "D:\Videos\Editados"
+```
+
+- `--mapa nome=videoId` liga o **nome da produção** (o mesmo de
+  `Videos/Editados/<versão>/<nome>-producao.json`) ao ID do vídeo no YouTube. Pode repetir.
+- `--mapa-json` aceita `{"nome": "videoId"}` ou
+  `[{"nome": "nome", "video_id": "videoId"}]`; os `--mapa` vencem o arquivo.
+- `--editados` muda a raiz onde o comando procura `<nome>-producao.json`
+  (padrão: `~/Videos/Editados`).
+- `--dias` é a janela da Analytics API (padrão: 365).
+- `--formato md|json` controla o que sai no terminal. O `.md` é sempre gravado.
+
+O comando consulta a Analytics API com `dimensions=elapsedVideoTimeRatio` e
+`metrics=audienceWatchRatio,relativeRetentionPerformance`
+(`filters=video==<id>`), usa a duração da Data API para converter a razão em segundos
+e grava a curva em `~/.video_editor/analytics/retencao/<video_id>.json` (com a data
+da coleta). Se a API recusar a consulta, o erro fica registrado nesse mesmo JSON e o
+comando avisa sem interromper os outros vídeos. Nenhum token é lido ou impresso.
+
+Sobre a curva:
+
+- **Quedas**: variações de 5 s mais negativas que o normal do próprio vídeo
+  (`mediana - 2 desvios`), ignorando os primeiros 30 s. Janelas vizinhas viram uma
+  queda só.
+- **Platôs bons**: trechos de 10 s ou mais que seguram ou sobem a retenção
+  (replay), também depois dos primeiros 30 s.
+
+O relatório `retencao-<nome>.md` traz a curva resumida a cada 10%, as quedas e os
+platôs com o contexto do vídeo final: capítulo, imagem/card na tela e há quanto tempo
+terminou a última, zoom, emenda e o texto falado do `.srt` ao lado do final. Com 3+
+vídeos, uma seção **Padrões** resume o que se repete (por exemplo, "quedas ocorrem em
+média N s depois da última imagem").
+
+O cruzamento é opcional e somente leitura: sem o `producao.json` (ou sem o `.srt`),
+o relatório mostra a curva e avisa que o contexto não foi encontrado. Zoom e emenda
+vêm do export do job; quando o cache/snapshot não existe, aparecem como "sem dados"
+em vez de um palpite.
