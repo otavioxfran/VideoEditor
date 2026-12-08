@@ -98,6 +98,9 @@ def events(plan):
             raw.append((models.map_time(item.start, cards), kind))
     for item in plan.banners:
         raw.append((models.map_time(item.start, cards), 'pop'))
+    for item in getattr(plan, 'texts', ()) or ():
+        if item.sound and item.sound != 'none':
+            raw.append((models.map_time(item.start, cards), item.sound))
     for card in cards:
         raw.append((models.card_start(card, cards), 'whoosh'))
     for item in (plan.sound or {}).get('events') or []:
