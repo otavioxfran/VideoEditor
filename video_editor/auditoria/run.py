@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 
 from video_editor.auditoria import emendas as em
-from video_editor.auditoria import fala, frames, relatorio, tela
+from video_editor.auditoria import fala, frames, relatorio, tela, triagem
 from video_editor.auditoria.resolver import info_video, resolver
 from video_editor import verbatim
 from video_editor.observabilidade import etapa
@@ -35,6 +35,60 @@ def _fala_cache(path, sig, au=None, motor=None, video=None):
     return dado
 
 
+def _plano_enquadramento(r):
+    """Escala antes/depois de cada emenda, lida do export; nunca recalcula a detecção de rosto."""
+    export_id = r.get('export_id')
+    if not export_id:
+        return {}, triagem.ESCALA_PUNCH
+    snap_path = r['job_dir'] / 'exports' / str(export_id) / 'snapshot.json'
+    try:
+        snap = json.loads(snap_path.read_text(encoding='utf-8'))
+        punch = ((snap.get('config') or {}).get('punch_in') or {})
+        escala = float(punch.get('scale') or triagem.ESCALA_PUNCH)
+        if not punch.get('enabled') or escala <= 1:
+            return {}, escala
+        from video_editor.analysis import framing
+        cenas = None
+        if punch.get('scene_aware'):
+            cache = r['job_dir'] / framing.CACHE_PATH
+            dado = json.loads(cache.read_text(encoding='utf-8'))
+            if (dado.get('state') != 'ok' or dado.get('key') != framing._cache_key(snap['source'])
+                    or not isinstance(dado.get('samples'), list)):
+                return {}, escala
+            cenas = framing.classify(dado['samples'], snap['timeline']['keeps'])
+        escalas = framing.plan(snap['timeline'], snap.get('transcript') or dict(segments=[]), punch, cenas)
+        return triagem.plano_do_export(snap['timeline'], r['offset'], escalas), escala
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}, triagem.ESCALA_PUNCH
+
+
+def _referencia(r):
+    if not r['transcript'].exists():
+        return []
+    try:
+        return [dict(w=texto, s=inicio, e=fim) for texto, inicio, fim in em.palavras_transcript(r['transcript'])]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+
+
+def _contexto_triagem(r, info, d, ws, voz, falados, t_emendas):
+    planos, escala = _plano_enquadramento(r)
+    tempos = [a['t'] for a in d.get('alarmes_visuais') or [] if a.get('tipo') == 'pulo de rosto']
+    # só mede o rosto nas emendas que o plano do export não explica
+    tempos = [t for t in tempos
+              if not any(abs(float(k) - round(float(t), 2)) <= triagem.TOLERANCIA_STATUS for k in planos)]
+    rostos = {}
+    if tempos and 'frames' not in d.get('pulado', {}):
+        try:
+            rostos = triagem.medir_rostos(r['video'], tempos, info['fps'])
+        except Exception:  # medição do rosto é só uma ajuda: nunca derruba a auditoria
+            rostos = {}
+    return dict(timeline=r['timeline'], offset=r['offset'], emendas=t_emendas,
+                gravacao=triagem.ler_verbatim(r['job_dir'] / 'editorial' / 'verbatim.json'),
+                referencia=_referencia(r), palavras_final=ws, voz=voz, hop=em.HOP,
+                falados=falados, planos=planos, rostos=rostos, escala_punch_in=escala)
+
+
 def auditar(alvo, out=None, video=None, job=None, pular=(), tiras=False, log=print, jobs_dir=None, finais=None):
     inicio = time.time()
     r = resolver(alvo, jobs_dir=jobs_dir, finais=finais, video=video, job=job)
@@ -49,6 +103,7 @@ def auditar(alvo, out=None, video=None, job=None, pular=(), tiras=False, log=pri
         log(f'  aviso: {aviso}')
     tl, off = r['timeline'], r['offset']
     t_emendas = [k['output_start'] + off for k in tl['keeps'][1:]]
+    tr, ws, voz, falados = None, [], None, []
 
     visuais = []
     if 'frames' in pular and 'visual' in pular:
@@ -136,7 +191,20 @@ def auditar(alvo, out=None, video=None, job=None, pular=(), tiras=False, log=pri
 
     d['gerado_em'] = datetime.now().strftime('%Y-%m-%d %H:%M')
     d['segundos'] = time.time() - inicio
+    log('  triagem: conferindo os alertas na gravação e no plano do export...')
+    try:
+        ctx = _contexto_triagem(r, info, d, ws, voz, falados, t_emendas)
+        d['triagem'] = triagem.marcar(d, ctx, log=log)
+    except Exception as erro:  # a triagem é uma ajuda: nunca derruba a auditoria
+        log(f'  triagem: não foi possível conferir os alertas ({erro}); todos ficam para revisão')
+        d['triagem'] = triagem.degradar(d, motivo=f'triagem não rodou ({erro})')
     destino = out / f"{r['nome']}-auditoria.md"
     destino.write_text(relatorio.montar(d), encoding='utf-8')
+    itens = out / f"{r['nome']}-auditoria.json"
+    itens.write_text(json.dumps(triagem.itens_para_json(d, dict(
+        versao=1, nome=r['nome'], job_id=r['job_id'], export_id=r.get('export_id'),
+        revisao=r.get('revisao'), video=str(r['video']), duracao=r['duracao'],
+        offset=r['offset'], transcritor=d.get('transcritor'), gerado_em=d['gerado_em'],
+    )), ensure_ascii=False, indent=2), encoding='utf-8')
     log(f'relatório: {destino}')
     return destino
