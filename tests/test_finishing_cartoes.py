@@ -148,3 +148,18 @@ def test_rotulo_tira_muleta_do_fim():
     from video_editor.finishing.cartoes import extrair_numero_e_rotulo
     achado = extrair_numero_e_rotulo('No Brasil 63% de quem usa app de namoro, sabe?')
     assert not achado['rotulo'].endswith('sabe')
+
+
+def test_dinheiro_sem_fonte_e_pergunta_vao_para_revisao():
+    from video_editor.finishing import cartoes
+    piada = 'Então todas as pessoas do planeta vivendo com 600 reais, irmão.'
+    ok, motivo = cartoes.rotulo_confiavel(cartoes.extrair_numero_e_rotulo(piada), piada)
+    assert not ok and 'dinheiro' in motivo
+    pergunta = 'Fica esse mil reais todo mês na sua conta?'
+    ok, motivo = cartoes.rotulo_confiavel(dict(numero='mil reais', rotulo='todo mês na sua conta',
+                                               tipo='dinheiro'), pergunta)
+    assert not ok and 'pergunta' in motivo
+    fato = 'Para 2026, o governador propôs 3.650 dólares, usando a conta antiga da lei.'
+    achado = cartoes.extrair_numero_e_rotulo(fato)
+    assert achado['tipo'] == 'dinheiro'
+    assert cartoes.rotulo_confiavel(achado, fato)[1] != 'valor em dinheiro sem dizer de onde vem (pode ser piada ou hipótese)'

@@ -36,8 +36,15 @@ _ESCALA_RE = re.compile(
 _FILLERS = {
     'e', 'é', 'eh', 'ah', 'hã', 'hum', 'né', 'mas', 'entao', 'então', 'ai', 'aí',
     'tipo', 'assim', 'bom', 'olha', 'enfim', 'inclusive', 'alias', 'aliás',
-    'sabe', 'mano', 'tá', 'ta', 'beleza', 'certo',
+    'sabe', 'mano', 'tá', 'ta', 'beleza', 'certo', 'irmão', 'irmao', 'cara', 'velho', 'mermão',
 }
+
+# A money amount said on its own is often a joke or a hypothetical ("todo mundo vivendo com 600
+# reais"); it only goes in alone when the sentence says where it comes from.
+_FONTE_DINHEIRO_RE = re.compile(
+    r'\b(prop[oô]s|proposta|lei|governo|governador|prefeitura|pesquisa|segundo|dados|relat[oó]rio|'
+    r'estudo|or[cç]amento|imposto|sal[aá]rio|pib|custou|custa|pagou|paga|aprovou|anunciou|fundo)\b',
+    re.IGNORECASE)
 # Comparatives and intensifiers say nothing about WHAT the number counts.
 _VAGAS = {'mais', 'menos', 'muito', 'muita', 'muitos', 'muitas', 'pouco', 'bem', 'tao', 'tão'}
 _INICIO_FRACO = {'de', 'da', 'do', 'das', 'dos', 'e', 'ou', 'que', 'em', 'na', 'no', 'nas', 'nos'}
@@ -134,6 +141,10 @@ def rotulo_confiavel(achado, frase):
     of the clause, or too few content words to say what the number is.
     """
     rotulo = str(achado.get('rotulo') or '')
+    if str(frase or '').rstrip().endswith('?'):
+        return False, 'a frase é uma pergunta, não um dado'
+    if achado.get('tipo') == 'dinheiro' and not _FONTE_DINHEIRO_RE.search(str(frase or '')):
+        return False, 'valor em dinheiro sem dizer de onde vem (pode ser piada ou hipótese)'
     if _NUM_TOKEN_RE.search(rotulo):
         return False, 'o rótulo tem outro número'
     if len(_numeros_fortes(frase)) > 1:
