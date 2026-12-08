@@ -128,3 +128,23 @@ def test_spec_aceita_fontes_roteiro(tmp_path):
     }), encoding='utf-8')
     spec = load_spec(spec_path)
     assert spec.caminho_fontes_roteiro(spec.videos[0]) == (tmp_path / 'fontes.json').resolve()
+
+
+def test_rotulo_duvidoso_vai_para_revisao():
+    from video_editor.finishing.cartoes import extrair_numero_e_rotulo, rotulo_confiavel
+    casos = {
+        'Uma pesquisa mostrou que 82% dizem se sentir sozinhos.': True,
+        'E 59% admitiram que culpar a tecnologia pega melhor do que admitir problema de dinheiro.': False,
+        'A cada 91% conta 94% do total.': False,
+        'o produto ficou 5% mais cara': False,
+    }
+    for frase, esperado in casos.items():
+        achado = extrair_numero_e_rotulo(frase)
+        assert achado is not None, frase
+        assert rotulo_confiavel(achado, frase)[0] is esperado, frase
+
+
+def test_rotulo_tira_muleta_do_fim():
+    from video_editor.finishing.cartoes import extrair_numero_e_rotulo
+    achado = extrair_numero_e_rotulo('No Brasil 63% de quem usa app de namoro, sabe?')
+    assert not achado['rotulo'].endswith('sabe')

@@ -36,7 +36,10 @@ _ESCALA_RE = re.compile(
 _FILLERS = {
     'e', 'é', 'eh', 'ah', 'hã', 'hum', 'né', 'mas', 'entao', 'então', 'ai', 'aí',
     'tipo', 'assim', 'bom', 'olha', 'enfim', 'inclusive', 'alias', 'aliás',
+    'sabe', 'mano', 'tá', 'ta', 'beleza', 'certo',
 }
+# Comparatives and intensifiers say nothing about WHAT the number counts.
+_VAGAS = {'mais', 'menos', 'muito', 'muita', 'muitos', 'muitas', 'pouco', 'bem', 'tao', 'tão'}
 _INICIO_FRACO = {'de', 'da', 'do', 'das', 'dos', 'e', 'ou', 'que', 'em', 'na', 'no', 'nas', 'nos'}
 _FIM_FRACO = {
     'de', 'da', 'do', 'das', 'dos', 'em', 'na', 'no', 'nas', 'nos', 'com',
@@ -94,7 +97,7 @@ def _montar_rotulo(antes, depois):
         while len(escolhidas) >= 3 and _norm(escolhidas[0]) in _INICIO_FRACO:
             escolhidas.pop(0)
 
-    while len(escolhidas) >= 2 and _norm(escolhidas[-1]) in _FIM_FRACO:
+    while len(escolhidas) >= 2 and (_norm(escolhidas[-1]) in _FIM_FRACO or _norm(escolhidas[-1]) in _FILLERS):
         escolhidas.pop()
 
     if not escolhidas:
@@ -106,6 +109,49 @@ def _montar_rotulo(antes, depois):
     if not conteudo:
         return ''
     return ' '.join(escolhidas[:MAX_PALAVRAS_ROTULO])
+
+
+_NUM_TOKEN_RE = re.compile(r'\d')
+_FIM_ORACAO_RE = re.compile(r'[.;!?]|,\s')
+
+
+def _numeros_fortes(frase):
+    texto = str(frase or '')
+    achados = [m.span() for rx in (_PCT_RE, _MOEDA_PRE_RE, _MOEDA_POS_RE) for m in rx.finditer(texto)]
+    achados += [m.span() for m in _ESCALA_RE.finditer(texto) if _norm(m.group(3)) not in _NAO_UNIDADE]
+    distintos = []
+    for ini, fim in sorted(achados):
+        if not distintos or ini >= distintos[-1][1]:
+            distintos.append((ini, fim))
+    return distintos
+
+
+def rotulo_confiavel(achado, frase):
+    """(True, '') when the card can go in on its own; (False, motivo) sends it to review.
+
+    A data card states a fact on screen, so a doubtful label must never go in alone: another
+    number in the label or in the sentence (which number is which?), a label cut in the middle
+    of the clause, or too few content words to say what the number is.
+    """
+    rotulo = str(achado.get('rotulo') or '')
+    if _NUM_TOKEN_RE.search(rotulo):
+        return False, 'o rótulo tem outro número'
+    if len(_numeros_fortes(frase)) > 1:
+        return False, 'a frase tem mais de um número'
+    conteudo = [p for p in rotulo.split() if len(_norm(p)) >= 3 and _norm(p) not in _FILLERS
+                and _norm(p) not in _FIM_FRACO and _norm(p) not in _VAGAS]
+    if len(conteudo) < 2:
+        return False, 'rótulo curto demais para explicar o número'
+    texto = str(frase or '')
+    ultima = rotulo.split()[-1]
+    pos = texto.rfind(ultima)
+    if pos >= 0:
+        resto = texto[pos + len(ultima):]
+        corte = _FIM_ORACAO_RE.search(resto)
+        sobra = resto[:corte.start()] if corte else resto
+        if len(_palavras_uteis(sobra)) > 1:
+            return False, 'o rótulo corta a frase no meio'
+    return True, ''
 
 
 def extrair_numero_e_rotulo(frase):
@@ -393,6 +439,9 @@ def extrair_cartoes(
             continue
 
         fonte = casar_fonte(achado['numero'], texto, fontes)
+        confiavel, motivo_revisao = rotulo_confiavel(achado, texto)
+        if fonte:
+            confiavel, motivo_revisao = True, ''
         arquivo = ''
         if out_dir is not None:
             slug = re.sub(r'[^a-z0-9]+', '-', _norm(achado['numero'])).strip('-') or 'dado'
@@ -424,8 +473,10 @@ def extrair_cartoes(
             cartao_dado=True,
             term=achado['numero'],
             frase=texto,
-            nota=1.0,
-            score=1.0,
+            nota=1.0 if confiavel else 0.5,
+            score=1.0 if confiavel else 0.5,
+            needs_confirmation=not confiavel,
+            motivo_revisao=motivo_revisao,
             license='',
             credit=credito,
             auto=False,
