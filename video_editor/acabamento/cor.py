@@ -213,7 +213,9 @@ def calcular_correcao(medicoes):
         rr = gg = bb = 1.0
     else:
         rr = 1.0 + _TEMP_AMORTECIMENTO * ((cinza / max(1.0, r_bg)) - 1.0)
-        gg = 1.0 + _TEMP_AMORTECIMENTO * ((cinza / max(1.0, g_bg)) - 1.0)
+        # Only the warm/cool axis (red x blue) moves. Pushing green to fix a pinkish wall
+        # makes skin look sick on camera, so the magenta/green axis is left as recorded.
+        gg = 1.0
         bb = 1.0 + _TEMP_AMORTECIMENTO * ((cinza / max(1.0, b_bg)) - 1.0)
         if max(abs(rr - 1.0), abs(gg - 1.0), abs(bb - 1.0)) < _TEMP_ZONA_MORTA:
             rr = gg = bb = 1.0

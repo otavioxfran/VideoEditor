@@ -286,3 +286,12 @@ def test_acabamento_cor_auto_e_previa_ab(tmp_path, monkeypatch):
     tela_depois = _rgb_em(final, 3.0)
     # Na cena tela, as cores permanecem preservadas (diferença apenas de codec/conversão).
     assert float(np.max(np.abs(tela_depois - tela_antes))) < 6.0
+
+
+def test_nunca_mexe_no_verde():
+    from video_editor.acabamento import cor
+    med = dict(bg_rgb=(200.0, 170.0, 185.0), luma_geral=130.0, p95_luma=220.0, luma_rosto=None,
+               pele_rgb=None, sat=40.0, face_box=None)
+    c = cor.calcular_correcao([med] * 5)
+    assert c['gg'] == 1.0
+    assert c['rr'] < 1.0
