@@ -127,12 +127,33 @@ def _primeiro_numero(valor):
 
 
 def _alertas_auditoria(estado):
-    """Lista `(tipo, quantidade)` dos alertas; None se a auditoria não concluiu."""
+    """Lista `(tipo, quantidade)` dos alertas; None se a auditoria não concluiu.
+
+    Com o resultado da triagem (`<nome>-auditoria.json`), conta só os itens `a revisar`
+    (confirmados + incertos). Sem o arquivo (auditoria antiga), usa as contagens do relatório.
+    """
     if not estado:
         return None
     registro = (estado.get('etapas') or {}).get('auditar') or {}
     if registro.get('status') != 'ok':
         return None
+    itens_json = (registro.get('artefatos') or {}).get('itens_json')
+    if not itens_json:
+        relatorio = (registro.get('artefatos') or {}).get('relatorio')
+        if relatorio:
+            itens_json = str(Path(relatorio).with_suffix('.json'))
+    if itens_json and Path(itens_json).is_file():
+        try:
+            dado = json.loads(Path(itens_json).read_text(encoding='utf-8-sig'))
+        except (OSError, ValueError):
+            dado = None
+        if isinstance(dado, dict) and isinstance(dado.get('resumo'), list):
+            alertas = []
+            for linha in dado['resumo']:
+                numero = _primeiro_numero(linha.get('a_revisar'))
+                if numero:
+                    alertas.append((str(linha.get('item') or '?'), numero))
+            return alertas
     contagens = (
         (registro.get('resultado') or {}).get('contagens')
         or (registro.get('artefatos') or {}).get('contagens')

@@ -515,7 +515,7 @@ def ler_contagens(relatorio):
         celulas = [celula.strip() for celula in linha.strip().strip('|').split('|')]
         if len(celulas) < 2 or set(celulas[0]) <= {'-', ' '}:
             continue
-        if celulas[0] == 'Item' and celulas[1] == 'Qtd':
+        if celulas[0] == 'Item':
             continue
         contagens[celulas[0]] = celulas[1]
     return contagens

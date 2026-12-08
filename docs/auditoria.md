@@ -21,7 +21,7 @@ Opções:
 | `--tiras` | Grava também a tira com os 6 quadros antes e os 6 depois de cada emenda |
 | `--video`, `--job` | Informam o vídeo ou o job à mão |
 
-Saída: `<nome>-auditoria.md`, mais dois caches que a próxima rodada reaproveita se o vídeo não mudar: `<nome>-fala.json` (a transcrição do final) e `<nome>-ocr*.tsv` (o OCR).
+Saída: `<nome>-auditoria.md`, `<nome>-auditoria.json` (a triagem item a item) e mais dois caches que a próxima rodada reaproveita se o vídeo não mudar: `<nome>-fala.json` (a transcrição do final) e `<nome>-ocr*.tsv` (o OCR).
 
 ## O que o relatório traz
 
@@ -31,6 +31,43 @@ Saída: `<nome>-auditoria.md`, mais dois caches que a próxima rodada reaproveit
 4. **Números fala × tela**: um número que entra na tela (OCR) e um número falado perto dele que são parecidos mas diferentes, como 82% no card e "setenta e dois" na fala.
 5. **Texto espelhado**: nos segundos com a webcam em tela cheia, o quadro é virado e passa de novo pelo OCR. Se só a versão virada lê palavras reais, há texto espelhado na tela.
 6. **Fala removida ≥ 1 s**: cortes com pelo menos 3 palavras da transcrição de referência, para conferir se alguma piada boa ficou de fora.
+
+## Triagem automática (só o real vai para revisão)
+
+Antes de montar o relatório, cada alerta passa por uma triagem que tenta explicá-lo. O item ganha
+`status` (`confirmado`, `descartado` ou `incerto`) e um `motivo` curto. O resumo mostra, por
+categoria, quantos ficaram **a revisar** (confirmados + incertos) e quantos foram **descartados**;
+os descartados ficam recolhidos no fim de cada seção, com o motivo. O `<nome>-auditoria.json`
+guarda todos os itens com `status` e `motivo` (é o que a prévia futura vai ler). A publicação conta
+só os `a revisar`; uma auditoria antiga, sem o `.json`, continua contando como antes.
+
+A triagem lê a gravação original — `jobs/<id>/editorial/verbatim.json` (literal, quando existe) ou
+`transcript.json` (referência) — e o plano de enquadramento do export. Sem os dois, nada é
+descartado e os itens ficam todos `incerto`, com aviso no log; a auditoria nunca quebra por causa
+disso.
+
+Regras gerais (nenhuma frase, tempo ou id de vídeo fica no código):
+
+- **Repetição de palavra ou frase**: leva as duas ocorrências do final para o tempo da gravação.
+  Se a gravação tem a sequência em um ponto só e não há emenda entre elas, é artefato do
+  transcritor → `descartado`. Se há emenda entre as duas, a emenda juntou duas tentativas →
+  `confirmado`. Se a gravação também repete, a repetição sobrou no final → `confirmado`.
+- **Lista dita de propósito**: o mesmo começo com a palavra final diferente em cada ocorrência
+  (duas ou mais) → `descartado`.
+- **Ênfase (anadiplose)**: a primeira ocorrência fecha a frase e a segunda abre a seguinte, sem
+  palavra cortada nem muleta entre elas → `descartado`.
+- **Pulo de rosto**: o plano de enquadramento do export diz se a emenda troca 100%/110%; quando o
+  plano não cobre a emenda, a altura do rosto é medida nos quadros antes e depois (YuNet). Uma
+  razão perto da escala do punch-in (padrão 1,10 ± 0,04) é troca planejada → `descartado`.
+- **Voz sem palavra**: se a gravação tem palavra cobrindo o trecho, o transcritor do final só a
+  engoliu → `descartado`.
+- **Número da tela × falado**: se o número da tela também aparece falado na janela de comparação,
+  está tudo certo → `descartado`.
+- **Emenda que “corta palavra”**: se o corte cai num silêncio da gravação, ou se nenhuma palavra
+  saiu partida no final, → `descartado`; se o final tem a palavra cortada (marcada com `-` pelo
+  transcritor literal), → `confirmado`.
+
+O que nenhuma regra decide fica `incerto` e vai para a revisão junto com os confirmados.
 
 Checagem de fatos e risco jurídico ou de plataforma continuam manuais.
 
