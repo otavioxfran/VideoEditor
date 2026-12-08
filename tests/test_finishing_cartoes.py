@@ -163,3 +163,13 @@ def test_dinheiro_sem_fonte_e_pergunta_vao_para_revisao():
     achado = cartoes.extrair_numero_e_rotulo(fato)
     assert achado['tipo'] == 'dinheiro'
     assert cartoes.rotulo_confiavel(achado, fato)[1] != 'valor em dinheiro sem dizer de onde vem (pode ser piada ou hipótese)'
+
+
+def test_ne_no_fim_nao_e_pergunta_e_sobra_de_mais_vai_para_revisao():
+    from video_editor.finishing import cartoes
+    assert not cartoes._e_pergunta('79% já começaram um relacionamento online, né?')
+    assert cartoes._e_pergunta('Fica esse mil reais todo mês na sua conta?')
+    ok, motivo = cartoes.rotulo_confiavel(
+        dict(numero='8 mil', rotulo='pesquisa do Instituto Z mais jovens', tipo='escala'),
+        'Uma pesquisa do Instituto Z mais 8 mil jovens.')
+    assert not ok and 'sobra' in motivo

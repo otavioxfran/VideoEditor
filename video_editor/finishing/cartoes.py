@@ -133,6 +133,17 @@ def _numeros_fortes(frase):
     return distintos
 
 
+# "82% já namoraram online, né?" states a fact; only a real question is not data.
+_TAG_FINAL_RE = re.compile(r'[,\s]*\b(n[eé]|certo|sabe|tá|ta|viu|beleza)\s*\?\s*$', re.IGNORECASE)
+# "mais de 8 mil jovens" sometimes leaves a dangling "mais" in the stitched label.
+_SOBRA_COMPARACAO = {'mais', 'menos', 'cerca', 'quase'}
+
+
+def _e_pergunta(frase):
+    texto = _TAG_FINAL_RE.sub('.', str(frase or '').rstrip())
+    return texto.endswith('?')
+
+
 def rotulo_confiavel(achado, frase):
     """(True, '') when the card can go in on its own; (False, motivo) sends it to review.
 
@@ -141,8 +152,10 @@ def rotulo_confiavel(achado, frase):
     of the clause, or too few content words to say what the number is.
     """
     rotulo = str(achado.get('rotulo') or '')
-    if str(frase or '').rstrip().endswith('?'):
+    if _e_pergunta(frase):
         return False, 'a frase é uma pergunta, não um dado'
+    if any(_norm(p) in _SOBRA_COMPARACAO for p in rotulo.split()):
+        return False, "o rótulo ficou com sobra de 'mais de'/'cerca de'"
     if achado.get('tipo') == 'dinheiro' and not _FONTE_DINHEIRO_RE.search(str(frase or '')):
         return False, 'valor em dinheiro sem dizer de onde vem (pode ser piada ou hipótese)'
     if _NUM_TOKEN_RE.search(rotulo):
