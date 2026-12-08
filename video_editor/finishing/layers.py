@@ -174,3 +174,13 @@ def save_layer(overlay, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     build_layer(overlay).save(path)
     return path
+
+
+def build_text_layer(item, t_local=None, duration=None, size=(W, H)):
+    from video_editor.finishing import texto
+    return texto.build_text_layer(item, t_local=t_local, duracao=duration, tamanho=size)
+
+
+def save_text_layer(item, path, t_local=None, duration=None, size=(W, H)):
+    from video_editor.finishing import texto
+    return texto.salvar_camada_texto(item, path, t_local=t_local, duracao=duration, tamanho=size)

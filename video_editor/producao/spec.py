@@ -92,6 +92,7 @@ class VideoProducao(BaseModel):
     imagens_biblioteca_web: bool = False
     imagens_som: str = 'auto'
     sons: SonsConfig | None = None
+    texto_animado: str = 'nao'
     fontes_roteiro: str | None = None
 
     @field_validator('nome')
@@ -156,6 +157,16 @@ class VideoProducao(BaseModel):
             valor = 'nenhum'
         if valor not in ('auto', 'nenhum'):
             raise ValueError('use "auto" ou "nenhum"')
+        return valor
+
+    @field_validator('texto_animado')
+    @classmethod
+    def _texto_animado(cls, value):
+        valor = value.strip().lower()
+        if valor == 'não':
+            valor = 'nao'
+        if valor not in ('auto', 'nao'):
+            raise ValueError('use "auto" ou "nao"')
         return valor
 
     @field_validator('gancho', 'desespelhar')

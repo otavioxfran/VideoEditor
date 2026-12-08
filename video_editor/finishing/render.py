@@ -250,14 +250,32 @@ def render(base, plan, output, work_dir=None, encoder=None, master_audio=None, p
             frames = round(right * fps) - round(left * fps)
             if frames <= 0:
                 continue
+            static_items = [item for item in value if item['kind'] in ('overlay', 'banner')]
+            text_items = [item['text_item'] for item in value if item['kind'] == 'text']
             layer_files = [
-                files[('overlay', item['index'])]
-                if item['kind'] == 'overlay'
-                else files[('banner', item['index'])]
-                for item in value
+                files[(item['kind'], item['index'])]
+                for item in static_items
             ]
             part = work / f'part_{index:03d}.mp4'
-            if layer_files:
+            if text_items:
+                from video_editor.finishing import texto as texto_module
+                static_bg = _composite(layer_files, size) if layer_files else None
+                seq_dir = work / f'part_{index:03d}_seq'
+                texto_module.gerar_sequencia_frames(
+                    text_items, left, frames, fps, seq_dir, static_bg=static_bg, tamanho=size,
+                )
+
+                def build(args):
+                    return [
+                        media.binary('ffmpeg'), '-nostdin', '-y', '-v', 'error',
+                        '-ss', f'{left:.6f}', '-i', str(base),
+                        '-framerate', str(fps), '-i', str(seq_dir / 'frame_%06d.png'),
+                        '-filter_complex',
+                        '[0:v][1:v]overlay=0:0:shortest=1,format=yuv420p[v]',
+                        '-map', '[v]', '-frames:v', str(frames), '-an', *args,
+                        '-pix_fmt', 'yuv420p', '-r', str(fps), str(part),
+                    ]
+            elif layer_files:
                 merged = work / f'part_{index:03d}.png'
                 _composite(layer_files, size).save(merged)
 

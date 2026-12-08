@@ -198,7 +198,7 @@ def _motivo_ainda_vale(ctx, video, motivo):
     if motivo.startswith('job informado'):
         return bool(video.job)
     if motivo.startswith('imagens: nao'):
-        return video.imagens == 'nao'
+        return video.imagens == 'nao' and getattr(video, 'texto_animado', 'nao') == 'nao'
     return True
 
 
@@ -224,7 +224,7 @@ def _pular_por_regra(ctx, video, nome):
         return 'job informado no SPEC'
     if nome == 'tropecos' and ctx.sem_tropecos:
         return 'sem-tropecos (--sem-tropecos)'
-    if nome == 'imagens' and video.imagens == 'nao':
+    if nome == 'imagens' and video.imagens == 'nao' and getattr(video, 'texto_animado', 'nao') == 'nao':
         return 'imagens: nao no SPEC'
     return None
 
@@ -804,14 +804,25 @@ def _gerar_folha_contato_imagens(itens, destino):
     return destino
 
 
+def _carregar_scenes(ctx, job_id):
+    caminho = Path(ctx.jobs_dir) / str(job_id) / 'visual' / 'scenes.json'
+    if not caminho.is_file():
+        return None
+    try:
+        return json.loads(caminho.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+
+
 def acao_imagens(ctx, video, estado):
     from video_editor.auditoria import resolver as auditoria_resolver
-    from video_editor.finishing import cartoes, models, render, sound, suggest
+    from video_editor.finishing import cartoes, models, render, sound, suggest, texto as texto_module
 
-    if video.imagens == 'nao':
+    texto_ativo = getattr(video, 'texto_animado', 'nao') == 'auto'
+    if video.imagens == 'nao' and not texto_ativo:
         return dict(
             motivo='imagens: nao no SPEC',
-            resultado=dict(aplicadas=0, imagens=[]),
+            resultado=dict(aplicadas=0, imagens=[], textos=[], textos_aplicados=0),
         )
     som_ativo = getattr(video, 'imagens_som', 'auto') != 'nenhum'
 
@@ -847,123 +858,132 @@ def acao_imagens(ctx, video, estado):
     )
     min_start = _inicio_minimo_imagens(ctx, video)
 
-    document = suggest.suggest(
-        ctx.jobs, str(job_id), export_id=export_id,
-        expand_library=bool(video.imagens_biblioteca_web),
-    )
-    warning = str(document.get('warning') or '')
-    biblioteca_expandida = bool(video.imagens_biblioteca_web) and (
-        'nova(s) na biblioteca' in warning or bool(document.get('downloaded'))
-    )
-
     ctx_rel = _carregar_contexto_relevancia(ctx, job_id, suggest)
-    fontes_path = _caminho_fontes_roteiro(ctx, video)
-    fontes = cartoes.carregar_fontes(fontes_path)
-    cartoes_dir = ctx.out / f'{video.nome}-cartoes'
-    cartoes_itens = cartoes.extrair_cartoes(
-        ctx_rel['transcript'],
-        timeline=info_final.get('timeline'),
-        fontes=fontes,
-        out_dir=cartoes_dir if ctx_rel['transcript'].get('segments') else None,
-        webcam_rect=ctx_rel['webcam_rect'],
-        min_start=0.0,
-    )
-    if cartoes_dir.is_dir() and not any(cartoes_dir.iterdir()):
-        shutil.rmtree(cartoes_dir, ignore_errors=True)
-
-    avaliados = _avaliar_itens_relevancia(
-        document.get('items') or [], ctx_rel, suggest
-    )
-    todos_itens = avaliados + cartoes_itens
-
     plano_destino = ctx.out / f'{video.nome}-imagens.json'
     folha_destino = ctx.out / f'{video.nome}-imagens.jpg'
 
-    if video.imagens == 'revisar':
-        items = document.get('items') or []
-        if (items or cartoes_itens) and not suggest.has_review_decisions(document):
-            revisar_reg = [
-                _entrada_imagem(it, offset, dur_final, suggest_module=suggest)
-                for it in todos_itens if it.get('kind') in ('overlay', 'cover', 'banner')
-            ]
-            if revisar_reg:
-                plano_destino.write_text(
-                    json.dumps(
-                        dict(overlays=[], banners=[], cards=[],
-                             sound=dict(effects=som_ativo, music='none'),
-                             aplicadas=[], para_revisar=revisar_reg, descartadas=[]),
-                        ensure_ascii=False, indent=2,
-                    ),
-                    encoding='utf-8',
-                )
-                _gerar_folha_contato_imagens(revisar_reg, folha_destino)
-            return dict(
-                status='pendente',
-                motivo=f'aprovar imagens no painel (job {job_id})',
-                resultado=dict(
-                    pendente=True,
-                    job=str(job_id),
-                    sugestoes=len(items) + len(cartoes_itens),
-                    biblioteca_expandida=biblioteca_expandida,
-                    aviso_biblioteca=warning if biblioteca_expandida else None,
-                ),
-                artefatos=dict(
-                    sugestoes=str(
-                        ctx.jobs.path(str(job_id), 'finishing/suggestions.json')
-                    ),
-                ),
-            )
-        doc_rev = dict(document, items=avaliados)
-        escolhidas = suggest.select_review_suggestions(doc_rev, min_start=min_start)
-        escolhidas_ids = {id(it) for it in escolhidas}
-        para_revisar = [
-            _entrada_imagem(it, offset, dur_final, 'aguardando revisão humana', suggest)
-            for it in todos_itens
-            if id(it) not in escolhidas_ids and it.get('status') == 'pending'
-            and it.get('kind') in ('overlay', 'cover', 'banner')
-        ]
-        descartadas = [
-            _entrada_imagem(it, offset, dur_final, 'rejeitada ou fora da janela permitida', suggest)
-            for it in todos_itens
-            if id(it) not in escolhidas_ids and it.get('status') != 'pending'
-            and it.get('kind') in ('overlay', 'cover', 'banner')
-        ]
-    else:
-        doc_auto = dict(document, items=todos_itens)
-        escolhidas = suggest.select_auto_suggestions(doc_auto, min_start=min_start)
-        escolhidas_ids = {id(it) for it in escolhidas}
+    if video.imagens == 'nao':
+        document = dict(items=[])
+        warning = ''
+        biblioteca_expandida = False
+        escolhidas = []
         para_revisar, descartadas = [], []
-        for it in todos_itens:
-            if id(it) in escolhidas_ids:
-                continue
-            if it.get('kind') == 'card':
-                continue
-            if it.get('kind') == 'banner' or it.get('needs_text'):
-                para_revisar.append(_entrada_imagem(it, offset, dur_final, 'precisa de revisão de texto', suggest))
-                continue
-            evidence = it.get('evidence') or {}
-            if evidence.get('reference') and not (it.get('asset_id') or evidence.get('asset_id')):
-                para_revisar.append(_entrada_imagem(it, offset, dur_final, it.get('reason') or 'tela indevida', suggest))
-                continue
-            if it.get('status') == 'rejected':
-                descartadas.append(_entrada_imagem(it, offset, dur_final, 'rejeitada na biblioteca', suggest))
-            elif it.get('needs_confirmation') or it.get('eh_pessoa'):
-                para_revisar.append(_entrada_imagem(
-                    it, offset, dur_final,
-                    it.get('relevancia_motivo') or 'pessoa sempre vai para revisão humana',
-                    suggest,
-                ))
-            elif it.get('auto') and it.get('relevancia_decisao') == 'revisar':
-                para_revisar.append(_entrada_imagem(
-                    it, offset, dur_final, it.get('relevancia_motivo'), suggest,
-                ))
-            elif it.get('auto') and it.get('relevancia_decisao') == 'descartada':
-                descartadas.append(_entrada_imagem(
-                    it, offset, dur_final, it.get('relevancia_motivo'), suggest,
-                ))
-            else:
-                motivo = _motivo_politica(it, escolhidas, min_start, suggest)
-                descartadas.append(_entrada_imagem(it, offset, dur_final, motivo, suggest))
+    else:
+        document = suggest.suggest(
+            ctx.jobs, str(job_id), export_id=export_id,
+            expand_library=bool(video.imagens_biblioteca_web),
+        )
+        warning = str(document.get('warning') or '')
+        biblioteca_expandida = bool(video.imagens_biblioteca_web) and (
+            'nova(s) na biblioteca' in warning or bool(document.get('downloaded'))
+        )
+
+        fontes_path = _caminho_fontes_roteiro(ctx, video)
+        fontes = cartoes.carregar_fontes(fontes_path)
+        cartoes_dir = ctx.out / f'{video.nome}-cartoes'
+        cartoes_itens = cartoes.extrair_cartoes(
+            ctx_rel['transcript'],
+            timeline=info_final.get('timeline'),
+            fontes=fontes,
+            out_dir=cartoes_dir if ctx_rel['transcript'].get('segments') else None,
+            webcam_rect=ctx_rel['webcam_rect'],
+            min_start=0.0,
+        )
+        if cartoes_dir.is_dir() and not any(cartoes_dir.iterdir()):
+            shutil.rmtree(cartoes_dir, ignore_errors=True)
+
+        avaliados = _avaliar_itens_relevancia(
+            document.get('items') or [], ctx_rel, suggest
+        )
+        todos_itens = avaliados + cartoes_itens
+
+
+        if video.imagens == 'revisar':
+            items = document.get('items') or []
+            if (items or cartoes_itens) and not suggest.has_review_decisions(document):
+                revisar_reg = [
+                    _entrada_imagem(it, offset, dur_final, suggest_module=suggest)
+                    for it in todos_itens if it.get('kind') in ('overlay', 'cover', 'banner')
+                ]
+                if revisar_reg:
+                    plano_destino.write_text(
+                        json.dumps(
+                            dict(overlays=[], banners=[], cards=[],
+                                 sound=dict(effects=som_ativo, music='none'),
+                                 aplicadas=[], para_revisar=revisar_reg, descartadas=[],
+                                 texts=[], textos=[]),
+                            ensure_ascii=False, indent=2,
+                        ),
+                        encoding='utf-8',
+                    )
+                    _gerar_folha_contato_imagens(revisar_reg, folha_destino)
+                return dict(
+                    status='pendente',
+                    motivo=f'aprovar imagens no painel (job {job_id})',
+                    resultado=dict(
+                        pendente=True,
+                        job=str(job_id),
+                        sugestoes=len(items) + len(cartoes_itens),
+                        biblioteca_expandida=biblioteca_expandida,
+                        aviso_biblioteca=warning if biblioteca_expandida else None,
+                    ),
+                    artefatos=dict(
+                        sugestoes=str(
+                            ctx.jobs.path(str(job_id), 'finishing/suggestions.json')
+                        ),
+                    ),
+                )
+            doc_rev = dict(document, items=avaliados)
+            escolhidas = suggest.select_review_suggestions(doc_rev, min_start=min_start)
+            escolhidas_ids = {id(it) for it in escolhidas}
+            para_revisar = [
+                _entrada_imagem(it, offset, dur_final, 'aguardando revisão humana', suggest)
+                for it in todos_itens
+                if id(it) not in escolhidas_ids and it.get('status') == 'pending'
+                and it.get('kind') in ('overlay', 'cover', 'banner')
+            ]
+            descartadas = [
+                _entrada_imagem(it, offset, dur_final, 'rejeitada ou fora da janela permitida', suggest)
+                for it in todos_itens
+                if id(it) not in escolhidas_ids and it.get('status') != 'pending'
+                and it.get('kind') in ('overlay', 'cover', 'banner')
+            ]
+        else:
+            doc_auto = dict(document, items=todos_itens)
+            escolhidas = suggest.select_auto_suggestions(doc_auto, min_start=min_start)
+            escolhidas_ids = {id(it) for it in escolhidas}
+            para_revisar, descartadas = [], []
+            for it in todos_itens:
+                if id(it) in escolhidas_ids:
+                    continue
+                if it.get('kind') == 'card':
+                    continue
+                if it.get('kind') == 'banner' or it.get('needs_text'):
+                    para_revisar.append(_entrada_imagem(it, offset, dur_final, 'precisa de revisão de texto', suggest))
+                    continue
+                evidence = it.get('evidence') or {}
+                if evidence.get('reference') and not (it.get('asset_id') or evidence.get('asset_id')):
+                    para_revisar.append(_entrada_imagem(it, offset, dur_final, it.get('reason') or 'tela indevida', suggest))
+                    continue
+                if it.get('status') == 'rejected':
+                    descartadas.append(_entrada_imagem(it, offset, dur_final, 'rejeitada na biblioteca', suggest))
+                elif it.get('needs_confirmation') or it.get('eh_pessoa'):
+                    para_revisar.append(_entrada_imagem(
+                        it, offset, dur_final,
+                        it.get('relevancia_motivo') or 'pessoa sempre vai para revisão humana',
+                        suggest,
+                    ))
+                elif it.get('auto') and it.get('relevancia_decisao') == 'revisar':
+                    para_revisar.append(_entrada_imagem(
+                        it, offset, dur_final, it.get('relevancia_motivo'), suggest,
+                    ))
+                elif it.get('auto') and it.get('relevancia_decisao') == 'descartada':
+                    descartadas.append(_entrada_imagem(
+                        it, offset, dur_final, it.get('relevancia_motivo'), suggest,
+                    ))
+                else:
+                    motivo = _motivo_politica(it, escolhidas, min_start, suggest)
+                    descartadas.append(_entrada_imagem(it, offset, dur_final, motivo, suggest))
 
     montado = suggest.build_production_plan(
         escolhidas,
@@ -973,6 +993,47 @@ def acao_imagens(ctx, video, estado):
     )
     plano = montado['plan']
     aplicadas = montado['aplicadas']
+
+    textos_aplicados = []
+    plano_texts = []
+    if texto_ativo:
+        scenes = _carregar_scenes(ctx, job_id)
+        textos_escolhidos = texto_module.escolher_textos(
+            transcript=ctx_rel['transcript'],
+            verbatim=ctx_rel['verbatim'],
+            timeline=info_final.get('timeline'),
+            camadas_existentes=escolhidas,
+            gancho=video.gancho,
+            min_start=min_start,
+        )
+        for item in textos_escolhidos:
+            t_ini = round(max(0.0, float(item['start']) + offset), 3)
+            t_fim = round(min(dur_final, float(item['end']) + offset), 3)
+            if t_fim <= t_ini:
+                continue
+            face_box = texto_module.caixa_rosto_da_cena(
+                scenes,
+                timeline=info_final.get('timeline'),
+                start=item['start'],
+                end=item['end'],
+            )
+            plano_texts.append(dict(
+                start=t_ini,
+                end=t_fim,
+                text=item['texto'],
+                webcam_rect=ctx_rel['webcam_rect'],
+                face_box=list(face_box) if face_box is not None else None,
+            ))
+            textos_aplicados.append(dict(
+                inicio=t_ini,
+                fim=t_fim,
+                tempo=suggest._clock(t_ini),
+                texto=item['texto'],
+                motivo=item['motivo'],
+                regra=item['regra'],
+            ))
+    plano['texts'] = plano_texts
+
     efeitos_info = {'efeitos': [], 'fora_orcamento': []}
     if som_ativo and (plano['overlays'] or plano['banners']):
         sons_cfg = (
@@ -993,11 +1054,12 @@ def acao_imagens(ctx, video, estado):
         aplicadas=aplicadas,
         para_revisar=para_revisar,
         descartadas=descartadas,
+        textos=textos_aplicados,
     )
 
     folha_gerada = _gerar_folha_contato_imagens(aplicadas + para_revisar, folha_destino)
 
-    if not plano['overlays'] and not plano['banners']:
+    if not plano['overlays'] and not plano['banners'] and not plano['texts']:
         artefatos_vazios = {}
         if para_revisar or descartadas:
             plano_destino.write_text(
@@ -1015,6 +1077,8 @@ def acao_imagens(ctx, video, estado):
                 aplicadas=0,
                 mensagem='nenhuma imagem',
                 imagens=[],
+                textos=[],
+                textos_aplicados=0,
                 para_revisar=len(para_revisar),
                 descartadas=len(descartadas),
                 offset_s=round(offset, 3),
@@ -1058,6 +1122,8 @@ def acao_imagens(ctx, video, estado):
         resultado=dict(
             aplicadas=len(aplicadas),
             imagens=aplicadas,
+            textos=textos_aplicados,
+            textos_aplicados=len(textos_aplicados),
             para_revisar=len(para_revisar),
             descartadas=len(descartadas),
             offset_s=round(offset, 3),

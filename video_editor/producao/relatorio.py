@@ -196,6 +196,26 @@ def montar(nome, estado):
             )
         linhas.append('')
 
+    textos_lista = imagens_res.get('textos') or []
+    if textos_lista:
+        linhas += ['## Textos animados', '']
+        linhas += _tabela(
+            ['Tempo', 'Texto', 'Motivo'],
+            [
+                [
+                    (
+                        f"{_mmss(item['inicio'])}–{_mmss(item['fim'])}"
+                        if 'inicio' in item and 'fim' in item
+                        else (item.get('tempo') or '—')
+                    ),
+                    item.get('texto') or '—',
+                    item.get('motivo') or '—',
+                ]
+                for item in textos_lista
+            ],
+        )
+        linhas.append('')
+
     linhas += ['## Alertas da auditoria', '']
     contagens = _contagens(estado)
     if contagens:

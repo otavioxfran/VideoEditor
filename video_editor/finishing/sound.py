@@ -483,6 +483,9 @@ def _resolved_events(plan, work_dir=None, sounds_dir=None):
                 event_t = layer_t
                 check_dur = 0.35
             raw.append((event_t, kind, item.sound_db, check_dur))
+    for item in getattr(plan, 'texts', ()) or ():
+        if item.sound and item.sound != 'none':
+            raw.append((models.map_time(item.start, cards), item.sound, None, 0.35))
 
     for card in cards:
         raw.append((models.card_start(card, cards), 'whoosh', None, 0.4))

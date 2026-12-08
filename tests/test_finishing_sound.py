@@ -68,7 +68,8 @@ def test_mix_adds_effects_and_ducked_music_without_touching_video(tmp_path):
     plan = _plan(tmp_path, dict(overlays=[_overlay(1, mode='badge'), _overlay(2.5, sound_name='boom')],
                                 sound=dict(effects=True, music='auto')))
     out = tmp_path / 'out.mp4'
-    result = sound.mix(video, out, plan, 4.0, tmp_path / 'work', seed='j', music_dir=music)
+    result = sound.mix(video, out, plan, 4.0, tmp_path / 'work', seed='j', music_dir=music,
+                       sounds_dir=tmp_path / 'sem-sons')  # isolate from the user's config/sounds.local
     assert result['effects'] == 2 and result['music'].endswith('faixa.wav')
     probe = json.loads(media.run([
         'ffprobe', '-v', 'error', '-show_streams', '-of', 'json', str(out),

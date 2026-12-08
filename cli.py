@@ -294,6 +294,20 @@ def main():
         '--jobs-dir', default=None,
         help='Pasta de jobs alternativa (somente leitura; vence JOBS_DIR)',
     )
+    texto_previa = sub.add_parser(
+        'texto-previa',
+        help='Gera PNG de prévia de estilo do texto animado com 3 amostras',
+    )
+    texto_previa.add_argument('--job', dest='job_id', default=None,
+                              help='ID do job em jobs/ para escolher 3 textos reais de amostra')
+    texto_previa.add_argument('--jobs-dir', default=None,
+                              help='Pasta de jobs alternativa (somente leitura; vence JOBS_DIR)')
+    texto_previa.add_argument('--out', default=None,
+                              help='Caminho do PNG de saída (padrão: texto-previa.png na pasta atual)')
+    texto_previa.add_argument('--texto', action='append', default=[],
+                              help='Texto de amostra (pode repetir até 3 vezes)')
+    texto_previa.add_argument('--fonte', default=None,
+                              help='Caminho ou nome da fonte em negrito')
     produzir = sub.add_parser(
         'produzir',
         help='Da gravação à entrega: processa, tropeços, exporta, acaba, coloca imagens, audita e gera thumbs',
@@ -362,6 +376,21 @@ def main():
         print(f'Resumo: {res["correcao"]["resumo"]}')
         print(f'Filtro: {res["correcao"]["filtro"] or "(nenhum)"}')
         print(f'Prévia: {res["arquivo"]}')
+        return
+    if args.command == 'texto-previa':
+        from video_editor.finishing import texto as texto_module
+        try:
+            res = texto_module.gerar_previa_estilo(
+                destino=args.out,
+                textos=args.texto or None,
+                job_id=args.job_id,
+                jobs_dir=args.jobs_dir,
+                font=args.fonte,
+            )
+        except (ValueError, FileNotFoundError, RuntimeError, OSError) as erro:
+            print(f'Erro: {erro}', file=sys.stderr)
+            sys.exit(1)
+        print(f'Prévia: {res["arquivo"]} ({res["tamanho"][0]}x{res["tamanho"][1]})')
         return
     if args.command == 'auditar':
         from video_editor.auditoria.resolver import AuditoriaErro

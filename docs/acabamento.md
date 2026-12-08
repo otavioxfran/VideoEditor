@@ -210,3 +210,37 @@ python cli.py cor-previa JOB_ID --segundos 3
 
 Por padrão, grava `<JOB_ID>-cor-previa.jpg` na pasta atual (use `--out` para
 outro caminho e `--jobs-dir` ou `JOBS_DIR` para apontar outra pasta de jobs).
+
+## Texto animado (estilo Dark Internet Essay)
+
+Para reforçar palavras-chave na fala em vídeos longos com câmera fixa (sem
+substituir a legenda SRT separada), o acabamento suporta textos curtos de 1 a 4
+palavras (`video_editor/finishing/texto.py`) renderizados na mesma etapa
+`imagens` da produção:
+
+- **Escolha automática**: lê preferencialmente `editorial/verbatim.json` (ou
+  `transcript.json`) projetado na timeline do export e busca candidatos por 4
+  regras:
+  1. número forte com unidade (normalizando números por extenso para algarismos,
+     como `"oitenta e dois por cento"` → `"82%"`);
+  2. palavra em destaque de frase curta exclamativa (`!`);
+  3. palavrão de punchline (lista configurável);
+  4. termo repetido como tema (3+ ocorrências de nome próprio ou substantivo raro).
+- **Política**: máximo 1 texto por minuto (configurável), nunca a menos de 10 s
+  de uma imagem ou card de dado e nunca no gancho / cartão de abertura.
+- **Visual e posição**: fonte do sistema em negrito (Arial Black / Impact,
+  configurável), branco em maiúsculas com contorno e sombra preta, centralizado
+  no terço inferior ou ao lado do rosto **sem cobrir o rosto nem a webcam**
+  (usa `visual/scenes.json` e `webcam_rect`). Entra com escala `0,85 → 1,0` em
+  `0,15 s` e sai com fade em `0,15 s`.
+- **Produção**: no SPEC do `produzir`, use `"texto_animado": "auto"` (padrão
+  `"nao"`). Os textos aplicados são gravados em `<nome>-imagens.json` e
+  listados na seção `## Textos animados` de `<nome>-producao.md` (tempo, texto
+  e motivo).
+
+Antes de ligar `"texto_animado": "auto"`, gere uma prévia de estilo com 3 textos
+de amostra:
+
+```bash
+python cli.py texto-previa --job JOB_ID --jobs-dir C:/Dev/video-editor/jobs --out texto-previa.png
+```

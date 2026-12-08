@@ -50,6 +50,18 @@ class Banner:
     sound_db: float | None = None
 
 
+@dataclass(frozen=True)
+class Text:
+    start: float
+    end: float
+    text: str
+    webcam_rect: tuple[float, float, float, float] | None = None
+    face_box: tuple[float, float, float, float] | None = None
+    font: str | None = None
+    font_size: int | None = None
+    sound: str | None = None
+
+
 @dataclass
 class Plan:
     overlays: list[Overlay] = field(default_factory=list)
@@ -58,6 +70,7 @@ class Plan:
     source: Path | None = None
     audio: dict | None = None
     sound: dict | None = None
+    texts: list[Text] = field(default_factory=list)
 
     def layers(self):
         items = [
@@ -69,6 +82,12 @@ class Plan:
             dict(kind='banner', index=index, start=item.start, end=item.end,
                  image=None, mode='banner', webcam_rect=None, banner=item)
             for index, item in enumerate(self.banners)
+        )
+        items.extend(
+            dict(kind='text', index=index, start=item.start, end=item.end,
+                 image=None, mode='text', webcam_rect=item.webcam_rect,
+                 face_box=item.face_box, text_item=item)
+            for index, item in enumerate(self.texts)
         )
         return sorted(items, key=lambda item: (item['start'], item['end']))
 
@@ -82,14 +101,14 @@ def _number(value, name):
     return value
 
 
-def _rect(value):
+def _rect(value, name='webcam_rect'):
     if value is None:
         return None
     if not isinstance(value, (list, tuple)) or len(value) != 4:
-        raise ValueError('webcam_rect precisa ser [x, y, w, h].')
-    values = tuple(_number(item, 'webcam_rect') for item in value)
+        raise ValueError(f'{name} precisa ser [x, y, w, h].')
+    values = tuple(_number(item, name) for item in value)
     if values[2] <= 0 or values[3] <= 0 or values[0] < 0 or values[1] < 0:
-        raise ValueError('webcam_rect inválido.')
+        raise ValueError(f'{name} inválido.')
     return values
 
 
@@ -152,8 +171,35 @@ def load_plan(path):
         b_sound_db = _number(item['sound_db'], 'banner.sound_db') if item.get('sound_db') is not None else None
         banners.append(Banner(start, end, str(item.get('first', '')), str(item.get('second', '')),
                               b_sound, b_revelacao, b_sound_db))
+    texts = []
+    for index, item in enumerate(data.get('texts') or []):
+        start = _number(item.get('start'), 'text.start')
+        end = _number(item.get('end'), 'text.end')
+        if start < 0 or end <= start:
+            raise ValueError(f'Texto {index}: intervalo inválido.')
+        text_val = str(item.get('text', '')).strip()
+        if not text_val:
+            raise ValueError(f'Texto {index}: text não pode ser vazio.')
+        sound_val = item.get('sound')
+        if sound_val is not None and sound_val not in SOUNDS:
+            raise ValueError(f'Texto {index}: som inválido {sound_val!r}.')
+        font_val = item.get('font')
+        if font_val is not None:
+            font_val = str(font_val).strip() or None
+        font_size = item.get('font_size')
+        if font_size is not None:
+            font_size = int(round(_number(font_size, 'text.font_size')))
+            if font_size <= 0:
+                raise ValueError(f'Texto {index}: font_size inválido.')
+        texts.append(Text(
+            start, end, text_val,
+            _rect(item.get('webcam_rect'), 'webcam_rect'),
+            _rect(item.get('face_box'), 'face_box'),
+            font_val, font_size, sound_val,
+        ))
     overlays.sort(key=lambda item: (item.start, item.end))
     banners.sort(key=lambda item: (item.start, item.end))
+    texts.sort(key=lambda item: (item.start, item.end))
     cards.sort(key=lambda item: item.at)
     for previous, current in zip(overlays, overlays[1:]):
         if current.start < previous.end:
@@ -161,6 +207,9 @@ def load_plan(path):
     for previous, current in zip(banners, banners[1:]):
         if current.start < previous.end:
             raise ValueError('Banners sobrepostos.')
+    for previous, current in zip(texts, texts[1:]):
+        if current.start < previous.end:
+            raise ValueError('Textos sobrepostos.')
     audio = data.get('audio')
     if audio is not None and not isinstance(audio, dict):
         raise ValueError('audio precisa ser um objeto JSON.')
@@ -177,7 +226,7 @@ def load_plan(path):
             raise ValueError(f'sound.events[{index}]: efeito inválido {item.get("kind")!r}.')
         if item.get('db') is not None:
             _number(item['db'], 'sound.events.db')
-    return Plan(overlays, cards, banners, source, audio, sound)
+    return Plan(overlays, cards, banners, source, audio, sound, texts)
 
 
 def map_time(seconds, cards):
