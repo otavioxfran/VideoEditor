@@ -53,6 +53,7 @@ def montar(d):
     nums = d.get('numeros') or []
     espelho = d.get('espelhado') or []
     removida = d.get('fala_removida') or []
+    gestos = d.get('gestos') or []
     L = [f"# Auditoria — {r['nome']}", '']
     L += [f"- Vídeo: `{r['video']}` ({ts(r['duracao'])})",
           f"- Job: `{r['job_id']}` · export `{r['export_id'] or '—'}` (revisão {r['revisao']})",
@@ -123,4 +124,17 @@ def montar(d):
           'Texto da transcrição de referência; o tempo é onde o corte fica no final.', '']
     L.append(_pulado(d, 'removida') or _com_triagem(removida, ['Final', 'Duração', 'Fonte', 'Fala cortada'],
              lambda x: [ts(x['t']), f"{x['dur']:.1f} s", f"{x['fonte'][0]}–{x['fonte'][1]}", x['texto']]))
+
+    L += ['## 7. Gestos', '',
+          'Sinais de rosto e gesto medidos na gravação a 4 qps e trazidos para o tempo do FINAL. '
+          'Gesto fora de cena câmera ou mais curto que o mínimo fica recolhido no fim da seção.', '']
+    pul = _pulado(d, 'gestos')
+    if pul:
+        L.append(pul)
+    else:
+        descartados = sum(1 for g in gestos if g.get('status') == triagem.DESCARTADO)
+        L.append(f'_{len(gestos)} trecho(s) com sinal; {len(gestos) - descartados} a revisar, '
+                 f'{descartados} descartado(s)._\n')
+        L.append(_com_triagem(gestos, ['Final', 'Tipo', 'Duração', 'Detalhe'],
+                 lambda g: [ts(g['t']), g['tipo'], f"{g['dur']:.2f} s", g.get('detalhe', '')]))
     return '\n'.join(L).rstrip() + '\n'
