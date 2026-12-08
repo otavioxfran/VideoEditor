@@ -29,25 +29,25 @@ def test_alternates_only_on_visible_cuts_and_holds_framing():
             dict(start=20, end=25),      # long dead air: zoom out
             dict(start=30, end=30.5)]    # removes speech: zoom in
     timeline = build_timeline(60, cuts, 30)
-    assert framing.plan(timeline, words, ON) == [1.0, 1.0, 1.0, 1.1, 1.0, 1.1]
+    assert framing.plan(timeline, words, ON)['scales'] == [1.0, 1.0, 1.0, 1.1, 1.0, 1.1]
 
 
 def test_disabled_or_single_keep_never_zooms():
     timeline = build_timeline(60, [dict(start=10, end=20)], 30)
-    assert framing.plan(timeline, _transcript(), dict(enabled=False, scale=1.1)) == [1.0, 1.0]
-    assert framing.plan(build_timeline(60, [], 30), _transcript(), ON) == [1.0]
+    assert framing.plan(timeline, _transcript(), dict(enabled=False, scale=1.1))['scales'] == [1.0, 1.0]
+    assert framing.plan(build_timeline(60, [], 30), _transcript(), ON)['scales'] == [1.0]
 
 
 def test_scene_aware_alternates_only_between_consecutive_camera_keeps():
     timeline = _timeline()
     scenes = _scenes('camera', 'camera', 'tela', 'camera', 'camera', 'camera')
-    assert framing.plan(timeline, _transcript(), AWARE, scenes) == [1.0, 1.1, 1.0, 1.0, 1.1, 1.0]
+    assert framing.plan(timeline, _transcript(), AWARE, scenes)['scales'] == [1.0, 1.1, 1.0, 1.0, 1.1, 1.0]
 
 
 def test_screen_keep_stays_unzoomed_and_missing_scenes_disable_zoom():
     timeline = _timeline()
-    assert framing.plan(timeline, _transcript(), AWARE, _scenes('tela' * 6)) == [1.0] * 6
-    assert framing.plan(timeline, _transcript(), AWARE, None) == [1.0] * 6
+    assert framing.plan(timeline, _transcript(), AWARE, _scenes('tela' * 6))['scales'] == [1.0] * 6
+    assert framing.plan(timeline, _transcript(), AWARE, None)['scales'] == [1.0] * 6
 
 
 def test_classify_uses_median_face_height_and_face_anchor():
@@ -73,7 +73,7 @@ def test_detection_failure_returns_no_scenes_and_no_zoom(monkeypatch):
     identity = dict(path='missing.mp4', size=1, mtime_ns=2)
     value = framing.scenes('missing.mp4', identity, _timeline(), None)
     assert value['state'] == 'failed' and value['scenes'] is None
-    assert framing.plan(_timeline(), _transcript(), AWARE, value['scenes']) == [1.0] * 6
+    assert framing.plan(_timeline(), _transcript(), AWARE, value['scenes'])['scales'] == [1.0] * 6
 
 
 def test_detection_cache_is_per_source(tmp_path, monkeypatch):
@@ -112,6 +112,8 @@ def test_settings_scene_aware_default_and_explicit_false():
     assert framing.settings(dict(punch_in=True, punch_in_scene_aware=False))['enabled'] is True
     assert framing.settings(dict(punch_in_scale=3))['scale'] == framing.MAX_SCALE
     assert framing.settings(dict(punch_in_scale=.5))['scale'] == 1.0
+    assert framing.settings(dict())['zoom_enfase'] is False
+    assert framing.settings(dict(zoom_enfase=True))['zoom_enfase'] is True
 
 
 def test_anchors_and_filter_center_on_face_and_clamp_to_edges():

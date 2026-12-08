@@ -424,6 +424,30 @@ def _revisao_do_export(item):
         return None
 
 
+def _zoom_do_export(item):
+    """Se o export já gravado saiu com o zoom de ênfase ligado."""
+    meta = item.get('meta') or {}
+    zoom = meta.get('zoom_enfase')
+    if isinstance(zoom, dict) and 'habilitado' in zoom:
+        return bool(zoom['habilitado'])
+    snapshot = Path(item['directory']) / 'snapshot.json'
+    try:
+        config = json.loads(snapshot.read_text(encoding='utf-8')).get('config') or {}
+    except (OSError, ValueError):
+        return False
+    return bool(config.get('zoom_enfase')) or bool(
+        (config.get('punch_in') or {}).get('zoom_enfase'))
+
+
+def _zoom_esperado(ctx, video):
+    if video.zoom_enfase:
+        return True
+    try:
+        return bool(ctx.exports().current_config().get('zoom_enfase'))
+    except Exception:  # leitura de perfil nunca deve impedir a reutilização
+        return False
+
+
 def acao_exportar(ctx, video, estado):
     from video_editor.acabamento.core import exports_completos
 
@@ -436,23 +460,30 @@ def acao_exportar(ctx, video, estado):
     jobs = ctx.jobs
     completos = exports_completos(jobs.directory(job_id))
     ultimo = completos[-1] if completos else None
-    if ultimo is not None and _revisao_do_export(ultimo) == revisao:
+    if (ultimo is not None and _revisao_do_export(ultimo) == revisao
+            and _zoom_do_export(ultimo) == _zoom_esperado(ctx, video)):
         destino = Path(ultimo['video'])
         render_id = ultimo['nome']
         reutilizado = True
+        meta = ultimo.get('meta') or {}
     else:
         exports = ctx.exports()
         with jobs.runtime_lock():
-            solicitado = exports.request(job_id, revisao, enqueue=False)
+            # O SPEC liga a ênfase só quando pedido; sem o campo, a configuração
+            # do export (perfil do canal) decide.
+            extra = dict(zoom_enfase=True) if video.zoom_enfase else None
+            solicitado = exports.request(job_id, revisao, enqueue=False, config=extra)
             render_id = solicitado['render_id']
-            exports.execute(job_id, render_id)
+            meta = exports.execute(job_id, render_id) or {}
         destino = jobs.path(job_id, f'exports/{render_id}/video.mp4')
         if not Path(destino).is_file():
             raise RuntimeError(f'export {render_id} terminou sem video.mp4')
         reutilizado = False
+    zoom = (meta or {}).get('zoom_enfase') or {}
     return dict(
         revisao=revisao,
-        resultado=dict(render_id=render_id, reutilizado=reutilizado),
+        resultado=dict(render_id=render_id, reutilizado=reutilizado,
+                       zoom_enfase=zoom),
         artefatos=dict(export=str(destino), render_id=render_id,
                        reutilizado=reutilizado),
     )

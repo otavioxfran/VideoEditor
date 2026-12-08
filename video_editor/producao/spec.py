@@ -38,6 +38,7 @@ class VideoProducao(BaseModel):
     capitulos: list[Capitulo] = Field(default_factory=list)
     whoosh: bool = True
     cor: str = 'nao'
+    zoom_enfase: bool = False
     imagens: str = 'auto'
     imagens_biblioteca_web: bool = False
     imagens_som: bool = False

@@ -123,6 +123,22 @@ def montar(nome, estado):
         linhas.append(f'- Thumbs: `{thumbs["pasta"]}`')
     linhas.append('')
 
+    zoom = ((etapas.get('exportar') or {}).get('resultado') or {}).get('zoom_enfase') or {}
+    if zoom.get('habilitado'):
+        linhas += ['## Zoom de ênfase', '']
+        momentos = zoom.get('momentos') or []
+        if momentos:
+            linhas.append(f'{len(momentos)} zoom(s) entraram no vídeo:')
+            linhas.append('')
+            linhas += _tabela(
+                ['Tempo', 'Motivo'],
+                [[_mmss(item.get('inicio', 0)), item.get('motivo') or '—']
+                 for item in momentos],
+            )
+        else:
+            linhas.append('_Ligado no SPEC, mas nenhum momento forte foi encontrado._')
+        linhas.append('')
+
     imagens_lista = imagens_res.get('imagens') or []
     if imagens_lista or imagens_res.get('biblioteca_expandida') or imagens_reg.get('status') == 'pendente' or imagens_reg.get('motivo') == 'nenhuma imagem':
         linhas += ['## Imagens', '']

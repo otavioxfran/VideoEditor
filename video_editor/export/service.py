@@ -14,9 +14,15 @@ class Exports:
 
     def current_config(self):
         # Punch-in is a creator preference: read live, and part of the export identity,
-        # so toggling it marks earlier exports stale.
+        # so toggling it marks earlier exports stale. Ênfase follows the same rule.
         from video_editor.analysis import framing
-        return dict(self.config, punch_in=framing.settings()) if 'punch_in' not in self.config else dict(self.config)
+        settings = framing.settings()
+        extra = {}
+        if 'punch_in' not in self.config:
+            extra['punch_in'] = settings
+        if 'zoom_enfase' not in self.config:
+            extra['zoom_enfase'] = bool(settings.get('zoom_enfase'))
+        return dict(self.config, **extra)
 
     def identity(self, job_id):
         job, edit, transcript = load_edit(self.jobs, job_id)
@@ -24,7 +30,7 @@ class Exports:
         timeline = build_timeline(job['media']['duration'], edit['cuts'], job['media'].get('fps'))
         return export_identity(job, transcript, timeline, self.current_config())
 
-    def request(self, job_id, revision, enqueue=True):
+    def request(self, job_id, revision, enqueue=True, config=None):
         jobs = self.jobs
         with jobs.lock(job_id):
             jobs.validate(job_id)
@@ -34,7 +40,7 @@ class Exports:
             if not timeline['keeps']:
                 raise ValueError('Não há conteúdo mantido para exportar.')
             render_id = uuid4().hex
-            config = self.current_config()
+            config = dict(self.current_config(), **(config or {}))
             snapshot = dict(schema=1, job_id=job_id, render_id=render_id, revision=revision,
                             created_at=storage.now(), source=job['source'], media=job['media'],
                             transcript=transcript, timeline=timeline, config=config)

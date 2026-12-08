@@ -7,7 +7,7 @@ import subprocess
 import threading
 from pathlib import Path
 from video_editor import media, storage
-from video_editor.analysis import framing
+from video_editor.analysis import enfase, framing
 from video_editor.encoding import encoder_args, exact_timescale, gpu_error, max_bitrate  # noqa: F401
 from video_editor.observabilidade import etapa
 from video_editor.safety import destination
@@ -128,7 +128,40 @@ def crossfade_halves(keeps, crossfade_seconds):
     return halves
 
 
-def _graph(keeps, fade_seconds, offset=0, origin=None, fps=None, audio_input=0,tail_padding=0,crossfade_seconds=0,framing_filters=None):
+def _framing_pieces(keeps, scales, changes, anchors, width, height, any_zoom):
+    """Filtro por keep e, quando há ênfase, os pedaços internos daquele keep.
+
+    Sem troca interna o filtro é exatamente o de antes (`frames[i]`); com troca, o
+    keep é dividido em tempo de FONTE nos mesmos pontos, cada pedaço com seu filtro.
+    O áudio não é dividido: continua um `atrim` só por keep.
+    """
+    frames, pieces = [], []
+    for keep, scale, keep_changes, anchor in zip(keeps, scales, changes, anchors):
+        frames.append(framing.video_filter(scale, width, height, anchor)
+                      or ('setsar=1' if any_zoom else ''))
+        if not keep_changes:
+            pieces.append(None)
+            continue
+        segments, cursor = [], float(keep['source_start'])
+        for change in keep_changes:
+            inicio = keep['source_start'] + (change['inicio'] - keep['output_start'])
+            fim = keep['source_start'] + (change['fim'] - keep['output_start'])
+            if inicio > cursor + 1e-6:
+                segments.append((cursor, inicio, scale))
+            segments.append((inicio, fim, change['nivel']))
+            cursor = fim
+        if float(keep['source_end']) > cursor + 1e-6:
+            segments.append((cursor, float(keep['source_end']), scale))
+        pieces.append([
+            dict(start=inicio, end=fim,
+                 filter=framing.video_filter(nivel, width, height, anchor)
+                 or ('setsar=1' if any_zoom else ''))
+            for inicio, fim, nivel in segments if fim > inicio
+        ])
+    return frames, pieces
+
+
+def _graph(keeps, fade_seconds, offset=0, origin=None, fps=None, audio_input=0,tail_padding=0,crossfade_seconds=0,framing_filters=None,video_pieces=None):
     # Joins crossfade room tone instead of dipping to silence. Each side borrows `half`
     # from the removed span, so every join adds 2*half and the crossfade removes it again:
     # audio length stays exactly the sum of the keeps and A/V sync is unchanged.
@@ -140,8 +173,29 @@ def _graph(keeps, fade_seconds, offset=0, origin=None, fps=None, audio_input=0,t
         if origin is not None:
             video_clock = f'fps={fps:.9f},'
             audio_clock = 'aresample=async=1:first_pts=0,'
-        if tail_padding>.001:
-            video_clock+=f'tpad=stop_mode=clone:stop_duration={tail_padding:.9f},'
+        pieces = video_pieces[i] if video_pieces and i < len(video_pieces) else None
+        if pieces:
+            # Only the video is divided: one trim per framing change, no new audio join.
+            labels = []
+            for j, piece in enumerate(pieces):
+                piece_start = piece['start'] - offset
+                piece_end = piece['end'] - offset
+                clock = video_clock
+                if tail_padding > .001 and j == len(pieces) - 1:
+                    clock += f'tpad=stop_mode=clone:stop_duration={tail_padding:.9f},'
+                frame = f",{piece['filter']}" if piece.get('filter') else ''
+                label = f'[v{i}_{j}]'
+                parts.append(f'[0:v:0]{clock}trim=start={piece_start:.9f}:end={piece_end:.9f},'
+                             f'setpts=PTS-STARTPTS{frame}{label}')
+                labels.append(label)
+            parts.append(''.join(labels) + f'concat=n={len(pieces)}:v=1:a=0[v{i}]')
+            videos.append(f'[v{i}]')
+        else:
+            if tail_padding>.001:
+                video_clock+=f'tpad=stop_mode=clone:stop_duration={tail_padding:.9f},'
+            frame = f',{framing_filters[i]}' if framing_filters and framing_filters[i] else ''
+            parts.append(f'[0:v:0]{video_clock}trim=start={start:.9f}:end={end:.9f},setpts=PTS-STARTPTS{frame}[v{i}]')
+            videos.append(f'[v{i}]')
         before = halves[i - 1] if i else 0
         after = halves[i] if i < len(halves) else 0
         a_start, a_end = start - before, end + after
@@ -150,11 +204,8 @@ def _graph(keeps, fade_seconds, offset=0, origin=None, fps=None, audio_input=0,t
         # Short fades remain only where nothing crossfades: batch edges and tiny removals.
         fades = (f',afade=t=in:d={fade:.9f}' if not before else '') + \
                 (f',afade=t=out:st={duration-fade:.9f}:d={fade:.9f}' if not after else '')
-        frame = f',{framing_filters[i]}' if framing_filters and framing_filters[i] else ''
-        parts.append(f'[0:v:0]{video_clock}trim=start={start:.9f}:end={end:.9f},setpts=PTS-STARTPTS{frame}[v{i}]')
         parts.append(f'[{audio_input}:a:0]{audio_clock}atrim=start={a_start:.9f}:end={a_end:.9f},'
                      f'asetpts=PTS-STARTPTS{fades}[a{i}]')
-        videos.append(f'[v{i}]')
     parts.append(''.join(videos) + f'concat=n={len(keeps)}:v=1:a=0[outv]')
     current = '[a0]'
     for i, half in enumerate(halves, start=1):
@@ -208,8 +259,10 @@ def _render(snapshot, output, root):
         raise ValueError("Todos os intervalos foram removidos.")
     # One framing plan for the whole edit: batches must not restart the alternation.
     punch_in = snapshot['config'].get('punch_in')
+    zoom_enfase = bool(snapshot['config'].get('zoom_enfase')) or bool(
+        (punch_in or {}).get('zoom_enfase'))
     detected = None
-    if punch_in and punch_in.get('enabled') and punch_in.get('scene_aware'):
+    if zoom_enfase or (punch_in and punch_in.get('enabled') and punch_in.get('scene_aware')):
         try:
             detected = framing.scenes(snapshot['source']['path'], snapshot['source'],
                                       snapshot['timeline'], Path(root) / framing.CACHE_PATH)
@@ -217,13 +270,24 @@ def _render(snapshot, output, root):
         except Exception:
             # A failed classification never blocks the export: it just disables the zoom.
             detected = None
-    scales = framing.plan(snapshot['timeline'], snapshot.get('transcript') or dict(segments=[]),
-                         punch_in, detected)
+    plan_config = dict(punch_in or {})
+    plan_config['zoom_enfase'] = zoom_enfase
+    plan_config['enfase'] = snapshot['config'].get('enfase') or {}
+    palavras = enfase.carregar(root, snapshot.get('transcript'))
+    plan = framing.plan(snapshot['timeline'], snapshot.get('transcript') or dict(segments=[]),
+                        plan_config, detected, palavras=palavras)
+    scales, changes = plan['scales'], plan['changes']
     anchors = framing.anchors(detected, len(keeps))
-    any_zoom = any(scale > 1 for scale in scales)
-    frames = [framing.video_filter(scale, snapshot['media'].get('width'),
-                                   snapshot['media'].get('height'), anchor)
-              or ('setsar=1' if any_zoom else '') for scale, anchor in zip(scales, anchors)]
+    any_zoom = any(scale > 1 for scale in scales) or any(
+        change['nivel'] > 1 for keep_changes in changes for change in keep_changes)
+    frames, pieces = _framing_pieces(keeps, scales, changes, anchors,
+                                     snapshot['media'].get('width'),
+                                     snapshot['media'].get('height'), any_zoom)
+    zoom_moments = [
+        dict(inicio=change['inicio'], fim=change['fim'], nivel=change['nivel'],
+             motivo=change['motivo'])
+        for keep_changes in changes for change in keep_changes
+    ]
     graph = destination(output.parent / 'filtergraph.txt', root, sources)
     partial = destination(output.parent / 'video.partial.mp4', root, sources)
     intermediates = []
@@ -255,7 +319,7 @@ def _render(snapshot, output, root):
         if len(ranges) == 1:
             with etapa('lote', lotes=1, **metricas):
                 with etapa('montar grafo', **metricas):
-                    storage.write_text(graph, _graph(keeps, snapshot['config']['fade_seconds'], origin=origin, fps=fps,audio_input=audio_index,tail_padding=snapshot['media'].get('tail_padding',0),crossfade_seconds=snapshot['config'].get('crossfade_seconds',0),framing_filters=frames))
+                    storage.write_text(graph, _graph(keeps, snapshot['config']['fade_seconds'], origin=origin, fps=fps,audio_input=audio_index,tail_padding=snapshot['media'].get('tail_padding',0),crossfade_seconds=snapshot['config'].get('crossfade_seconds',0),framing_filters=frames,video_pieces=pieces))
                 with etapa('montar entradas', **metricas):
                     batch_inputs = inputs(clock_args)
                 with etapa('ffmpeg (decode+filtros+encode)', codec=codec, hardware_decode=hardware_decode, **metricas):
@@ -293,6 +357,7 @@ def _render(snapshot, output, root):
                                 batch, snapshot['config']['fade_seconds'], offset, origin, fps,
                                 audio_index, snapshot['media'].get('tail_padding', 0),
                                 snapshot['config'].get('crossfade_seconds', 0), frames[left:right],
+                                pieces[left:right],
                             ),
                         )
                     seek_time = offset + (origin or 0)
@@ -346,7 +411,7 @@ def _render(snapshot, output, root):
     codec = snapshot['config']['video_codec']
     # Punch-in crops in system memory; CUDA frames cannot be cropped there, so with zoom the decode
     # goes through NVDEC and the frames come back to the CPU ('download').
-    zoomed = any(scale > 1 for scale in scales)
+    zoomed = any_zoom
     hardware_decode=(snapshot['config'].get('hardware_decode',False) and codec=='h264_nvenc' and
                      snapshot['media'].get('video_codec') in ('h264','hevc','vp9'))
     if hardware_decode and zoomed:
@@ -369,4 +434,5 @@ def _render(snapshot, output, root):
     partial.replace(output)
     for path in intermediates:
         destination(path, root, sources).unlink(missing_ok=True)
-    return dict(actual_codec=codec,hardware_decode=hardware_decode,punch_in_changes=sum(a != b for a, b in zip(scales, scales[1:])), media=info, render_batches=len(batch_ranges(keeps)))
+    return dict(actual_codec=codec,hardware_decode=hardware_decode,punch_in_changes=sum(a != b for a, b in zip(scales, scales[1:])), media=info, render_batches=len(batch_ranges(keeps)),
+                zoom_enfase=dict(habilitado=zoom_enfase, total=len(zoom_moments), momentos=zoom_moments))
