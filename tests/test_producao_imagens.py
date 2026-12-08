@@ -673,9 +673,15 @@ def test_auto_producao_baixa_marca_e_palavra_mas_nao_aplica_sem_aprovacao(tmp_pa
     })
     assert _rodar(tmp_path, spec, _acoes_ate_acabar()) == 0
 
-    # Web images found by keyword enter the library but never the video by themselves:
-    # they wait for approval in the panel.
-    assert not (tmp_path / 'saida' / 'v-imagens.json').exists()
+    # Itens de alta relevância (ex.: marca/empresa com título exato) entram no vídeo;
+    # pessoas ficam pendentes e nunca entram automaticamente.
+    plano = json.loads((tmp_path / 'saida' / 'v-imagens.json').read_text(encoding='utf-8'))
+    assert plano['aplicadas']
+    aplicadas_termos = {item['mencao'].casefold() for item in plano['aplicadas']}
+    assert 'vortex labs' in aplicadas_termos
+    assert 'mateus tavares' not in aplicadas_termos
+    assert plano['descartadas']  # Kobra em 21 s colide com a janela de 35 s após 5,5 s
+
     salva = json.loads(biblioteca.read_text(encoding='utf-8'))
     baixadas = [Path(item['image']).name for item in salva['assets'] if item.get('image')]
     assert any('vortex-labs' in nome for nome in baixadas)
@@ -686,6 +692,168 @@ def test_auto_producao_baixa_marca_e_palavra_mas_nao_aplica_sem_aprovacao(tmp_pa
     pessoa = next(item for item in salva['assets'] if item.get('terms') == ['Mateus Tavares'])
     assert pessoa['needs_confirmation'] is True
     assert pessoa['image'] == ''
+
+
+def test_politica_densidade_35s_gancho_sobreposicao_e_prioridade():
+    items = [
+        # No gancho / antes do fim do cartão de abertura (min_start=12.0).
+        {
+            'id': 'gancho', 'kind': 'overlay', 'start': 5.0, 'end': 8.0,
+            'payload': {'image': 'g.png', 'mode': 'badge'},
+            'asset_id': 'g', 'kind_asset': 'logo', 'nota': 0.95,
+            'reason': "Menção a 'marca' na fala.",
+        },
+        # Lugar (prioridade 1) próximo a Logo (prioridade 2) e Card de dado (prioridade 3).
+        {
+            'id': 'lugar', 'kind': 'overlay', 'start': 20.0, 'end': 23.0,
+            'payload': {'image': 'l.png', 'mode': 'cover'},
+            'asset_id': 'l', 'kind_asset': 'lugar', 'nota': 0.9,
+            'reason': "Menção a 'Singapura' na fala.",
+        },
+        {
+            'id': 'logo', 'kind': 'overlay', 'start': 25.0, 'end': 28.0,
+            'payload': {'image': 'm.png', 'mode': 'badge'},
+            'asset_id': 'm', 'kind_asset': 'logo', 'nota': 0.85,
+            'reason': "Menção a 'Cursor' na fala.",
+        },
+        {
+            'id': 'dado', 'kind': 'overlay', 'start': 30.0, 'end': 33.5,
+            'payload': {'image': 'd.png', 'mode': 'contain'},
+            'kind_asset': 'cartao_dado', 'categoria': 'cartao_dado', 'cartao_dado': True,
+            'term': '82%', 'nota': 1.0,
+            'reason': 'Card de dado: 82% — dizem se sentir sozinhos',
+        },
+        # Logo fora da janela de 35 s (30 + 35 = 65 s -> 66 s entra), mas não se sobrepõe a nada.
+        {
+            'id': 'logo2', 'kind': 'overlay', 'start': 66.0, 'end': 69.0,
+            'payload': {'image': 'm2.png', 'mode': 'badge'},
+            'asset_id': 'm2', 'kind_asset': 'logo', 'nota': 0.85,
+            'reason': "Menção a 'Anthropic' na fala.",
+        },
+        # Pessoa sempre fica fora do automático.
+        {
+            'id': 'pessoa', 'kind': 'overlay', 'start': 120.0, 'end': 123.0,
+            'payload': {'image': 'p.png', 'mode': 'cutout'},
+            'asset_id': 'p', 'kind_asset': 'pessoa', 'nota': 0.95,
+            'reason': "Menção a 'Fulano' na fala.",
+        },
+    ]
+    escolhidas = suggest.select_auto_suggestions({'items': items}, min_start=12.0)
+    assert [it['id'] for it in escolhidas] == ['dado', 'logo2']
+
+    # Testando prioridade logo/marca > lugar quando não há card de dado competindo.
+    sem_dado = [it for it in items if it['id'] != 'dado']
+    escolhidas_sem_dado = suggest.select_auto_suggestions({'items': sem_dado}, min_start=12.0)
+    assert [it['id'] for it in escolhidas_sem_dado] == ['logo', 'logo2']
+
+
+def test_acao_imagens_grava_json_completo_e_folha_de_contato(tmp_path, monkeypatch):
+    job_dir = _preparar_job(tmp_path, duracao_fonte=120.0)
+    transcript = {
+        'segments': [
+            {
+                'id': 0, 'start': 2.0, 'end': 5.0,
+                'text': 'No começo 10% aparecem antes do cartão.',
+                'words': [
+                    {'text': 'No', 'start': 2.0, 'end': 2.3},
+                    {'text': 'começo', 'start': 2.3, 'end': 2.7},
+                    {'text': '10%', 'start': 2.7, 'end': 3.2},
+                    {'text': 'aparecem', 'start': 3.2, 'end': 3.8},
+                    {'text': 'antes', 'start': 3.8, 'end': 4.2},
+                    {'text': 'do', 'start': 4.2, 'end': 4.4},
+                    {'text': 'cartão.', 'start': 4.4, 'end': 4.9},
+                ],
+            },
+            {
+                'id': 1, 'start': 20.0, 'end': 24.0,
+                'text': '82% dos brasileiros dizem se sentir sozinhos.',
+                'words': [
+                    {'text': '82%', 'start': 20.0, 'end': 20.6},
+                    {'text': 'dos', 'start': 20.6, 'end': 20.9},
+                    {'text': 'brasileiros', 'start': 20.9, 'end': 21.6},
+                    {'text': 'dizem', 'start': 21.6, 'end': 22.1},
+                    {'text': 'se', 'start': 22.1, 'end': 22.4},
+                    {'text': 'sentir', 'start': 22.4, 'end': 22.9},
+                    {'text': 'sozinhos.', 'start': 22.9, 'end': 23.8},
+                ],
+            },
+        ]
+    }
+    (job_dir / 'transcript.json').write_text(json.dumps(transcript), encoding='utf-8')
+    (job_dir / 'edit.json').write_text(json.dumps({
+        'schema': 1, 'revision': 1, 'transcript_hash': digest(transcript),
+        'cuts': [], 'protected': [], 'markers': [], 'undo': [], 'history': [],
+    }), encoding='utf-8')
+
+    img_rev = tmp_path / 'revisar.png'
+    Image.new('RGB', (120, 120), (30, 120, 200)).save(img_rev)
+    img_desc = tmp_path / 'descartada.png'
+    Image.new('RGB', (120, 120), (200, 30, 30)).save(img_desc)
+    cartao_falso = tmp_path / 'card.mov'
+    cartao_falso.write_bytes(b'card')
+
+    fontes_path = tmp_path / 'fontes.json'
+    fontes_path.write_text(json.dumps([
+        {'numero': '82%', 'texto': 'brasileiros sozinhos', 'fonte': 'Norton'},
+    ]), encoding='utf-8')
+
+    monkeypatch.setattr(resolver, 'duracao', lambda _p: 124.0)  # offset = 4.0 s
+    from video_editor.acabamento import core as acabamento_core
+    monkeypatch.setattr(acabamento_core, 'duracao_cartao', lambda _p: 5.0)  # min_start = 6.5 s
+
+    def fake_suggest(_jobs, _job_id, **_kw):
+        return {
+            'revision': 1,
+            'items': [
+                {
+                    'id': 'rev1', 'kind': 'overlay', 'start': 70.0, 'end': 73.0,
+                    'payload': {'image': str(img_rev), 'mode': 'cutout'},
+                    'asset_id': 'p1', 'kind_asset': 'pessoa',
+                    'reason': "Menção a 'Fulano Silva' na fala.",
+                    'credit': 'Foto por Autor, CC BY',
+                    'auto': True,
+                },
+                {
+                    'id': 'desc1', 'kind': 'overlay', 'start': 100.0, 'end': 103.0,
+                    'payload': {'image': str(img_desc), 'mode': 'cover'},
+                    'asset_id': 'g1', 'reason': "Menção a 'trabalho' na fala.",
+                    'auto': True,
+                },
+            ],
+        }
+
+    def fake_render(_base, _plan_path, output):
+        Path(output).write_bytes(b'final-com-cartao')
+        return {'path': str(output)}
+
+    monkeypatch.setattr(suggest, 'suggest', fake_suggest)
+    monkeypatch.setattr(finishing_render, 'render', fake_render)
+
+    spec = _escrever_spec(tmp_path, {
+        'cartao': str(cartao_falso),
+        'fontes_roteiro': str(fontes_path),
+        'videos': [{'nome': 'v', 'job': 'abc123', 'gancho': [[0.0, 4.0]]}],
+    })
+    assert _rodar(tmp_path, spec, _acoes_ate_acabar()) == 0
+
+    dados = json.loads((tmp_path / 'saida' / 'v-imagens.json').read_text(encoding='utf-8'))
+    assert len(dados['aplicadas']) == 1
+    ap = dados['aplicadas'][0]
+    assert ap['mencao'] == '82%'
+    assert ap['inicio'] == pytest.approx(24.0)  # 20.0 + 4.0 offset
+    assert ap['credito'] == 'Fonte: Norton'
+    assert Path(ap['arquivo']).is_file()
+    for campo in ('tempo', 'mencao', 'frase', 'nota', 'motivo', 'arquivo', 'credito'):
+        assert campo in ap
+
+    assert any(it['mencao'] == 'Fulano Silva' for it in dados['para_revisar'])
+    assert any(it['mencao'] == '10%' and 'cartão' in it['motivo'] for it in dados['descartadas'])
+    assert any(it['mencao'] == 'trabalho' for it in dados['descartadas'])
+
+    folha = tmp_path / 'saida' / 'v-imagens.jpg'
+    assert folha.is_file()
+    with Image.open(folha) as im:
+        assert im.width > 0 and im.height > 0
 
 
 # ---- slow: vídeo sintético com PIL + render real --------------------------

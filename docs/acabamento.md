@@ -116,3 +116,35 @@ finais de um vídeo longo), o comando evita recodificar todo o miolo inalterado:
 - O cartão é sempre colocado a 1,5 s do início do vídeo principal e no canto
   inferior esquerdo, como na cadeia antiga.
 - O comando só lê `jobs/` e a gravação; escreve apenas em `--out`.
+
+## Imagens com relevância e cards de dado (`imagens` na produção)
+
+Na etapa `imagens` do `produzir` (executada após o `acabar`), o sistema combina
+**menções com pontuação de relevância** (`video_editor/finishing/relevancia.py`)
+e **cards de dado** extraídos das frases faladas (`video_editor/finishing/cartoes.py`):
+
+- **Nota de relevância (0 a 1)**: avalia cada menção considerando nome próprio
+  (maiúsculas no `editorial/verbatim.json` do CrisperWhisper ou múltiplas
+  palavras capitalizadas fora de `library.COMMON`), presença do nome inteiro no
+  título/descrição do Wikimedia Commons, categoria (`marca`/`empresa`/`logo`,
+  `lugar`, `produto`, `organizacao` valem mais; `pessoa` sempre vai para revisão;
+  termos genéricos recebem nota `0`), repetição no vídeo (`2+` ocorrências) e,
+  opcionalmente, similaridade CLIP caso `open_clip` e o modelo local
+  `hf-hub:hiaac-nlp/CAPIVARA` já estejam no cache (sem downloads).
+  - `nota >= 0,7` (e não é pessoa): pode entrar no modo automático.
+  - `0,4 <= nota < 0,7` (ou pessoa): vai para `para_revisar`.
+  - `< 0,4` ou termo genérico: vai para `descartadas`, com motivo.
+- **Cards de dado**: identificam frases faladas com porcentagem, dinheiro ou
+  `mil`/`milhões`/`bilhões` com unidade, geram PNG `1920×1080` com fundo preto
+  (número grande, rótulo de até 6 palavras tiradas só da fala e linha de fonte
+  opcional em cinza) e entram como camada `IMAGE_MODES` (`contain`) por 2,5 a 4 s.
+  Se o SPEC informar `fontes_roteiro` (JSON `[{"numero", "texto", "fonte"}]`),
+  o card exibe a fonte correspondente; sem casamento, sai sem linha de fonte.
+- **Política e densidade**: no máximo 1 imagem ou card a cada 35 s (configurável),
+  nada antes do fim do cartão de abertura nem sobre outra camada, e prioridade
+  `card de dado > logo/marca > lugar`. Modos `auto`, `revisar` e `nao` continuam
+  iguais.
+- **Saídas**: além do vídeo final, grava `<nome>-imagens.json` com `aplicadas`,
+  `para_revisar` e `descartadas` (tempo no final, menção, frase, nota, motivo,
+  arquivo e crédito) e a folha de contato `<nome>-imagens.jpg` para os itens
+  aplicados e para revisar.

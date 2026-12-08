@@ -521,9 +521,260 @@ def ler_contagens(relatorio):
     return contagens
 
 
+def _inicio_minimo_imagens(ctx, video):
+    """Tempo mínimo no export (fim do cartão de abertura, se existir; senão 0.0)."""
+    cartao = ctx.spec.caminho_cartao(video) if hasattr(ctx.spec, 'caminho_cartao') else None
+    if not cartao or not Path(cartao).is_file():
+        return 0.0
+    try:
+        from video_editor.acabamento import core as acabamento_core
+        dur = acabamento_core.duracao_cartao(cartao)
+        return float(acabamento_core.INICIO_CARTAO) + float(dur)
+    except Exception:
+        return 0.0
+
+
+def _caminho_fontes_roteiro(ctx, video):
+    if hasattr(ctx.spec, 'caminho_fontes_roteiro'):
+        return ctx.spec.caminho_fontes_roteiro(video)
+    valor = getattr(video, 'fontes_roteiro', None) or getattr(ctx.spec, 'fontes_roteiro', None)
+    if not valor:
+        return None
+    path = Path(str(valor)).expanduser()
+    return path if path.is_absolute() else (Path(ctx.spec.base) / path).resolve()
+
+
+def _carregar_contexto_relevancia(ctx, job_id, suggest_module):
+    from video_editor.finishing import relevancia
+
+    verbatim = relevancia.carregar_verbatim(ctx.jobs, str(job_id))
+    transcript = {}
+    try:
+        transcript = ctx.jobs.read(str(job_id), 'transcript.json') or {}
+    except (OSError, ValueError):
+        transcript = {}
+    lib_by_id = {}
+    webcam_rect = None
+    try:
+        lib = suggest_module.load_library()
+        webcam_rect = lib.get('webcam_rect')
+        lib_by_id = {asset['id']: asset for asset in lib.get('assets') or []}
+    except (OSError, ValueError, FileNotFoundError):
+        pass
+
+    contagens = {}
+    for seg in transcript.get('segments') or []:
+        texto = suggest_module._normalize(seg.get('text', ''))
+        if texto:
+            contagens[seg.get('id')] = texto
+    return dict(
+        verbatim=verbatim,
+        transcript=transcript,
+        lib_by_id=lib_by_id,
+        webcam_rect=webcam_rect,
+    )
+
+
+def _frase_do_item(item, transcript, suggest_module):
+    if item.get('frase'):
+        return str(item['frase']).strip()
+    evidence = item.get('evidence') or {}
+    if evidence.get('frase'):
+        return str(evidence['frase']).strip()
+    segs = transcript.get('segments') or []
+    words = evidence.get('words')
+    if isinstance(words, list) and words:
+        alvo = suggest_module._normalize(' '.join(str(w) for w in words))
+        for seg in segs:
+            txt = str(seg.get('text') or '').strip()
+            if alvo and alvo in suggest_module._normalize(txt):
+                return txt
+        return ' '.join(str(w) for w in words).strip()
+    return str(item.get('reason') or '').strip()
+
+
+def _contar_ocorrencias(termo, transcript, suggest_module):
+    norm_termo = suggest_module._normalize(termo)
+    if not norm_termo:
+        return 1
+    total = 0
+    for seg in transcript.get('segments') or []:
+        norm_seg = suggest_module._normalize(seg.get('text', ''))
+        if norm_seg:
+            total += len(
+                suggest_module.re.findall(
+                    r'(?:^|\s)' + suggest_module.re.escape(norm_termo) + r'(?:\s|$)',
+                    norm_seg,
+                )
+            )
+    return max(1, total)
+
+
+def _avaliar_itens_relevancia(items, ctx_rel, suggest_module):
+    from video_editor.finishing import relevancia
+
+    transcript = ctx_rel['transcript']
+    verbatim = ctx_rel['verbatim']
+    lib_by_id = ctx_rel['lib_by_id']
+    avaliados = []
+    for raw in items:
+        item = dict(raw)
+        if item.get('cartao_dado') or item.get('kind') in ('card', 'banner'):
+            avaliados.append(item)
+            continue
+        evidence = item.get('evidence') or {}
+        if evidence.get('reference') and not (item.get('asset_id') or evidence.get('asset_id')):
+            avaliados.append(item)
+            continue
+        termo = suggest_module._item_term(item)
+        frase = _frase_do_item(item, transcript, suggest_module)
+        asset = lib_by_id.get(item.get('asset_id') or evidence.get('asset_id')) or {}
+        payload = item.get('payload') or {}
+        ocorrencias = _contar_ocorrencias(termo, transcript, suggest_module)
+        rel = relevancia.avaliar_relevancia(
+            termo,
+            frase=frase,
+            titulo=str(item.get('title') or asset.get('title') or ''),
+            descricao=str(item.get('description') or asset.get('description') or ''),
+            imagem=payload.get('image') or asset.get('image'),
+            categoria=item.get('categoria') or asset.get('categoria'),
+            ocorrencias=ocorrencias,
+            verbatim=verbatim,
+            inicio=item.get('start'),
+            fim=item.get('end'),
+            kind=item.get('kind_asset') or asset.get('kind'),
+            mode=payload.get('mode') or asset.get('mode'),
+            needs_confirmation=bool(item.get('needs_confirmation') or asset.get('needs_confirmation')),
+            credito=str(item.get('credit') or asset.get('credit') or ''),
+        )
+        item['frase'] = frase
+        item['categoria'] = rel['categoria']
+        item['eh_pessoa'] = rel['eh_pessoa']
+        nota_existente = suggest_module._item_score(item)
+        if nota_existente is None:
+            item['nota'] = rel['nota']
+        else:
+            item['nota'] = nota_existente
+        item['relevancia_decisao'] = rel['decisao']
+        item['relevancia_motivo'] = rel['motivo']
+        avaliados.append(item)
+    return avaliados
+
+
+def _entrada_imagem(item, offset, dur_final, status_motivo=None, suggest_module=None):
+    payload = item.get('payload') or {}
+    start = round(max(0.0, float(item['start']) + float(offset)), 3)
+    end = round(float(item['end']) + float(offset), 3)
+    if dur_final is not None:
+        end = min(end, round(float(dur_final), 3))
+    end = max(start, end)
+    if suggest_module is not None:
+        termo = suggest_module._item_term(item)
+        nota = suggest_module._item_score(item)
+        tempo = suggest_module._clock(start)
+    else:
+        termo = str(item.get('term') or item.get('termo') or '')
+        nota = item.get('nota')
+        tempo = _mmss(start)
+    motivo = status_motivo or item.get('relevancia_motivo') or item.get('reason') or ''
+    return dict(
+        kind='cartao_dado' if item.get('cartao_dado') else item.get('kind', 'overlay'),
+        inicio=start,
+        fim=end,
+        tempo=tempo,
+        termo=termo,
+        mencao=termo,
+        frase=str(item.get('frase') or (item.get('evidence') or {}).get('frase') or ''),
+        nota=nota,
+        motivo=str(motivo),
+        arquivo=str(payload.get('image') or ''),
+        licenca=str(item.get('license') or ''),
+        credito=str(item.get('credit') or ''),
+        categoria=str(item.get('categoria') or item.get('kind_asset') or ''),
+    )
+
+
+def _motivo_politica(item, escolhidas, min_start, suggest_module):
+    start = float(item['start'])
+    end = float(item['end'])
+    if start < float(min_start):
+        return 'antes do fim do cartão de abertura'
+    termo = suggest_module._normalize(suggest_module._item_term(item))
+    for other in escolhidas:
+        o_start = float(other['start'])
+        o_end = float(other['end'])
+        if start < o_end and end > o_start:
+            return 'sobreposição com outra camada'
+        if termo and termo == suggest_module._normalize(suggest_module._item_term(other)):
+            if abs(start - o_start) < suggest_module.AUTO_TERM_COOLDOWN:
+                return 'repetição do mesmo termo em menos de 90 s'
+        if abs(start - o_start) < suggest_module.AUTO_MIN_INTERVAL:
+            return f'intervalo menor que {int(suggest_module.AUTO_MIN_INTERVAL)} s entre camadas'
+    if len(escolhidas) >= suggest_module.AUTO_MAX_IMAGES:
+        return f'limite máximo de {suggest_module.AUTO_MAX_IMAGES} camadas por vídeo'
+    return item.get('relevancia_motivo') or 'descartada pela política de seleção'
+
+
+def _gerar_folha_contato_imagens(itens, destino):
+    """Gera `<nome>-imagens.jpg` com miniaturas + tempo final das aplicadas e para revisar."""
+    import math
+    from PIL import Image, ImageDraw, ImageFont
+
+    entradas = []
+    for item in itens:
+        arquivo = item.get('arquivo')
+        if not arquivo:
+            continue
+        path = Path(arquivo)
+        if not path.is_file():
+            continue
+        try:
+            with Image.open(path) as im:
+                rgb = im.convert('RGB')
+        except Exception:
+            continue
+        rotulo = f"{item.get('tempo') or _mmss(item.get('inicio', 0))} · {item.get('mencao') or ''}".strip(' ·')
+        entradas.append((rgb, rotulo))
+
+    if not entradas:
+        return None
+
+    colunas = min(4, len(entradas))
+    tile_w, tile_h = 480, 270
+    linhas = math.ceil(len(entradas) / colunas)
+    folha = Image.new('RGB', (tile_w * colunas, tile_h * linhas), (12, 14, 18))
+
+    fonte = None
+    for cam in ('C:/Windows/Fonts/segoeuib.ttf', 'C:/Windows/Fonts/arialbd.ttf'):
+        try:
+            fonte = ImageFont.truetype(cam, 22)
+            break
+        except OSError:
+            continue
+    if fonte is None:
+        fonte = ImageFont.load_default()
+
+    for idx, (img, rotulo) in enumerate(entradas):
+        canvas = Image.new('RGB', (tile_w, tile_h), (18, 20, 26))
+        escala = min((tile_w - 24) / max(1, img.width), (tile_h - 48) / max(1, img.height))
+        nw = max(1, round(img.width * escala))
+        nh = max(1, round(img.height * escala))
+        resized = img.resize((nw, nh), Image.LANCZOS)
+        canvas.paste(resized, ((tile_w - nw) // 2, 36 + ((tile_h - 42 - nh) // 2)))
+        draw = ImageDraw.Draw(canvas)
+        draw.rectangle((0, 0, tile_w, 34), fill=(0, 0, 0))
+        draw.text((10, 6), rotulo[:42], font=fonte, fill=(235, 240, 245))
+        folha.paste(canvas, ((idx % colunas) * tile_w, (idx // colunas) * tile_h))
+
+    destino = Path(destino)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    folha.save(destino, quality=88)
+    return destino
+
+
 def acao_imagens(ctx, video, estado):
     from video_editor.auditoria import resolver as auditoria_resolver
-    from video_editor.finishing import models, render, suggest
+    from video_editor.finishing import cartoes, models, render, suggest
 
     if video.imagens == 'nao':
         return dict(
@@ -561,6 +812,7 @@ def acao_imagens(ctx, video, estado):
     export_id = info_final.get('export_id') or _artefato_valor(
         estado, 'exportar', 'render_id'
     )
+    min_start = _inicio_minimo_imagens(ctx, video)
 
     document = suggest.suggest(
         ctx.jobs, str(job_id), export_id=export_id,
@@ -571,16 +823,54 @@ def acao_imagens(ctx, video, estado):
         'nova(s) na biblioteca' in warning or bool(document.get('downloaded'))
     )
 
+    ctx_rel = _carregar_contexto_relevancia(ctx, job_id, suggest)
+    fontes_path = _caminho_fontes_roteiro(ctx, video)
+    fontes = cartoes.carregar_fontes(fontes_path)
+    cartoes_dir = ctx.out / f'{video.nome}-cartoes'
+    cartoes_itens = cartoes.extrair_cartoes(
+        ctx_rel['transcript'],
+        timeline=info_final.get('timeline'),
+        fontes=fontes,
+        out_dir=cartoes_dir if ctx_rel['transcript'].get('segments') else None,
+        webcam_rect=ctx_rel['webcam_rect'],
+        min_start=0.0,
+    )
+    if cartoes_dir.is_dir() and not any(cartoes_dir.iterdir()):
+        shutil.rmtree(cartoes_dir, ignore_errors=True)
+
+    avaliados = _avaliar_itens_relevancia(
+        document.get('items') or [], ctx_rel, suggest
+    )
+    todos_itens = avaliados + cartoes_itens
+
+    plano_destino = ctx.out / f'{video.nome}-imagens.json'
+    folha_destino = ctx.out / f'{video.nome}-imagens.jpg'
+
     if video.imagens == 'revisar':
         items = document.get('items') or []
-        if items and not suggest.has_review_decisions(document):
+        if (items or cartoes_itens) and not suggest.has_review_decisions(document):
+            revisar_reg = [
+                _entrada_imagem(it, offset, dur_final, suggest_module=suggest)
+                for it in todos_itens if it.get('kind') in ('overlay', 'cover', 'banner')
+            ]
+            if revisar_reg:
+                plano_destino.write_text(
+                    json.dumps(
+                        dict(overlays=[], banners=[], cards=[],
+                             sound=dict(effects=bool(video.imagens_som), music='none'),
+                             aplicadas=[], para_revisar=revisar_reg, descartadas=[]),
+                        ensure_ascii=False, indent=2,
+                    ),
+                    encoding='utf-8',
+                )
+                _gerar_folha_contato_imagens(revisar_reg, folha_destino)
             return dict(
                 status='pendente',
                 motivo=f'aprovar imagens no painel (job {job_id})',
                 resultado=dict(
                     pendente=True,
                     job=str(job_id),
-                    sugestoes=len(items),
+                    sugestoes=len(items) + len(cartoes_itens),
                     biblioteca_expandida=biblioteca_expandida,
                     aviso_biblioteca=warning if biblioteca_expandida else None,
                 ),
@@ -590,9 +880,57 @@ def acao_imagens(ctx, video, estado):
                     ),
                 ),
             )
-        escolhidas = suggest.select_review_suggestions(document)
+        doc_rev = dict(document, items=avaliados)
+        escolhidas = suggest.select_review_suggestions(doc_rev, min_start=min_start)
+        escolhidas_ids = {id(it) for it in escolhidas}
+        para_revisar = [
+            _entrada_imagem(it, offset, dur_final, 'aguardando revisão humana', suggest)
+            for it in todos_itens
+            if id(it) not in escolhidas_ids and it.get('status') == 'pending'
+            and it.get('kind') in ('overlay', 'cover', 'banner')
+        ]
+        descartadas = [
+            _entrada_imagem(it, offset, dur_final, 'rejeitada ou fora da janela permitida', suggest)
+            for it in todos_itens
+            if id(it) not in escolhidas_ids and it.get('status') != 'pending'
+            and it.get('kind') in ('overlay', 'cover', 'banner')
+        ]
     else:
-        escolhidas = suggest.select_auto_suggestions(document)
+        doc_auto = dict(document, items=todos_itens)
+        escolhidas = suggest.select_auto_suggestions(doc_auto, min_start=min_start)
+        escolhidas_ids = {id(it) for it in escolhidas}
+        para_revisar, descartadas = [], []
+        for it in todos_itens:
+            if id(it) in escolhidas_ids:
+                continue
+            if it.get('kind') == 'card':
+                continue
+            if it.get('kind') == 'banner' or it.get('needs_text'):
+                para_revisar.append(_entrada_imagem(it, offset, dur_final, 'precisa de revisão de texto', suggest))
+                continue
+            evidence = it.get('evidence') or {}
+            if evidence.get('reference') and not (it.get('asset_id') or evidence.get('asset_id')):
+                para_revisar.append(_entrada_imagem(it, offset, dur_final, it.get('reason') or 'tela indevida', suggest))
+                continue
+            if it.get('status') == 'rejected':
+                descartadas.append(_entrada_imagem(it, offset, dur_final, 'rejeitada na biblioteca', suggest))
+            elif it.get('needs_confirmation') or it.get('eh_pessoa'):
+                para_revisar.append(_entrada_imagem(
+                    it, offset, dur_final,
+                    it.get('relevancia_motivo') or 'pessoa sempre vai para revisão humana',
+                    suggest,
+                ))
+            elif it.get('auto') and it.get('relevancia_decisao') == 'revisar':
+                para_revisar.append(_entrada_imagem(
+                    it, offset, dur_final, it.get('relevancia_motivo'), suggest,
+                ))
+            elif it.get('auto') and it.get('relevancia_decisao') == 'descartada':
+                descartadas.append(_entrada_imagem(
+                    it, offset, dur_final, it.get('relevancia_motivo'), suggest,
+                ))
+            else:
+                motivo = _motivo_politica(it, escolhidas, min_start, suggest)
+                descartadas.append(_entrada_imagem(it, offset, dur_final, motivo, suggest))
 
     montado = suggest.build_production_plan(
         escolhidas,
@@ -602,8 +940,25 @@ def acao_imagens(ctx, video, estado):
     )
     plano = montado['plan']
     aplicadas = montado['aplicadas']
+    plano_completo = dict(
+        plano,
+        aplicadas=aplicadas,
+        para_revisar=para_revisar,
+        descartadas=descartadas,
+    )
+
+    folha_gerada = _gerar_folha_contato_imagens(aplicadas + para_revisar, folha_destino)
 
     if not plano['overlays'] and not plano['banners']:
+        artefatos_vazios = {}
+        if para_revisar or descartadas:
+            plano_destino.write_text(
+                json.dumps(plano_completo, ensure_ascii=False, indent=2),
+                encoding='utf-8',
+            )
+            artefatos_vazios['plano'] = str(plano_destino)
+            if folha_gerada is not None:
+                artefatos_vazios['folha'] = str(folha_gerada)
         ctx.log(f'[{video.nome}] imagens: nenhuma imagem')
         return dict(
             motivo='nenhuma imagem',
@@ -612,21 +967,22 @@ def acao_imagens(ctx, video, estado):
                 aplicadas=0,
                 mensagem='nenhuma imagem',
                 imagens=[],
+                para_revisar=len(para_revisar),
+                descartadas=len(descartadas),
                 offset_s=round(offset, 3),
                 biblioteca_expandida=biblioteca_expandida,
                 aviso_biblioteca=warning if biblioteca_expandida else None,
             ),
-            artefatos=dict(),
+            artefatos=artefatos_vazios,
         )
 
-    plano_destino = ctx.out / f'{video.nome}-imagens.json'
     with tempfile.TemporaryDirectory(
         prefix=f'.{video.nome}-imagens-', dir=ctx.out
     ) as tmp:
         tmp_dir = Path(tmp)
         plano_tmp = tmp_dir / f'{video.nome}-imagens.json'
         plano_tmp.write_text(
-            json.dumps(plano, ensure_ascii=False, indent=2), encoding='utf-8'
+            json.dumps(plano_completo, ensure_ascii=False, indent=2), encoding='utf-8'
         )
         models.load_plan(plano_tmp)
         tmp_video = tmp_dir / f'{video.nome}-final.mp4'
@@ -642,21 +998,26 @@ def acao_imagens(ctx, video, estado):
     registro_img = estado.setdefault('etapas', {}).setdefault('imagens', {})
     registro_img['final_antes'] = sig_atual
     registro_img['final_depois'] = sig_depois
+    artefatos = dict(
+        final=str(final),
+        plano=str(plano_destino),
+    )
+    if folha_gerada is not None:
+        artefatos['folha'] = str(folha_gerada)
     return dict(
         final_antes=sig_atual,
         final_depois=sig_depois,
         resultado=dict(
             aplicadas=len(aplicadas),
             imagens=aplicadas,
+            para_revisar=len(para_revisar),
+            descartadas=len(descartadas),
             offset_s=round(offset, 3),
             som=bool(video.imagens_som),
             biblioteca_expandida=biblioteca_expandida,
             aviso_biblioteca=warning if biblioteca_expandida else None,
         ),
-        artefatos=dict(
-            final=str(final),
-            plano=str(plano_destino),
-        ),
+        artefatos=artefatos,
     )
 
 

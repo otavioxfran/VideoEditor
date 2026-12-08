@@ -223,8 +223,20 @@ def _candidates(jobs, job_id, existing):
 
 
 def _title_matches(title, query):
-    title_tokens = set(_tokens(title))
-    return set(_tokens(query)) <= title_tokens
+    query_tokens = _tokens(query)
+    if not query_tokens:
+        return False
+    title_norm = suggest._normalize(title)
+    title_tokens = set(title_norm.split())
+    if len(query_tokens) == 1:
+        return query_tokens[0] in title_tokens
+    phrase = ' '.join(query_tokens)
+    compact_q = ''.join(query_tokens)
+    compact_t = ''.join(title_norm.split())
+    return (
+        bool(re.search(r'(?:^|\s)' + re.escape(phrase) + r'(?:\s|$)', title_norm))
+        or (len(compact_q) >= 4 and compact_q in compact_t)
+    )
 
 
 def _credit(title, artist, license_name, url):
@@ -242,6 +254,9 @@ def expand(jobs, job_id, library_path=None, out_dir=None, dry_run=False, request
                     downloaded=[], dry_run=True)
     target = Path(out_dir) if out_dir else _auto_dir(path)
     target.mkdir(parents=True, exist_ok=True)
+    from video_editor.finishing import relevancia
+
+    verbatim = relevancia.carregar_verbatim(jobs, job_id)
     downloaded, missing, failed = [], [], []
     for candidate in automatic:
         try:
@@ -250,8 +265,12 @@ def expand(jobs, job_id, library_path=None, out_dir=None, dry_run=False, request
             # A network problem must never break suggestions; try again next time.
             failed.append(candidate['term'])
             continue
-        hit = next((item for item in hits if _title_matches(item['title'], candidate['term'])), None)
-        if hit is None:
+        matching_hits = [
+            item for item in hits
+            if _title_matches(item.get('title', ''), candidate['term'])
+            or _title_matches(item.get('description', ''), candidate['term'])
+        ]
+        if not matching_hits:
             # Remember the miss so the same name is not searched on every video.
             missing.append(candidate['term'])
             value.setdefault('assets', []).append(dict(
@@ -260,6 +279,18 @@ def expand(jobs, job_id, library_path=None, out_dir=None, dry_run=False, request
                 added_at=datetime.now(timezone.utc).isoformat(),
             ))
             continue
+
+        def _score_hit(item):
+            res = relevancia.avaliar_relevancia(
+                candidate['term'],
+                titulo=item.get('title', ''),
+                descricao=item.get('description', ''),
+                verbatim=verbatim,
+            )
+            return res['nota'], res
+
+        scored = [(item, *_score_hit(item)) for item in matching_hits]
+        hit, hit_nota, hit_rel = max(scored, key=lambda row: row[1])
         suffix = Path(hit['url'].split('?', 1)[0]).suffix.lower()
         if suffix not in ('.jpg', '.jpeg', '.png', '.webp', '.gif'):
             suffix = '.jpg'
@@ -279,6 +310,8 @@ def expand(jobs, job_id, library_path=None, out_dir=None, dry_run=False, request
             terms=[candidate['term']], image=str(image), mode='cover',
             kind='broll', license=hit['license'],
             credit=_credit(title, hit['artist'], hit['license'], hit['source_url']),
+            title=title, description=hit.get('description') or '',
+            relevance=hit_nota, categoria=hit_rel['categoria'],
             source=hit['source'], source_url=hit['source_url'],
             added_at=datetime.now(timezone.utc).isoformat(),
             auto=True, rejected=False,
@@ -286,9 +319,12 @@ def expand(jobs, job_id, library_path=None, out_dir=None, dry_run=False, request
         if any(word in title.casefold() for word in ('logo', 'brand', 'icon')):
             item['mode'] = 'badge'
             item['kind'] = 'logo'
-        elif any(word in title.casefold() for word in ('person', 'portrait', 'man', 'woman')):
+        elif any(word in title.casefold() for word in ('person', 'portrait', 'man', 'woman')) or hit_rel['eh_pessoa']:
             item['mode'] = 'cutout'
             item['kind'] = 'pessoa'
+            item['needs_confirmation'] = True
+        elif hit_rel['categoria'] in ('lugar', 'organizacao', 'produto', 'marca', 'empresa'):
+            item['kind'] = hit_rel['categoria']
         value.setdefault('assets', []).append(item)
         downloaded.append(item)
     for candidate in pending:
