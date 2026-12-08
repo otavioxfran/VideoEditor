@@ -326,10 +326,10 @@ def main():
     produzir.add_argument('spec', help='Caminho do SPEC.json com os vídeos da produção')
     produzir.add_argument('--only', nargs='+', metavar='NOME', help='Produz somente estes vídeos')
     produzir.add_argument('--out', help='Pasta de saída (padrão: o "out" do SPEC ou ~/Videos/Editados/v2)')
-    produzir.add_argument('--ate', choices=['processar', 'tropecos', 'exportar', 'acabar', 'imagens', 'auditar', 'thumbs'],
-                          help='Para depois desta etapa (as seguintes não rodam)')
+    produzir.add_argument('--ate', choices=['processar', 'tropecos', 'exportar', 'acabar', 'imagens', 'auditar', 'thumbs', 'previa'],
+                          help='Para depois desta etapa (as seguintes não rodam; "previa" é opcional e roda no fim)')
     produzir.add_argument('--refazer', nargs='+', metavar='ETAPA',
-                          choices=['processar', 'tropecos', 'exportar', 'acabar', 'imagens', 'auditar', 'thumbs'],
+                          choices=['processar', 'tropecos', 'exportar', 'acabar', 'imagens', 'auditar', 'thumbs', 'previa'],
                           help='Força estas etapas mesmo que já estejam concluídas')
     produzir.add_argument('--sem-tropecos', action='store_true',
                           help='Não planeja nem aplica os cortes de tropeços')
@@ -358,6 +358,37 @@ def main():
     publicacao_status.add_argument('--only', nargs='+', metavar='NOME',
                                    help='Confere somente estes vídeos')
     publicacao_status.add_argument('--out', help='Pasta de saída (padrão: o "out" do SPEC)')
+    previa = sub.add_parser(
+        'previa',
+        help='Prévia única: todas as decisões num HTML local e aplicação por número',
+    )
+    previa_sub = previa.add_subparsers(dest='previa_command', required=True)
+    previa_montar = previa_sub.add_parser(
+        'montar',
+        help='Coleta as decisões, gera os clipes antes/depois e escreve previa.html',
+    )
+    previa_montar.add_argument('spec', help='Caminho do SPEC.json da produção')
+    previa_montar.add_argument('--only', nargs='+', metavar='NOME',
+                               help='Monta somente estes vídeos')
+    previa_montar.add_argument('--out', help='Pasta da prévia (padrão: o "out" do SPEC)')
+    previa_montar.add_argument('--jobs-dir', default=None,
+                               help='Pasta de jobs alternativa (somente leitura)')
+    previa_montar.add_argument('--sem-clipes', action='store_true',
+                               help='Só coleta e escreve a página, sem renderizar clipes')
+    previa_aplicar = previa_sub.add_parser(
+        'aplicar',
+        help='Aplica as decisões aprovadas por número (e desfaz as listadas)',
+    )
+    previa_aplicar.add_argument('spec', help='Caminho do SPEC.json da produção')
+    previa_aplicar.add_argument('--video', required=True, metavar='NOME',
+                                help='Nome do vídeo no SPEC')
+    previa_aplicar.add_argument('--itens', default=None, metavar='NÚMEROS',
+                                help='Números aprovados, ex.: 1,3,5-8')
+    previa_aplicar.add_argument('--desfazer', default=None, metavar='NÚMEROS',
+                                help='Números já aplicados que devem ser desfeitos, ex.: 2')
+    previa_aplicar.add_argument('--out', help='Pasta onde está a prévia (padrão: o "out" do SPEC)')
+    previa_aplicar.add_argument('--jobs-dir', default=None,
+                                help='Pasta de jobs alternativa')
     args = parser.parse_args()
     if args.command == 'analytics':
         from video_editor.analytics.cli import run as run_analytics
@@ -462,6 +493,42 @@ def main():
         )
         print(json.dumps(valor, ensure_ascii=False, indent=2)
               if args.json else observabilidade.texto(valor))
+        return
+    if args.command == 'previa':
+        from video_editor import previa
+        from video_editor.producao.spec import SpecError, load_spec
+        try:
+            if args.previa_command == 'montar':
+                resultado = previa.montar(
+                    args.spec, only=args.only, out=args.out,
+                    jobs_dir=args.jobs_dir, sem_clipes=args.sem_clipes,
+                )
+                print(f"prévia: {resultado['total']} item(ns) em "
+                      f"{resultado['videos']} vídeo(s)")
+                for tipo, quantidade in sorted(resultado['por_tipo'].items()):
+                    print(f'  {tipo}: {quantidade}')
+                print(f"página: {resultado['html']}")
+            else:
+                spec = load_spec(args.spec)
+                resultado = previa.aplicar(
+                    spec, args.video, itens=args.itens, desfazer=args.desfazer,
+                    out=args.out, jobs_dir=args.jobs_dir,
+                )
+                if resultado.get('aviso'):
+                    print(f"Aviso: {resultado['aviso']}")
+                print(f"prévia: {len(resultado['aprovados'])} aprovado(s), "
+                      f"{len(resultado['desfeitos'])} desfeito(s)")
+                for registro in resultado['registros']:
+                    print(f"  #{registro.get('n')}: {registro.get('resultado')}")
+                if resultado['etapas']:
+                    print('Refaça: python cli.py produzir '
+                          f'"{args.spec}" --only {args.video} --refazer '
+                          + ' '.join(resultado['etapas']))
+                else:
+                    print('Nada precisa ser renderizado de novo.')
+        except (previa.PreviaErro, SpecError, ValueError, OSError, RuntimeError) as erro:
+            print(f'Erro: {erro}', file=sys.stderr)
+            sys.exit(1)
         return
     jobs, worker = app.state.jobs, app.state.worker
     if args.command == 'studio':
