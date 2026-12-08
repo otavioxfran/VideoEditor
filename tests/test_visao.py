@@ -355,7 +355,7 @@ def test_relatorio_mostra_gestos_e_descartados(tmp_path):
             dict(t=70.0, tipo='cabeça virada', dur=0.3, detalhe='',
                  status='descartado', motivo='gesto mais curto que o mínimo'),
         ]))
-    assert '## 8. Gestos' in md
+    assert '## 7. Gestos' in md
     assert '| 1:05.0 | rosto encoberto | 1.20 s | mão no rosto |' in md
     assert 'Descartados pela triagem (1)' in md
     assert 'gesto mais curto que o mínimo' in md

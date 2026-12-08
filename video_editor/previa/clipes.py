@@ -3,8 +3,7 @@
 O método é o mesmo que o revisor usava à mão: recorta os trechos da gravação
 original com `trim` e junta com `concat` no FFmpeg, com NVENC quando existe e
 `-cq 28`. Cada clipe recebe uma faixa de título com o número, o tipo e a duração
-da mudança. Para camadas (imagem, card, texto, zoom) o clipe sai do vídeo final,
-que é onde a camada já existe.
+da mudança. Para o zoom o clipe sai do vídeo final, que é onde ele já existe.
 """
 import math
 import os
@@ -19,7 +18,7 @@ SEPARADOR_S = 0.45
 LARGURA = 1280
 ALTURA = 720
 FPS = 30
-TIPOS_CAMADA = frozenset({'imagem', 'card', 'texto', 'zoom'})
+TIPOS_CAMADA = frozenset({'zoom'})
 
 
 def _num(valor):

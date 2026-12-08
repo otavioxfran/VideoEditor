@@ -64,15 +64,6 @@ def test_coleta_normaliza_todas_as_fontes_com_numeracao_estavel(tmp_path, jobs, 
     })
     out = tmp_path / 'out'
     out.mkdir()
-    (out / 'v-imagens.json').write_text(json.dumps({
-        'aplicadas': [dict(kind='overlay', inicio=3.0, fim=4.0, termo='aplicada',
-                           arquivo='a.png', motivo='ok')],
-        'para_revisar': [dict(kind='overlay', inicio=5.0, fim=6.0, termo='revisar',
-                              arquivo='b.png', motivo='pessoa')],
-        'descartadas': [dict(kind='overlay', inicio=7.0, fim=8.0, termo='fora',
-                             arquivo='c.png', motivo='fora da janela')],
-        'textos': [dict(inicio=9.0, fim=9.5, texto='texto', motivo='ênfase')],
-    }), encoding='utf-8')
     (out / 'auditoria').mkdir()
     (out / 'auditoria' / 'v-auditoria.json').write_text(json.dumps({
         'categorias': {
@@ -94,7 +85,8 @@ def test_coleta_normaliza_todas_as_fontes_com_numeracao_estavel(tmp_path, jobs, 
     spec, _caminho = _spec(tmp_path, jobs, out)
     dados = coletar(spec, spec.videos[0], out=out, jobs_dir=spec.jobs_dir())
     tipos = [item['tipo'] for item in dados['itens']]
-    assert {'sugestao', 'tropeco', 'gesto', 'imagem', 'texto', 'zoom', 'auditoria'} <= set(tipos)
+    assert {'sugestao', 'tropeco', 'gesto', 'zoom', 'auditoria'} <= set(tipos)
+    assert not {'imagem', 'card', 'texto'} & set(tipos)
     assert len([item for item in dados['itens'] if item['tipo'] == 'auditoria']) == 1
     assert dados['itens'][0]['n'] == 1
     assert [item['n'] for item in dados['itens']] == list(
@@ -102,13 +94,6 @@ def test_coleta_normaliza_todas_as_fontes_com_numeracao_estavel(tmp_path, jobs, 
     )
     tropeco = next(item for item in dados['itens'] if item['tipo'] == 'tropeco')
     assert tropeco['acao_padrao'] == 'aplicar'
-    revisar = next(item for item in dados['itens']
-                   if (item.get('dados') or {}).get('termo') == 'revisar')
-    assert revisar['acao_padrao'] == 'nao_aplicar'
-    aplicada = next(item for item in dados['itens']
-                    if (item.get('dados') or {}).get('termo') == 'aplicada')
-    assert aplicada['acao_padrao'] == 'aplicar'
-
     outra = coletar(spec, spec.videos[0], out=out, jobs_dir=spec.jobs_dir())
     assert [(item['n'], item['tipo'], item['inicio_fonte'], item['texto'])
             for item in dados['itens']] == [
@@ -196,35 +181,6 @@ def test_aplicar_corte_e_desfazer_com_job_falso(tmp_path, jobs, ready):
     desfeito = aplicar(spec, 'v', desfazer='1', out=str(out), jobs=jobs)
     assert desfeito['alterou_cortes'] is True
     assert jobs.read(jid, 'edit.json')['cuts'] == []
-
-
-def test_imagem_aprovada_e_recusada_no_plano(tmp_path, jobs, ready):
-    ready()
-    out = tmp_path / 'out'
-    out.mkdir()
-    plano = dict(
-        overlays=[], banners=[], cards=[], aplicadas=[], descartadas=[],
-        para_revisar=[dict(kind='overlay', inicio=3.0, fim=4.0, termo='gato',
-                           arquivo='gato.png', motivo='pessoa')],
-        textos=[],
-    )
-    (out / 'v-imagens.json').write_text(json.dumps(plano), encoding='utf-8')
-    spec, caminho = _spec(tmp_path, jobs, out)
-    montar(str(caminho), out=str(out), jobs_dir=str(jobs.root), sem_clipes=True)
-    aplicar(spec, 'v', itens='1', out=str(out), jobs=jobs)
-    aprovado = json.loads((out / 'v-imagens.json').read_text(encoding='utf-8'))
-    assert len(aprovado['aplicadas']) == 1
-    assert len(aprovado['overlays']) == 1
-    assert aprovado['para_revisar'] == []
-    assert aprovado['decisoes'][0]['decisao'] == 'aplicar'
-
-    montar(str(caminho), out=str(out), jobs_dir=str(jobs.root), sem_clipes=True)
-    aplicar(spec, 'v', desfazer='1', out=str(out), jobs=jobs)
-    recusado = json.loads((out / 'v-imagens.json').read_text(encoding='utf-8'))
-    assert recusado['aplicadas'] == []
-    assert len(recusado['descartadas']) == 1
-    assert recusado['overlays'] == []
-    assert recusado['decisoes'][-1]['decisao'] == 'descartar'
 
 
 def test_etapa_opcional_previa_roda_no_fim_da_producao(tmp_path, jobs, ready):

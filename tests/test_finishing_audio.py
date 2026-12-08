@@ -4,8 +4,7 @@ import subprocess
 import pytest
 
 from video_editor import media
-from video_editor.finishing import audio, models
-from video_editor.finishing import render as finishing_render
+from video_editor.finishing import audio
 
 
 pytestmark = pytest.mark.slow
@@ -137,28 +136,6 @@ def test_digital_silence_is_not_counted_as_noise(tmp_path):
     result = audio.analyze(_digital_silence(tmp_path / 'digital.wav'))
     assert result['background_noise_dbfs'] is None
     assert 'noise' not in {item['code'] for item in result['diagnostics']}
-
-
-def test_plan_audio_key_is_loaded(tmp_path):
-    path = tmp_path / 'plan.json'
-    path.write_text(json.dumps({
-        'audio': {'target_lufs': -15, 'true_peak': -1.5, 'lra': 6, 'denoise': 'off'}
-    }), encoding='utf-8')
-    plan = models.load_plan(path)
-    assert plan.audio['target_lufs'] == -15
-
-
-def test_render_masters_when_plan_has_audio(tmp_path):
-    source = _video(tmp_path / 'source.mp4')
-    result = finishing_render.render(
-        source,
-        models.Plan(audio={'target_lufs': -14, 'denoise': 'off'}),
-        tmp_path / 'render.mp4',
-        work_dir=tmp_path / 'parts',
-        encoder='libx264',
-    )
-    assert result['audio'] is not None
-    assert result['audio']['after']['integrated_lufs'] == pytest.approx(-14, abs=1)
 
 
 def test_master_reports_measured_loudness_not_the_target(tmp_path):

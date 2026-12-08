@@ -67,25 +67,8 @@ def main():
     voice_scan = voice_sub.add_parser('scan')
     voice_scan.add_argument('job_id')
     voice_scan.add_argument('--json', action='store_true')
-    finish = sub.add_parser('finish', help='Acabamento: overlays, cards, tarjas, CapCut e render')
+    finish = sub.add_parser('finish', help='Acabamento: áudio da voz e whoosh nas trocas de cena')
     finish_sub = finish.add_subparsers(dest='finish_command', required=True)
-    finish_render = finish_sub.add_parser('render')
-    finish_render.add_argument('job_id')
-    finish_render.add_argument('--plan', required=True)
-    finish_render.add_argument('--base')
-    finish_render.add_argument('--output')
-    audio_group = finish_render.add_mutually_exclusive_group()
-    audio_group.add_argument('--master-audio', action='store_true')
-    audio_group.add_argument('--no-master-audio', action='store_true')
-    finish_capcut = finish_sub.add_parser('capcut')
-    finish_capcut.add_argument('job_id')
-    finish_capcut.add_argument('--plan', required=True)
-    finish_capcut.add_argument('--template', required=True)
-    finish_capcut.add_argument('--target')
-    finish_capcut.add_argument('--name')
-    finish_fetch = finish_sub.add_parser('fetch-images')
-    finish_fetch.add_argument('--query', action='append', required=True)
-    finish_fetch.add_argument('--out')
     finish_audio = finish_sub.add_parser('audio', help='Analisar e masterizar áudio de voz')
     audio_sub = finish_audio.add_subparsers(dest='audio_command', required=True)
     audio_analyze = audio_sub.add_parser('analyze')
@@ -98,26 +81,6 @@ def main():
     audio_master.add_argument('--denoise', choices=('auto', 'on', 'off'), default=None)
     audio_master.add_argument('--profile', choices=('voz', 'natural'), default='voz',
                               help='voz: EQ + compressor; natural: preserva a voz gravada, só retoque leve')
-    finish_suggest = finish_sub.add_parser('suggest')
-    finish_suggest.add_argument('job_id')
-    finish_suggest.add_argument('--export')
-    finish_review = finish_sub.add_parser('review')
-    finish_review.add_argument('job_id')
-    finish_decide = finish_sub.add_parser('decide')
-    finish_decide.add_argument('job_id')
-    finish_decide.add_argument('item_id')
-    finish_decide.add_argument('action', choices=('accept', 'reject'))
-    finish_plan = finish_sub.add_parser('plan')
-    finish_plan.add_argument('job_id')
-    finish_plan.add_argument('--out')
-    finish_plan.add_argument('--accept-all', action='store_true')
-    finish_describe = finish_sub.add_parser('describe')
-    finish_describe.add_argument('job_id')
-    finish_library = finish_sub.add_parser('library')
-    library_sub = finish_library.add_subparsers(dest='library_command', required=True)
-    library_expand = library_sub.add_parser('expand')
-    library_expand.add_argument('job_id')
-    library_expand.add_argument('--dry-run', action='store_true')
     finish_whoosh = finish_sub.add_parser(
         'whoosh',
         help='Detecta trocas de cena no vídeo exportado e mixa whoosh por baixo da voz',
@@ -305,31 +268,17 @@ def main():
         '--jobs-dir', default=None,
         help='Pasta de jobs alternativa (somente leitura; vence JOBS_DIR)',
     )
-    texto_previa = sub.add_parser(
-        'texto-previa',
-        help='Gera PNG de prévia de estilo do texto animado com 3 amostras',
-    )
-    texto_previa.add_argument('--job', dest='job_id', default=None,
-                              help='ID do job em jobs/ para escolher 3 textos reais de amostra')
-    texto_previa.add_argument('--jobs-dir', default=None,
-                              help='Pasta de jobs alternativa (somente leitura; vence JOBS_DIR)')
-    texto_previa.add_argument('--out', default=None,
-                              help='Caminho do PNG de saída (padrão: texto-previa.png na pasta atual)')
-    texto_previa.add_argument('--texto', action='append', default=[],
-                              help='Texto de amostra (pode repetir até 3 vezes)')
-    texto_previa.add_argument('--fonte', default=None,
-                              help='Caminho ou nome da fonte em negrito')
     produzir = sub.add_parser(
         'produzir',
-        help='Da gravação à entrega: processa, tropeços, exporta, acaba, coloca imagens, audita e gera thumbs',
+        help='Da gravação à entrega: processa, tropeços, exporta, acaba, audita e gera thumbs',
     )
     produzir.add_argument('spec', help='Caminho do SPEC.json com os vídeos da produção')
     produzir.add_argument('--only', nargs='+', metavar='NOME', help='Produz somente estes vídeos')
     produzir.add_argument('--out', help='Pasta de saída (padrão: o "out" do SPEC ou ~/Videos/Editados/v2)')
-    produzir.add_argument('--ate', choices=['processar', 'tropecos', 'exportar', 'acabar', 'imagens', 'auditar', 'thumbs', 'previa'],
+    produzir.add_argument('--ate', choices=['processar', 'tropecos', 'exportar', 'acabar', 'auditar', 'thumbs', 'previa'],
                           help='Para depois desta etapa (as seguintes não rodam; "previa" é opcional e roda no fim)')
     produzir.add_argument('--refazer', nargs='+', metavar='ETAPA',
-                          choices=['processar', 'tropecos', 'exportar', 'acabar', 'imagens', 'auditar', 'thumbs', 'previa'],
+                          choices=['processar', 'tropecos', 'exportar', 'acabar', 'auditar', 'thumbs', 'previa'],
                           help='Força estas etapas mesmo que já estejam concluídas')
     produzir.add_argument('--sem-tropecos', action='store_true',
                           help='Não planeja nem aplica os cortes de tropeços')
@@ -434,21 +383,6 @@ def main():
         print(f'Resumo: {res["correcao"]["resumo"]}')
         print(f'Filtro: {res["correcao"]["filtro"] or "(nenhum)"}')
         print(f'Prévia: {res["arquivo"]}')
-        return
-    if args.command == 'texto-previa':
-        from video_editor.finishing import texto as texto_module
-        try:
-            res = texto_module.gerar_previa_estilo(
-                destino=args.out,
-                textos=args.texto or None,
-                job_id=args.job_id,
-                jobs_dir=args.jobs_dir,
-                font=args.fonte,
-            )
-        except (ValueError, FileNotFoundError, RuntimeError, OSError) as erro:
-            print(f'Erro: {erro}', file=sys.stderr)
-            sys.exit(1)
-        print(f'Prévia: {res["arquivo"]} ({res["tamanho"][0]}x{res["tamanho"][1]})')
         return
     if args.command == 'auditar':
         from video_editor.auditoria.resolver import AuditoriaErro
@@ -675,9 +609,6 @@ def main():
         )
     elif args.command == 'finish':
         import json
-        from video_editor.finishing import assets, capcut, models
-        from video_editor.finishing import render as finishing_render
-        from video_editor.finishing import suggest
         if args.finish_command == 'audio':
             from video_editor.finishing import audio
             if args.audio_command == 'analyze':
@@ -696,17 +627,6 @@ def main():
                 print('Filtros aplicados:')
                 for item in value['filters']:
                     print(f"- {item['filter']}: {item['reason']}")
-        elif args.finish_command == 'fetch-images':
-            from video_editor.settings import DATA_DIR
-            out = Path(args.out) if args.out else DATA_DIR / 'scratch' / 'finishing-images'
-            records = assets.fetch_images(args.query, out)
-            print(f'{len(records)} imagem(ns) em {out}')
-            for record in records:
-                print(record['path'], record['license'])
-        elif args.finish_command == 'library':
-            from video_editor.finishing import library as library_module
-            value = library_module.expand(jobs, args.job_id, dry_run=args.dry_run)
-            print(json.dumps(value, ensure_ascii=False, indent=2))
         elif args.finish_command == 'whoosh':
             from video_editor.finishing import scene_sound
             if not args.dry_run and not args.out:
@@ -735,81 +655,6 @@ def main():
             except (ValueError, FileNotFoundError, RuntimeError, OSError) as erro:
                 print(erro, file=sys.stderr)
                 sys.exit(1)
-        elif args.finish_command == 'suggest':
-            value = suggest.suggest(jobs, args.job_id, args.export)
-            counts = {}
-            for item in value['items']:
-                counts[item['kind']] = counts.get(item['kind'], 0) + 1
-            print(f"revisão {value['revision']}: {len(value['items'])} sugestão(ões)")
-            for kind, count in sorted(counts.items()):
-                print(f'- {kind}: {count}')
-        elif args.finish_command == 'review':
-            value = suggest.load_suggestions(jobs, args.job_id)
-            print(f"revisão {value['revision']}: {len(value['items'])} sugestão(ões)")
-            for index, item in enumerate(value['items'], 1):
-                print(
-                    f"{index}. [{item['start']:.2f}-{item['end']:.2f}] "
-                    f"{item['kind']} | {item['reason']} | {item['status']}"
-                    + (' | needs_text' if item.get('needs_text') else '')
-                )
-        elif args.finish_command == 'decide':
-            value = suggest.load_suggestions(jobs, args.job_id)
-            value = suggest.decide(jobs, args.job_id, dict(
-                expected_revision=value['revision'], item_id=args.item_id,
-                action=args.action,
-            ))
-            print(f"revisão {value['revision']}")
-        elif args.finish_command == 'plan':
-            value = suggest.build_plan(
-                jobs, args.job_id, out=args.out, accept_all=args.accept_all
-            )
-            print(value['path'])
-        elif args.finish_command == 'describe':
-            value = suggest.describe(jobs, args.job_id)
-            if value['text'].strip():
-                print(value['text'])
-            else:
-                print('Descrição vazia: gere o briefing editorial (títulos, resumo e capítulos) '
-                      'no Studio e aceite sugestões com créditos antes de descrever.')
-        else:
-            jobs.info(args.job_id)
-            plan = models.load_plan(args.plan)
-            if args.finish_command == 'render':
-                master = True if args.master_audio else False if args.no_master_audio else None
-                if args.base:
-                    base = Path(args.base)
-                else:
-                    exports = jobs.path(args.job_id, 'exports')
-                    candidates = []
-                    if exports.is_dir():
-                        for directory in exports.iterdir():
-                            video = directory / 'video.mp4'
-                            record = directory / 'export.json'
-                            if not video.is_file():
-                                continue
-                            complete = True
-                            if record.is_file():
-                                try:
-                                    complete = json.loads(
-                                        record.read_text(encoding='utf-8')
-                                    ).get('state') == 'complete'
-                                except (OSError, ValueError):
-                                    complete = False
-                            if complete:
-                                candidates.append(video)
-                    if not candidates:
-                        parser.error('Nenhum export completo; informe --base.')
-                    base = max(candidates, key=lambda item: item.stat().st_mtime)
-                output = Path(args.output) if args.output else base.with_name(base.stem + '-final.mp4')
-                result = finishing_render.render(
-                    base, plan, output, master_audio=master
-                )
-                print(json.dumps(result, ensure_ascii=False, indent=2))
-            else:
-                result = capcut.export_draft(
-                    args.template, plan, target=args.target, name=args.name
-                )
-                print(json.dumps(result, ensure_ascii=False, indent=2))
     elif args.command == 'export':
         with jobs.runtime_lock():
             item = app.state.exports.request(args.job_id, args.revision)

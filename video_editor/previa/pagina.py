@@ -12,9 +12,6 @@ ROTULOS = {
     'tropeco': 'Tropeço',
     'sugestao': 'Sugestão editorial',
     'gesto': 'Gesto / frase sem fim',
-    'imagem': 'Imagem',
-    'card': 'Card',
-    'texto': 'Texto animado',
     'zoom': 'Zoom de ênfase',
     'auditoria': 'Alerta da auditoria',
     'cor': 'Cor',
@@ -128,15 +125,6 @@ def _acao(item):
                     f'Para devolver o trecho, use <code>--desfazer {numero}</code>.')
         return (f'Se aprovar (<code>--itens {numero}</code>): corta {trecho} da '
                 'gravação e refaz o export.')
-    if tipo in ('imagem', 'card'):
-        if item.get('acao_padrao') == 'aplicar':
-            return (f'Se aprovar: a camada continua no vídeo. '
-                    f'Para recusar, use <code>--desfazer {numero}</code>.')
-        return (f'Se aprovar (<code>--itens {numero}</code>): a camada entra no plano '
-                'de imagens e o vídeo é renderizado de novo.')
-    if tipo == 'texto':
-        return ('Texto animado já aplicado: confira o resultado; para mudar, ajuste o '
-                'SPEC e rode <code>imagens</code> de novo.')
     if tipo == 'zoom':
         return ('O zoom já está no export. Não há desfazer individual: para desligar, '
                 'ajuste o SPEC/perfil e rode <code>--refazer exportar</code>.')

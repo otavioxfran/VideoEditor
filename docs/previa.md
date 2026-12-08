@@ -2,7 +2,7 @@
 
 A produção já faz quase tudo sozinha. O que sobra para o criador é um punhado de
 decisões espalhadas em arquivos diferentes: tropeços aceitos, sugestões
-editoriais, gestos, imagens/cards/textos, zoom de ênfase, alertas da auditoria e
+editoriais, gestos, zoom de ênfase, alertas da auditoria e
 a correção de cor. A **prévia única** junta tudo num HTML local, com um clipe
 curto de antes/depois por item, numerado. O criador revisa em poucos minutos e
 aprova pelos números.
@@ -36,8 +36,7 @@ tempo); o resto da produção não muda.
 
 Depois de aplicar, o comando imprime as etapas que precisam rodar de novo:
 
-- corte/restauração: `exportar acabar imagens auditar previa`;
-- só imagem: `imagens auditar previa`.
+- corte/restauração: `exportar acabar auditar previa`.
 
 ## O que entra na página
 
@@ -49,7 +48,6 @@ página mostra o diagnóstico (por exemplo `gestos: ausente`).
 | Tropeços | `jobs/<id>/editorial/tropecos.json` | só os aceitos pela verificação; se o trecho já saiu do vídeo, vira "aplicado — desfazer?" |
 | Sugestões | `jobs/<id>/editorial/sugestoes.json` | "sugerido — aplicar?" |
 | Gestos | `jobs/<id>/editorial/gestos.json` | opcional (VE-T25); "sugerido — aplicar?" |
-| Imagens/cards/textos | `<out>/<nome>-imagens.json` | aplicadas viram "desfazer?"; `para_revisar` e `descartadas`, "aplicar?" |
 | Zoom de ênfase | `export.json` (`zoom_enfase.momentos`) | "já no export — conferir" |
 | Auditoria | `<out>/auditoria/<nome>-auditoria.json` | só `confirmado` e `incerto`; "conferir à mão" |
 | Cor | `python cli.py cor-previa` | quando o SPEC tem `cor: auto`; imagem A/B |
@@ -108,10 +106,6 @@ Testar o comando do FFmpeg não renderiza nada; o teste `slow`
 
 - Cortes/restaurações: `editing.mutate` com `expected_revision`, `action`,
   `start`, `end` e um `label` que identifica o item da prévia.
-- Imagens/cards: o plano `<nome>-imagens.json` recebe a decisão em `decisoes`,
-  o item é movido entre `aplicadas`, `para_revisar` e `descartadas` e a camada
-  entra/sai de `overlays`/`banners`. Quando o item veio do painel de imagens, o
-  status também é sincronizado em `finishing/suggestions.json`.
 - Auditoria, zoom e cor: ficam registrados em `<out>/previa/decisoes.json` (não
   existe correção automática para eles hoje).
 
@@ -120,8 +114,6 @@ marcados é opcional.
 
 ## Limitações
 
-- A decisão de imagem é registrada no plano; o vídeo com a camada só é
-  renderizado quando a etapa `imagens` roda de novo.
 - Zoom de ênfase não tem desfazer individual: desligue no SPEC/perfil e refaça
   `exportar`.
 - A auditoria só oferece itens com JSON da VE-T20. Produções antigas, que só têm

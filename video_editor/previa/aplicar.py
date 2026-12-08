@@ -1,8 +1,7 @@
 """Aplica as decisões tomadas na prévia única.
 
 Cortes e restaurações passam por `editing.mutate` — a mesma API, com
-`expected_revision`, que o resto do sistema usa. Imagens aprovadas/recusadas são
-movidas no plano `<nome>-imagens.json`. O resto (auditoria, zoom, cor) fica
+`expected_revision`, que o resto do sistema usa. O resto (auditoria, zoom, cor) fica
 registrado em `previa/decisoes.json`; nada é inventado por cima do que o sistema
 já sabe fazer.
 """
@@ -16,7 +15,6 @@ from video_editor.editing import load_edit, mutate
 from video_editor.timeline import build_timeline
 
 CORTES = frozenset({'tropeco', 'sugestao', 'gesto'})
-CAMADAS = frozenset({'imagem', 'card'})
 TOLERANCIA = 0.01
 
 
@@ -164,180 +162,6 @@ def aplicar_cortes(jobs, job_id, revisao, aprovados, desfeitos, log=print):
     return revisao, alterou, registros
 
 
-def _chave(item):
-    dados = item.get('dados') or {}
-    inicio = _numero(dados.get('inicio', item.get('final_t')))
-    fim = _numero(dados.get('fim'))
-    return (
-        round(inicio, 3) if inicio is not None else None,
-        round(fim, 3) if fim is not None else None,
-        str(dados.get('kind') or ''),
-        str(dados.get('termo') or dados.get('frase') or '').strip().lower(),
-    )
-
-
-def _mesma_entrada(entrada, chave):
-    inicio = _numero(entrada.get('inicio', entrada.get('start')))
-    fim = _numero(entrada.get('fim', entrada.get('end')))
-    return (
-        (chave[0] is None or inicio is None or abs(inicio - chave[0]) <= TOLERANCIA)
-        and (chave[1] is None or fim is None or abs(fim - chave[1]) <= TOLERANCIA)
-        and (not chave[2] or str(entrada.get('kind') or '') == chave[2])
-        and (not chave[3] or str(
-            entrada.get('termo') or entrada.get('frase') or ''
-        ).strip().lower() == chave[3])
-    )
-
-
-def _camada(entrada, tipo):
-    inicio = _numero(entrada.get('inicio', entrada.get('start')))
-    fim = _numero(entrada.get('fim', entrada.get('end')))
-    termo = str(entrada.get('termo') or entrada.get('frase') or '')
-    kind = str(entrada.get('kind') or '')
-    if kind == 'banner':
-        return dict(start=inicio, end=fim, first=termo, second='')
-    return dict(
-        start=inicio, end=fim,
-        image=entrada.get('arquivo') or '',
-        mode='fill' if kind == 'cover' else 'contain',
-        webcam_rect=None, sound='none',
-    )
-
-
-def _remover_camada(plano, entrada):
-    inicio = _numero(entrada.get('inicio'))
-    fim = _numero(entrada.get('fim'))
-    arquivo = Path(str(entrada.get('arquivo') or '')).name.lower()
-    termo = str(entrada.get('termo') or entrada.get('frase') or '').strip().lower()
-    for chave in ('overlays', 'banners'):
-        lista = plano.get(chave)
-        if not isinstance(lista, list):
-            continue
-        restantes = []
-        for camada in lista:
-            mesmo_tempo = (
-                abs(float(camada.get('start') or 0) - (inicio or 0)) <= TOLERANCIA
-                and abs(float(camada.get('end') or 0) - (fim or 0)) <= TOLERANCIA
-            )
-            mesmo_arquivo = (
-                not arquivo or Path(str(camada.get('image') or '')).name.lower() == arquivo
-            )
-            mesmo_termo = (
-                chave != 'banners' or not termo
-                or str(camada.get('first') or '').strip().lower() == termo
-            )
-            if mesmo_tempo and mesmo_arquivo and mesmo_termo:
-                continue
-            restantes.append(camada)
-        plano[chave] = restantes
-
-
-def _sincronizar_sugestao(jobs, job_id, sugestao_id, aprovado, log=print):
-    if not jobs or not job_id or not sugestao_id:
-        return False
-    caminho = jobs.path(job_id, 'finishing/suggestions.json')
-    documento = _ler_json(caminho)
-    if not isinstance(documento, dict):
-        return False
-    item = next((valor for valor in documento.get('items') or []
-                 if valor.get('id') == sugestao_id), None)
-    if item is None:
-        return False
-    item['status'] = 'accepted' if aprovado else 'rejected'
-    documento['revision'] = int(documento.get('revision') or 0) + 1
-    jobs.write(job_id, 'finishing/suggestions.json', documento)
-    log(f"  sugestão de imagem {sugestao_id}: {item['status']}")
-    return True
-
-
-def aplicar_imagens(video, aprovados, desfeitos, *, jobs=None, log=print):
-    """Move aprovações/recusas no plano `<nome>-imagens.json`."""
-    itens = [item for item in (aprovados + desfeitos)
-             if item.get('tipo') in CAMADAS]
-    if not itens:
-        return False, []
-    caminho = video.get('imagens_plano')
-    if not caminho:
-        raise PreviaErro('esta prévia não achou o plano de imagens da produção')
-    plano = _ler_json(caminho)
-    if not isinstance(plano, dict):
-        raise PreviaErro(f'plano de imagens ilegível: {caminho}')
-
-    alterou = False
-    registros = []
-    decisoes = plano.setdefault('decisoes', [])
-    for item in aprovados:
-        if item.get('tipo') not in CAMADAS:
-            continue
-        chave = _chave(item)
-        entrada = None
-        for lista in ('para_revisar', 'descartadas'):
-            valores = plano.get(lista)
-            if not isinstance(valores, list):
-                continue
-            for candidato in valores:
-                if isinstance(candidato, dict) and _mesma_entrada(candidato, chave):
-                    entrada = candidato
-                    valores.remove(candidato)
-                    break
-            if entrada is not None:
-                break
-        if entrada is None:
-            ja_aplicada = any(
-                isinstance(candidato, dict) and _mesma_entrada(candidato, chave)
-                for candidato in plano.get('aplicadas') or []
-            )
-            registros.append(dict(
-                n=item['n'],
-                resultado='já estava aplicado' if ja_aplicada
-                else 'não está mais no plano',
-            ))
-            continue
-        plano.setdefault('aplicadas', []).append(entrada)
-        plano.setdefault('overlays' if str(entrada.get('kind')) != 'banner' else 'banners',
-                         []).append(_camada(entrada, item.get('tipo')))
-        decisoes.append(dict(n=item['n'], tipo=item.get('tipo'), decisao='aplicar',
-                             inicio=entrada.get('inicio'), fim=entrada.get('fim'),
-                             em=storage.now()))
-        _sincronizar_sugestao(
-            jobs, video.get('job'), (item.get('dados') or {}).get('sugestao_id'),
-            True, log=log,
-        )
-        alterou = True
-        registros.append(dict(n=item['n'], resultado='aprovada no plano'))
-        log(f"#{item['n']} {item.get('tipo')}: aprovada no plano de imagens")
-
-    for item in desfeitos:
-        if item.get('tipo') not in CAMADAS:
-            continue
-        chave = _chave(item)
-        entrada = None
-        for candidato in plano.get('aplicadas') or []:
-            if isinstance(candidato, dict) and _mesma_entrada(candidato, chave):
-                entrada = candidato
-                plano['aplicadas'].remove(candidato)
-                break
-        if entrada is None:
-            registros.append(dict(n=item['n'], resultado='não está mais aplicado'))
-            continue
-        plano.setdefault('descartadas', []).append(entrada)
-        _remover_camada(plano, entrada)
-        decisoes.append(dict(n=item['n'], tipo=item.get('tipo'), decisao='descartar',
-                             inicio=entrada.get('inicio'), fim=entrada.get('fim'),
-                             em=storage.now()))
-        _sincronizar_sugestao(
-            jobs, video.get('job'), (item.get('dados') or {}).get('sugestao_id'),
-            False, log=log,
-        )
-        alterou = True
-        registros.append(dict(n=item['n'], resultado='recusada no plano'))
-        log(f"#{item['n']} {item.get('tipo')}: recusada no plano de imagens")
-
-    if alterou:
-        _escrever_json(caminho, plano)
-    return alterou, registros
-
-
 def _registrar(previa_dir, nome, registros):
     if not registros:
         return
@@ -412,13 +236,8 @@ def aplicar(spec, video, itens=None, desfazer=None, *, out=None, jobs_dir=None,
             jobs_obj, job_id, revisao, aprovados, desfeitos, log=log,
         )
 
-    alterou_imagens, registros_imagens = aplicar_imagens(
-        video_dados, aprovados, desfeitos, jobs=jobs_obj, log=log,
-    )
-    registros.extend(registros_imagens)
-
     for item in aprovados + desfeitos:
-        if item.get('tipo') in CORTES or item.get('tipo') in CAMADAS:
+        if item.get('tipo') in CORTES:
             continue
         registros.append(dict(
             n=item['n'], tipo=item.get('tipo'),
@@ -429,9 +248,7 @@ def aplicar(spec, video, itens=None, desfazer=None, *, out=None, jobs_dir=None,
     _registrar(previa_dir, video, registros)
 
     if alterou_cortes:
-        etapas = ['exportar', 'acabar', 'imagens', 'auditar', 'previa']
-    elif alterou_imagens:
-        etapas = ['imagens', 'auditar', 'previa']
+        etapas = ['exportar', 'acabar', 'auditar', 'previa']
     else:
         etapas = []
 
@@ -443,7 +260,6 @@ def aplicar(spec, video, itens=None, desfazer=None, *, out=None, jobs_dir=None,
         aprovados=[item['n'] for item in aprovados],
         desfeitos=[item['n'] for item in desfeitos],
         alterou_cortes=alterou_cortes,
-        alterou_imagens=alterou_imagens,
         registros=registros,
         etapas=etapas,
     )

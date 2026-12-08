@@ -41,13 +41,9 @@ def isolated_channel_profile(tmp_path, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def isolated_finishing(tmp_path, monkeypatch):
-    # Never read or grow the user's real image library, and never fetch images after an
-    # automatic export: tests stay offline.
+    # Never read or grow the user's real glossary: tests stay offline and isolated.
     from video_editor.analysis import glossary
-    from video_editor.finishing import suggest
-    monkeypatch.setattr(suggest, 'LIBRARY_PATH', tmp_path / 'finishing_library.local.json')
     monkeypatch.setattr(glossary, 'USER_GLOSSARY', tmp_path / 'glossary.local.json')
-    monkeypatch.setenv('VIDEO_EDITOR_AUTO_FINISHING', '0')
     # Background work outliving a test can hold its temporary files (Windows refuses to
     # delete open files): previews are not warmed, and the real screen OCR stays off unless
     # a test turns it on with its own monkeypatch.

@@ -4,8 +4,6 @@ from types import SimpleNamespace
 
 from video_editor import encoding, media
 from video_editor.export.renderer import DEFAULT_CONFIG
-from video_editor.finishing import models
-from video_editor.finishing import render as finishing_render
 
 
 def test_shared_encoder_args_have_quality_cap_and_cpu_pixel_format():
@@ -42,34 +40,6 @@ def _base(path):
         '-shortest', str(path),
     ], check=True)
     return path
-
-
-def test_finishing_falls_back_to_x264_on_gpu_failure_without_redoing_first_piece(
-    tmp_path, monkeypatch
-):
-    base = _base(tmp_path / 'base.mp4')
-    plan = models.Plan(cards=[models.Card(1, 'CORREÇÃO', ('teste',), '', .5)])
-    calls = []
-    nvenc = 0
-
-    def run(command):
-        nonlocal nvenc
-        calls.append(command)
-        if 'h264_nvenc' in command:
-            nvenc += 1
-            if nvenc == 2:
-                raise RuntimeError('CUDA driver failure')
-        Path(command[-1]).write_bytes(b'x')
-
-    monkeypatch.setattr(finishing_render, '_run', run)
-    result = finishing_render.render(
-        base, plan, tmp_path / 'out.mp4', work_dir=tmp_path / 'parts',
-        encoder='h264_nvenc',
-    )
-    assert result['encoder'] == 'libx264'
-    assert result['encoder_fallback'] is True
-    assert nvenc == 2
-    assert len([command for command in calls if 'h264_nvenc' in command]) == 2
 
 
 def test_exact_timescale_makes_every_frame_a_whole_number_of_ticks():

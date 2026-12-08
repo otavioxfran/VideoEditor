@@ -6,9 +6,9 @@ Fluxo curto:
     python cli.py previa aplicar SPEC.json --video nome --itens 1,3,5-8 [--desfazer 2]
 
 `montar` lê as fontes de cada vídeo (tropeços, sugestões editoriais, gestos,
-imagens/cards/textos, zoom de ênfase, auditoria e cor), recorta um clipe curto de
-antes/depois e escreve `<out>/previa/previa.html`. `aplicar` usa os números da
-página para cortar/restaurar pela API de edição e mover imagens no plano.
+zoom de ênfase, auditoria e cor), recorta um clipe curto de antes/depois e escreve
+`<out>/previa/previa.html`. `aplicar` usa os números da página para cortar/restaurar
+pela API de edição.
 """
 import json
 import threading

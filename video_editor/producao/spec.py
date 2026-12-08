@@ -18,65 +18,33 @@ from video_editor import settings
 from video_editor.acabamento.spec import (
     DEFAULT_OUT, ID_PATTERN, Capitulo, SpecError, format_error,
 )
-from video_editor.finishing import models as finishing_models
 
-ETAPAS = ('processar', 'tropecos', 'exportar', 'acabar', 'imagens', 'auditar', 'thumbs')
+ETAPAS = ('processar', 'tropecos', 'exportar', 'acabar', 'auditar', 'thumbs')
 ETAPAS_GPU = ('processar', 'tropecos', 'exportar')
-ETAPAS_CAUDA = ('acabar', 'imagens', 'auditar', 'thumbs')
+ETAPAS_CAUDA = ('acabar', 'auditar', 'thumbs')
+
+# Removed in Dec/2026 (images, data cards and kinetic text are done by hand in CapCut):
+# old SPECs that still carry these keys keep loading, the keys are just ignored.
+_CHAVES_REMOVIDAS_VIDEO = ('imagens', 'imagens_biblioteca_web', 'imagens_som', 'sons',
+                           'texto_animado', 'fontes_roteiro')
+_CHAVES_REMOVIDAS_SPEC = ('sons', 'fontes_roteiro')
 
 
-class SonsConfig(BaseModel):
-    """Configuração de mapa, teto e volume dos efeitos sonoros."""
-
-    model_config = ConfigDict(extra='forbid')
-
-    mapa: dict[str, str] = Field(default_factory=dict)
-    max_especiais: int = 4
-    volume_db: float = -27.0
-
-    @field_validator('mapa')
-    @classmethod
-    def _mapa(cls, value):
-        if not isinstance(value, dict):
-            raise ValueError('precisa ser um objeto {"categoria": "efeito"}')
-        limpo = {}
-        for chave, efeito in value.items():
-            nome_chave = str(chave).strip().lower()
-            if not nome_chave:
-                raise ValueError('chave vazia no mapa de sons')
-            if efeito is None:
-                valor = 'none'
-            else:
-                valor = str(efeito).strip().lower()
-                if valor in ('nenhum', 'nao', 'não'):
-                    valor = 'none'
-            if valor not in finishing_models.SOUNDS:
-                raise ValueError(f'efeito inválido para {nome_chave!r}: {efeito!r}')
-            limpo[nome_chave] = valor
-        return limpo
-
-    @field_validator('max_especiais')
-    @classmethod
-    def _max_especiais(cls, value):
-        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-            raise ValueError('precisa ser um inteiro maior ou igual a zero')
-        return int(value)
-
-    @field_validator('volume_db')
-    @classmethod
-    def _volume_db(cls, value):
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ValueError('precisa ser numérico')
-        valor = float(value)
-        if not math.isfinite(valor) or valor > 0.0 or valor < -60.0:
-            raise ValueError('precisa estar entre -60 e 0 dB')
-        return valor
+def _sem_chaves_removidas(dados, chaves):
+    if isinstance(dados, dict):
+        return {k: v for k, v in dados.items() if k not in chaves}
+    return dados
 
 
 class VideoProducao(BaseModel):
     """Uma gravação (ou um job já preparado) e o que o acabamento deve fazer."""
 
     model_config = ConfigDict(extra='forbid')
+
+    @model_validator(mode='before')
+    @classmethod
+    def _ignorar_removidas(cls, dados):
+        return _sem_chaves_removidas(dados, _CHAVES_REMOVIDAS_VIDEO)
 
     nome: str
     video: str | None = None
@@ -88,12 +56,6 @@ class VideoProducao(BaseModel):
     whoosh: bool = True
     cor: str = 'nao'
     zoom_enfase: bool = False
-    imagens: str = 'auto'
-    imagens_biblioteca_web: bool = False
-    imagens_som: str = 'auto'
-    sons: SonsConfig | None = None
-    texto_animado: str = 'nao'
-    fontes_roteiro: str | None = None
 
     @field_validator('nome')
     @classmethod
@@ -103,7 +65,7 @@ class VideoProducao(BaseModel):
             raise ValueError('use apenas letras, números, "_" e "-" (sem espaços ou barras)')
         return value
 
-    @field_validator('video', 'camera', 'fontes_roteiro', mode='before')
+    @field_validator('video', 'camera', mode='before')
     @classmethod
     def _caminho(cls, value):
         if value is None:
@@ -128,40 +90,6 @@ class VideoProducao(BaseModel):
     @field_validator('cor')
     @classmethod
     def _cor(cls, value):
-        valor = value.strip().lower()
-        if valor == 'não':
-            valor = 'nao'
-        if valor not in ('auto', 'nao'):
-            raise ValueError('use "auto" ou "nao"')
-        return valor
-
-    @field_validator('imagens')
-    @classmethod
-    def _imagens(cls, value):
-        valor = value.strip().lower()
-        if valor == 'não':
-            valor = 'nao'
-        if valor not in ('auto', 'revisar', 'nao'):
-            raise ValueError('use "auto", "revisar" ou "nao"')
-        return valor
-
-    @field_validator('imagens_som', mode='before')
-    @classmethod
-    def _imagens_som(cls, value):
-        if isinstance(value, bool):
-            return 'auto' if value else 'nenhum'
-        if not isinstance(value, str):
-            raise ValueError('use "auto" ou "nenhum"')
-        valor = value.strip().lower()
-        if valor in ('nao', 'não', 'none'):
-            valor = 'nenhum'
-        if valor not in ('auto', 'nenhum'):
-            raise ValueError('use "auto" ou "nenhum"')
-        return valor
-
-    @field_validator('texto_animado')
-    @classmethod
-    def _texto_animado(cls, value):
         valor = value.strip().lower()
         if valor == 'não':
             valor = 'nao'
@@ -206,16 +134,19 @@ class ProducaoSpec(BaseModel):
 
     model_config = ConfigDict(extra='forbid')
 
+    @model_validator(mode='before')
+    @classmethod
+    def _ignorar_removidas(cls, dados):
+        return _sem_chaves_removidas(dados, _CHAVES_REMOVIDAS_SPEC)
+
     out: str | None = None
     cartao: str | None = None
     jobs: str | None = None
-    fontes_roteiro: str | None = None
-    sons: SonsConfig | None = None
     videos: list[VideoProducao] = Field(min_length=1)
 
     _base: Path = PrivateAttr(default=Path('.'))
 
-    @field_validator('out', 'cartao', 'jobs', 'fontes_roteiro', mode='before')
+    @field_validator('out', 'cartao', 'jobs', mode='before')
     @classmethod
     def _texto(cls, value):
         if value is None:
@@ -272,25 +203,6 @@ class ProducaoSpec(BaseModel):
         path = Path(valor).expanduser()
         return path if path.is_absolute() else (self._base / path).resolve()
 
-    def caminho_fontes_roteiro(self, video):
-        valor = getattr(video, 'fontes_roteiro', None) or self.fontes_roteiro
-        if not valor:
-            return None
-        path = Path(valor).expanduser()
-        return path if path.is_absolute() else (self._base / path).resolve()
-
-    def config_sons(self, video):
-        """Configuração efetiva de sons para este vídeo (vídeo vence o SPEC global)."""
-        base = self.sons.model_dump(exclude_unset=True) if self.sons is not None else {}
-        local_cfg = getattr(video, 'sons', None)
-        local = local_cfg.model_dump(exclude_unset=True) if local_cfg is not None else {}
-        mapa = dict(base.get('mapa') or {})
-        mapa.update(local.get('mapa') or {})
-        merged = {**base, **local}
-        if mapa:
-            merged['mapa'] = mapa
-        return SonsConfig.model_validate(merged).model_dump()
-
     def select(self, only=None):
         if not only:
             return list(self.videos)
@@ -315,12 +227,9 @@ class ProducaoSpec(BaseModel):
 def assinatura_spec(spec, video):
     """Hash do trecho do SPEC que afeta este vídeo (inclui o cartão efetivo)."""
     cartao = spec.caminho_cartao(video)
-    fontes = spec.caminho_fontes_roteiro(video) if hasattr(spec, 'caminho_fontes_roteiro') else None
     dados = dict(
         video=video.model_dump(mode='json'),
         cartao=str(cartao) if cartao else None,
-        fontes_roteiro=str(fontes) if fontes else None,
-        sons=spec.config_sons(video) if hasattr(spec, 'config_sons') else None,
         jobs=str(spec.jobs_dir()),
     )
     texto = json.dumps(dados, ensure_ascii=False, sort_keys=True, separators=(',', ':'))

@@ -1,7 +1,6 @@
 """Coleta as decisões de um vídeo da produção num formato só, para a prévia.
 
-Cada fonte é opcional: um job sem `editorial/gestos.json`, uma produção sem plano de
-imagens ou uma auditoria que não gerou JSON apenas não contribuem com itens. O que
+Cada fonte é opcional: um job sem `editorial/gestos.json` ou uma auditoria que não gerou JSON apenas não contribuem com itens. O que
 importa é que a prévia continue de pé e que cada item diga de onde veio, qual trecho
 ele muda e qual é a ação padrão (`aplicar` quando já está no vídeo, `nao_aplicar`
 quando ainda é uma sugestão).
@@ -13,8 +12,7 @@ from video_editor.timeline import build_timeline, source_to_output
 
 # Ordem só para desempate; a prévia é cronológica.
 TIPOS = (
-    'tropeco', 'sugestao', 'gesto', 'imagem', 'card', 'texto', 'zoom',
-    'auditoria', 'cor',
+    'tropeco', 'sugestao', 'gesto', 'zoom', 'auditoria', 'cor',
 )
 _ORDEM_TIPO = {tipo: indice for indice, tipo in enumerate(TIPOS)}
 
@@ -269,105 +267,6 @@ def _sugestoes(itens, pasta, keeps, timeline, fontes):
         )
 
 
-def _sugestoes_finishing(pasta):
-    dados = _ler_json(Path(pasta) / 'finishing' / 'suggestions.json')
-    lista = (dados or {}).get('items') if isinstance(dados, dict) else None
-    return lista if isinstance(lista, list) else []
-
-
-def _achado_na_sugestao(item, sugestoes):
-    arquivo = Path(str(item.get('arquivo') or '')).name.lower()
-    termo = str(item.get('termo') or '').strip().lower()
-    for sugestao in sugestoes:
-        if not isinstance(sugestao, dict):
-            continue
-        if sugestao.get('kind') not in ('overlay', 'cover', 'banner', 'card'):
-            continue
-        if str(sugestao.get('kind')) != str(item.get('kind')):
-            continue
-        payload = sugestao.get('payload') or {}
-        imagem = Path(str(payload.get('image') or '')).name.lower()
-        if arquivo and imagem == arquivo:
-            return sugestao.get('id')
-        if termo and termo == str(sugestao.get('term') or sugestao.get('termo') or '').strip().lower():
-            return sugestao.get('id')
-    return None
-
-
-def _imagens(itens, out, nome, pasta, fontes):
-    caminho = Path(out) / f'{nome}-imagens.json'
-    plano = _ler_json(caminho)
-    if not isinstance(plano, dict):
-        fontes['imagens'] = 'ausente'
-        return None
-    fontes['imagens'] = 'ok'
-    sugestoes = _sugestoes_finishing(pasta) if pasta else []
-    tem_listas = any(chave in plano for chave in ('aplicadas', 'para_revisar', 'descartadas'))
-
-    def entrada(item, lista_nome, acao):
-        intervalo = _intervalo(item.get('inicio'), item.get('fim'))
-        if intervalo is None:
-            return
-        inicio, fim = intervalo
-        kind = str(item.get('kind') or '')
-        tipo = 'card' if kind in ('cartao_dado', 'card', 'banner') else 'imagem'
-        _adicionar(
-            itens, tipo=tipo, origem=caminho.name, inicio_fonte=None, fim_fonte=None,
-            final_t=round(inicio, 3),
-            texto=item.get('termo') or item.get('frase') or Path(
-                str(item.get('arquivo') or '')).stem or 'imagem',
-            motivo=item.get('motivo') or '',
-            acao_padrao=acao,
-            dados=dict(
-                item, lista=lista_nome, fim=round(fim, 3),
-                sugestao_id=_achado_na_sugestao(item, sugestoes),
-            ),
-        )
-
-    if tem_listas:
-        for lista_nome, acao in (
-            ('aplicadas', 'aplicar'),
-            ('para_revisar', 'nao_aplicar'),
-            ('descartadas', 'nao_aplicar'),
-        ):
-            lista = plano.get(lista_nome)
-            if not isinstance(lista, list):
-                continue
-            for item in lista:
-                if isinstance(item, dict):
-                    entrada(item, lista_nome, acao)
-    else:
-        # Planos antigos só têm as camadas prontas; são o que já está no vídeo.
-        for chave in ('overlays', 'banners'):
-            for item in plano.get(chave) or []:
-                if not isinstance(item, dict):
-                    continue
-                entrada(dict(
-                    kind='banner' if chave == 'banners' else item.get('mode') or 'overlay',
-                    inicio=item.get('start'), fim=item.get('end'),
-                    termo=item.get('first') or '',
-                    arquivo=item.get('image') or '',
-                    motivo='camada já aplicada no vídeo',
-                ), 'aplicadas', 'aplicar')
-
-    for item in plano.get('textos') or []:
-        if not isinstance(item, dict):
-            continue
-        intervalo = _intervalo(item.get('inicio'), item.get('fim'))
-        if intervalo is None:
-            continue
-        inicio, fim = intervalo
-        _adicionar(
-            itens, tipo='texto', origem=caminho.name, inicio_fonte=None,
-            fim_fonte=None, final_t=round(inicio, 3),
-            texto=item.get('texto') or 'texto animado',
-            motivo=item.get('motivo') or 'texto animado já aplicado',
-            acao_padrao='aplicar',
-            dados=dict(item, lista='textos', fim=round(fim, 3)),
-        )
-    return str(caminho)
-
-
 def _zoom(itens, pasta, estado, revisao, timeline, fontes):
     if not pasta:
         fontes['zoom'] = 'sem job'
@@ -488,7 +387,7 @@ def _probe_duracao(caminho):
 def coletar(spec, video, *, out=None, jobs_dir=None, estado=None):
     """Lê todas as fontes de um vídeo e devolve itens normalizados.
 
-    `out` é a pasta da produção (onde ficam final, `-imagens.json` e `auditoria/`).
+    `out` é a pasta da produção (onde ficam o final e `auditoria/`).
     `jobs_dir` é a pasta de jobs; quando omitida usa a do SPEC.
     """
     from video_editor import settings
@@ -526,7 +425,6 @@ def coletar(spec, video, *, out=None, jobs_dir=None, estado=None):
         _sugestoes(itens, pasta, contexto['keeps'], contexto['timeline'], fontes)
     else:
         fontes.update(tropecos='sem job', gestos='sem job', sugestoes='sem job')
-    plano_imagens = _imagens(itens, out, video.nome, pasta, fontes)
     _zoom(itens, pasta, estado, contexto['revisao'], contexto['timeline'], fontes)
     _auditoria(itens, out, video.nome, fontes)
     _cor(itens, video, fontes, contexto['job_id'])
@@ -549,7 +447,6 @@ def coletar(spec, video, *, out=None, jobs_dir=None, estado=None):
         duracao_final=_probe_duracao(final_path),
         origem=contexto['origem'],
         final=final_path,
-        imagens_plano=plano_imagens,
         keeps=[[round(inicio, 6), round(fim, 6)]
                for inicio, fim in contexto['keeps']],
         fontes=fontes,

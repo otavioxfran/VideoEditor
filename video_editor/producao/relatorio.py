@@ -8,7 +8,6 @@ _ROTULOS = {
     'tropecos': 'tropecos (limpeza de fala)',
     'exportar': 'exportar',
     'acabar': 'acabar (gancho, cartão, legendas)',
-    'imagens': 'imagens',
     'auditar': 'auditar',
     'thumbs': 'thumbs',
 }
@@ -109,11 +108,6 @@ def montar(nome, estado):
         linhas.append(f'- Legendas: `{artefatos["srt"]}`')
     if artefatos.get('capitulos'):
         linhas.append(f'- Capítulos: `{artefatos["capitulos"]}`')
-    imagens_reg = etapas.get('imagens') or {}
-    imagens_res = imagens_reg.get('resultado') or {}
-    imagens_art = imagens_reg.get('artefatos') or {}
-    if imagens_art.get('plano'):
-        linhas.append(f'- Imagens: `{imagens_art["plano"]}`')
     auditar = etapas.get('auditar') or {}
     relatorio = (auditar.get('artefatos') or {}).get('relatorio')
     if relatorio:
@@ -139,83 +133,6 @@ def montar(nome, estado):
             linhas.append('_Ligado no SPEC, mas nenhum momento forte foi encontrado._')
         linhas.append('')
 
-    imagens_lista = imagens_res.get('imagens') or []
-    if imagens_lista or imagens_res.get('biblioteca_expandida') or imagens_reg.get('status') == 'pendente' or imagens_reg.get('motivo') == 'nenhuma imagem':
-        linhas += ['## Imagens', '']
-        if imagens_lista:
-            linhas += _tabela(
-                ['Tempo', 'Termo', 'Arquivo', 'Licença / Crédito'],
-                [
-                    [
-                        f"{_mmss(item['inicio'])}–{_mmss(item['fim'])}",
-                        item.get('termo') or '—',
-                        Path(item['arquivo']).name if item.get('arquivo') else '—',
-                        item.get('credito') or item.get('licenca') or '—',
-                    ]
-                    for item in imagens_lista
-                ],
-            )
-        elif imagens_reg.get('status') == 'pendente':
-            linhas.append('_Pendente: aguardando aprovação das imagens no painel._')
-        else:
-            linhas.append('_Nenhuma imagem aplicada._')
-        efeitos_lista = imagens_res.get('efeitos') or []
-        efeitos_fora = imagens_res.get('efeitos_fora') or []
-        if efeitos_lista:
-            linhas += ['', '### Efeitos sonoros', '']
-            linhas += _tabela(
-                ['Tempo', 'Tipo', 'Volume', 'Camada'],
-                [
-                    [
-                        item.get('tempo') or _mmss(item.get('inicio', 0.0)),
-                        item.get('tipo') or '—',
-                        (
-                            f"{float(item['volume_db']):.1f} dB"
-                            if item.get('volume_db') is not None
-                            else '—'
-                        ),
-                        (item.get('termo') or '—')
-                        + (' (sobre fala)' if item.get('sobre_fala') else ''),
-                    ]
-                    for item in efeitos_lista
-                ],
-            )
-        if efeitos_fora:
-            linhas += ['', '### Camadas sem som (orçamento)', '']
-            for item in efeitos_fora:
-                tempo = item.get('tempo') or _mmss(item.get('inicio', 0.0))
-                termo = item.get('termo') or 'camada'
-                efeito = item.get('efeito_sugerido') or 'efeito'
-                motivo = item.get('motivo') or 'fora do orçamento'
-                linhas.append(f'- {tempo} · {termo} ({efeito}): {motivo}')
-        if imagens_res.get('biblioteca_expandida'):
-            linhas.append('')
-            linhas.append(
-                '- **Aviso:** `imagens_biblioteca_web` baixou imagem(ns) nova(s) na '
-                'biblioteca — lembre-se de conferir e incluir o crédito na descrição.'
-            )
-        linhas.append('')
-
-    textos_lista = imagens_res.get('textos') or []
-    if textos_lista:
-        linhas += ['## Textos animados', '']
-        linhas += _tabela(
-            ['Tempo', 'Texto', 'Motivo'],
-            [
-                [
-                    (
-                        f"{_mmss(item['inicio'])}–{_mmss(item['fim'])}"
-                        if 'inicio' in item and 'fim' in item
-                        else (item.get('tempo') or '—')
-                    ),
-                    item.get('texto') or '—',
-                    item.get('motivo') or '—',
-                ]
-                for item in textos_lista
-            ],
-        )
-        linhas.append('')
-
     linhas += ['## Alertas da auditoria', '']
     contagens = _contagens(estado)
     if contagens:
@@ -225,13 +142,6 @@ def montar(nome, estado):
     linhas.append('')
 
     linhas += ['## Falta você', '']
-    if imagens_reg.get('status') == 'pendente':
-        linhas.append(f'- Aprovar imagens no painel (job {job}).')
-    if imagens_res.get('biblioteca_expandida'):
-        linhas.append(
-            '- Conferir e incluir o crédito das imagens baixadas pelo '
-            '`imagens_biblioteca_web` na descrição do vídeo.'
-        )
     if relatorio:
         linhas.append(
             f'- Revisar os alertas da auditoria em `{relatorio}` e decidir o que corrigir.'
