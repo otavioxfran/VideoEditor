@@ -18,10 +18,59 @@ from video_editor import settings
 from video_editor.acabamento.spec import (
     DEFAULT_OUT, ID_PATTERN, Capitulo, SpecError, format_error,
 )
+from video_editor.finishing import models as finishing_models
 
 ETAPAS = ('processar', 'tropecos', 'exportar', 'acabar', 'imagens', 'auditar', 'thumbs')
 ETAPAS_GPU = ('processar', 'tropecos', 'exportar')
 ETAPAS_CAUDA = ('acabar', 'imagens', 'auditar', 'thumbs')
+
+
+class SonsConfig(BaseModel):
+    """Configuração de mapa, teto e volume dos efeitos sonoros."""
+
+    model_config = ConfigDict(extra='forbid')
+
+    mapa: dict[str, str] = Field(default_factory=dict)
+    max_especiais: int = 4
+    volume_db: float = -27.0
+
+    @field_validator('mapa')
+    @classmethod
+    def _mapa(cls, value):
+        if not isinstance(value, dict):
+            raise ValueError('precisa ser um objeto {"categoria": "efeito"}')
+        limpo = {}
+        for chave, efeito in value.items():
+            nome_chave = str(chave).strip().lower()
+            if not nome_chave:
+                raise ValueError('chave vazia no mapa de sons')
+            if efeito is None:
+                valor = 'none'
+            else:
+                valor = str(efeito).strip().lower()
+                if valor in ('nenhum', 'nao', 'não'):
+                    valor = 'none'
+            if valor not in finishing_models.SOUNDS:
+                raise ValueError(f'efeito inválido para {nome_chave!r}: {efeito!r}')
+            limpo[nome_chave] = valor
+        return limpo
+
+    @field_validator('max_especiais')
+    @classmethod
+    def _max_especiais(cls, value):
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise ValueError('precisa ser um inteiro maior ou igual a zero')
+        return int(value)
+
+    @field_validator('volume_db')
+    @classmethod
+    def _volume_db(cls, value):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError('precisa ser numérico')
+        valor = float(value)
+        if not math.isfinite(valor) or valor > 0.0 or valor < -60.0:
+            raise ValueError('precisa estar entre -60 e 0 dB')
+        return valor
 
 
 class VideoProducao(BaseModel):
@@ -40,7 +89,8 @@ class VideoProducao(BaseModel):
     cor: str = 'nao'
     imagens: str = 'auto'
     imagens_biblioteca_web: bool = False
-    imagens_som: bool = False
+    imagens_som: str = 'auto'
+    sons: SonsConfig | None = None
     fontes_roteiro: str | None = None
 
     @field_validator('nome')
@@ -93,6 +143,20 @@ class VideoProducao(BaseModel):
             raise ValueError('use "auto", "revisar" ou "nao"')
         return valor
 
+    @field_validator('imagens_som', mode='before')
+    @classmethod
+    def _imagens_som(cls, value):
+        if isinstance(value, bool):
+            return 'auto' if value else 'nenhum'
+        if not isinstance(value, str):
+            raise ValueError('use "auto" ou "nenhum"')
+        valor = value.strip().lower()
+        if valor in ('nao', 'não', 'none'):
+            valor = 'nenhum'
+        if valor not in ('auto', 'nenhum'):
+            raise ValueError('use "auto" ou "nenhum"')
+        return valor
+
     @field_validator('gancho', 'desespelhar')
     @classmethod
     def _trechos(cls, value):
@@ -134,6 +198,7 @@ class ProducaoSpec(BaseModel):
     cartao: str | None = None
     jobs: str | None = None
     fontes_roteiro: str | None = None
+    sons: SonsConfig | None = None
     videos: list[VideoProducao] = Field(min_length=1)
 
     _base: Path = PrivateAttr(default=Path('.'))
@@ -202,6 +267,18 @@ class ProducaoSpec(BaseModel):
         path = Path(valor).expanduser()
         return path if path.is_absolute() else (self._base / path).resolve()
 
+    def config_sons(self, video):
+        """Configuração efetiva de sons para este vídeo (vídeo vence o SPEC global)."""
+        base = self.sons.model_dump(exclude_unset=True) if self.sons is not None else {}
+        local_cfg = getattr(video, 'sons', None)
+        local = local_cfg.model_dump(exclude_unset=True) if local_cfg is not None else {}
+        mapa = dict(base.get('mapa') or {})
+        mapa.update(local.get('mapa') or {})
+        merged = {**base, **local}
+        if mapa:
+            merged['mapa'] = mapa
+        return SonsConfig.model_validate(merged).model_dump()
+
     def select(self, only=None):
         if not only:
             return list(self.videos)
@@ -231,6 +308,7 @@ def assinatura_spec(spec, video):
         video=video.model_dump(mode='json'),
         cartao=str(cartao) if cartao else None,
         fontes_roteiro=str(fontes) if fontes else None,
+        sons=spec.config_sons(video) if hasattr(spec, 'config_sons') else None,
         jobs=str(spec.jobs_dir()),
     )
     texto = json.dumps(dados, ensure_ascii=False, sort_keys=True, separators=(',', ':'))

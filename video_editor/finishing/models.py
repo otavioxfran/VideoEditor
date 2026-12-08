@@ -26,6 +26,8 @@ class Overlay:
     webcam_rect: tuple[float, float, float, float] | None = None
     # Effect when the layer appears: one of EFFECTS, none, or None for the mode default.
     sound: str | None = None
+    revelacao: bool = False
+    sound_db: float | None = None
 
 
 @dataclass(frozen=True)
@@ -43,6 +45,9 @@ class Banner:
     end: float
     first: str
     second: str
+    sound: str | None = None
+    revelacao: bool = False
+    sound_db: float | None = None
 
 
 @dataclass
@@ -118,7 +123,9 @@ def load_plan(path):
         sound = item.get('sound')
         if sound is not None and sound not in SOUNDS:
             raise ValueError(f'Overlay {index}: som inválido {sound!r}.')
-        overlays.append(Overlay(start, end, image, mode, _rect(item.get('webcam_rect')), sound))
+        revelacao = bool(item.get('revelacao') if 'revelacao' in item else item.get('reveal', False))
+        sound_db = _number(item['sound_db'], 'overlay.sound_db') if item.get('sound_db') is not None else None
+        overlays.append(Overlay(start, end, image, mode, _rect(item.get('webcam_rect')), sound, revelacao, sound_db))
     cards = []
     for index, item in enumerate(data.get('cards') or []):
         label = str(item.get('label', '')).upper()
@@ -138,7 +145,13 @@ def load_plan(path):
         end = _number(item.get('end'), 'banner.end')
         if start < 0 or end <= start:
             raise ValueError(f'Banner {index}: intervalo inválido.')
-        banners.append(Banner(start, end, str(item.get('first', '')), str(item.get('second', ''))))
+        b_sound = item.get('sound')
+        if b_sound is not None and b_sound not in SOUNDS:
+            raise ValueError(f'Banner {index}: som inválido {b_sound!r}.')
+        b_revelacao = bool(item.get('revelacao') if 'revelacao' in item else item.get('reveal', False))
+        b_sound_db = _number(item['sound_db'], 'banner.sound_db') if item.get('sound_db') is not None else None
+        banners.append(Banner(start, end, str(item.get('first', '')), str(item.get('second', '')),
+                              b_sound, b_revelacao, b_sound_db))
     overlays.sort(key=lambda item: (item.start, item.end))
     banners.sort(key=lambda item: (item.start, item.end))
     cards.sort(key=lambda item: item.at)
@@ -162,6 +175,8 @@ def load_plan(path):
             raise ValueError(f'sound.events[{index}]: tempo inválido.')
         if item.get('kind') not in EFFECTS:
             raise ValueError(f'sound.events[{index}]: efeito inválido {item.get("kind")!r}.')
+        if item.get('db') is not None:
+            _number(item['db'], 'sound.events.db')
     return Plan(overlays, cards, banners, source, audio, sound)
 
 

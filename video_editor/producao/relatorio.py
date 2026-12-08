@@ -143,6 +143,35 @@ def montar(nome, estado):
             linhas.append('_Pendente: aguardando aprovação das imagens no painel._')
         else:
             linhas.append('_Nenhuma imagem aplicada._')
+        efeitos_lista = imagens_res.get('efeitos') or []
+        efeitos_fora = imagens_res.get('efeitos_fora') or []
+        if efeitos_lista:
+            linhas += ['', '### Efeitos sonoros', '']
+            linhas += _tabela(
+                ['Tempo', 'Tipo', 'Volume', 'Camada'],
+                [
+                    [
+                        item.get('tempo') or _mmss(item.get('inicio', 0.0)),
+                        item.get('tipo') or '—',
+                        (
+                            f"{float(item['volume_db']):.1f} dB"
+                            if item.get('volume_db') is not None
+                            else '—'
+                        ),
+                        (item.get('termo') or '—')
+                        + (' (sobre fala)' if item.get('sobre_fala') else ''),
+                    ]
+                    for item in efeitos_lista
+                ],
+            )
+        if efeitos_fora:
+            linhas += ['', '### Camadas sem som (orçamento)', '']
+            for item in efeitos_fora:
+                tempo = item.get('tempo') or _mmss(item.get('inicio', 0.0))
+                termo = item.get('termo') or 'camada'
+                efeito = item.get('efeito_sugerido') or 'efeito'
+                motivo = item.get('motivo') or 'fora do orçamento'
+                linhas.append(f'- {tempo} · {termo} ({efeito}): {motivo}')
         if imagens_res.get('biblioteca_expandida'):
             linhas.append('')
             linhas.append(

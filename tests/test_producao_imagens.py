@@ -119,7 +119,7 @@ def test_spec_campos_imagens_e_etapas(tmp_path):
     video = spec.videos[0]
     assert video.imagens == 'auto'
     assert video.imagens_biblioteca_web is False
-    assert video.imagens_som is False
+    assert video.imagens_som == 'auto'
 
     for modo in ('auto', 'revisar', 'nao'):
         s = load_spec(_escrever_spec(tmp_path, {
@@ -127,12 +127,23 @@ def test_spec_campos_imagens_e_etapas(tmp_path):
                 'nome': 'v', 'job': 'abc123',
                 'imagens': modo,
                 'imagens_biblioteca_web': True,
-                'imagens_som': True,
+                'imagens_som': 'nenhum',
             }],
         }))
         assert s.videos[0].imagens == modo
         assert s.videos[0].imagens_biblioteca_web is True
-        assert s.videos[0].imagens_som is True
+        assert s.videos[0].imagens_som == 'nenhum'
+
+    spec_sons = load_spec(_escrever_spec(tmp_path, {
+        'sons': {'mapa': {'imagem': 'whoosh'}, 'max_especiais': 3, 'volume_db': -26.0},
+        'videos': [{'nome': 'v', 'job': 'abc123', 'imagens_som': True}],
+    }))
+    assert spec_sons.videos[0].imagens_som == 'auto'
+    assert spec_sons.config_sons(spec_sons.videos[0]) == {
+        'mapa': {'imagem': 'whoosh'},
+        'max_especiais': 3,
+        'volume_db': -26.0,
+    }
 
     with pytest.raises(SpecError) as erro:
         load_spec(_escrever_spec(tmp_path, {
@@ -264,7 +275,7 @@ def test_deslocamento_gancho_plano_sem_cards_e_music_none(tmp_path, monkeypatch)
     monkeypatch.setattr(finishing_render, 'render', fake_render)
 
     spec = _escrever_spec(tmp_path, {
-        'videos': [{'nome': 'v', 'job': 'abc123', 'gancho': [[1.0, 7.5]]}],
+        'videos': [{'nome': 'v', 'job': 'abc123', 'gancho': [[1.0, 7.5]], 'imagens_som': 'nenhum'}],
     })
     assert _rodar(tmp_path, spec, _acoes_ate_acabar()) == 0
 
@@ -282,9 +293,9 @@ def test_deslocamento_gancho_plano_sem_cards_e_music_none(tmp_path, monkeypatch)
     assert (tmp_path / 'saida' / 'v-final.mp4').read_bytes() == b'final-com-camadas-novas'
 
 
-def test_imagens_som_ligado_usa_default_sound(tmp_path, monkeypatch):
-    _preparar_job(tmp_path, duracao_fonte=150.0)
-    monkeypatch.setattr(resolver, 'duracao', lambda _p: 150.0)
+def test_imagens_som_padrao_auto_usa_mapa_orcamento_e_relatorio(tmp_path, monkeypatch):
+    _preparar_job(tmp_path, duracao_fonte=240.0)
+    monkeypatch.setattr(resolver, 'duracao', lambda _p: 240.0)
 
     def fake_suggest(_jobs, _job_id, **_kw):
         return {
@@ -293,12 +304,21 @@ def test_imagens_som_ligado_usa_default_sound(tmp_path, monkeypatch):
                 {
                     'id': 'ov1', 'kind': 'overlay', 'start': 5.0, 'end': 8.0,
                     'payload': {'image': 'a.png', 'mode': 'badge'},
-                    'asset_id': 'a', 'reason': "Menção a 'a' na fala.",
+                    'asset_id': 'a', 'kind_asset': 'logo', 'nota': 0.9,
+                    'reason': "Menção a 'LogoA' na fala.",
                 },
                 {
-                    'id': 'ov2', 'kind': 'overlay', 'start': 60.0, 'end': 63.0,
+                    'id': 'ov2', 'kind': 'overlay', 'start': 45.0, 'end': 48.0,
                     'payload': {'image': 'b.png', 'mode': 'contain'},
-                    'asset_id': 'b', 'reason': "Menção a 'b' na fala.",
+                    'asset_id': 'b', 'kind_asset': 'lugar', 'nota': 0.8,
+                    'reason': "Menção a 'LugarB' na fala.",
+                },
+                {
+                    'id': 'ov3', 'kind': 'overlay', 'start': 90.0, 'end': 93.0,
+                    'payload': {'image': 'c.png', 'mode': 'contain'},
+                    'cartao_dado': True, 'kind_asset': 'cartao_dado', 'nota': 1.0,
+                    'term': 'R$ 500', 'evidence': {'tipo': 'dinheiro', 'numero': 'R$ 500'},
+                    'reason': 'Card de dado: R$ 500 — custo mensal',
                 },
             ],
         }
@@ -311,12 +331,24 @@ def test_imagens_som_ligado_usa_default_sound(tmp_path, monkeypatch):
     monkeypatch.setattr(finishing_render, 'render', fake_render)
 
     spec = _escrever_spec(tmp_path, {
-        'videos': [{'nome': 'v', 'job': 'abc123', 'imagens_som': True}],
+        'sons': {'max_especiais': 2, 'volume_db': -27.0},
+        'videos': [{'nome': 'v', 'job': 'abc123'}],
     })
     assert _rodar(tmp_path, spec, _acoes_ate_acabar()) == 0
     plano = json.loads((tmp_path / 'saida' / 'v-imagens.json').read_text(encoding='utf-8'))
-    assert plano['sound'] == {'effects': True, 'music': 'none'}
-    assert [ov['sound'] for ov in plano['overlays']] == ['pop', 'whoosh']
+    assert plano['sound']['effects'] is True
+    assert plano['sound']['music'] == 'none'
+    # Teto = 2: card de dado (kaching) e logo (pop) ficam; imagem genérica (ov2) entra sem som.
+    assert [ov['sound'] for ov in plano['overlays']] == ['pop', 'none', 'kaching']
+    assert len(plano['sound']['efeitos']) == 2
+    assert len(plano['sound']['fora_orcamento']) == 1
+
+    relatorio_md = (tmp_path / 'saida' / 'v-producao.md').read_text(encoding='utf-8')
+    assert '### Efeitos sonoros' in relatorio_md
+    assert 'kaching' in relatorio_md
+    assert '-27.0 dB' in relatorio_md
+    assert '### Camadas sem som (orçamento)' in relatorio_md
+    assert 'limite máximo de 2 efeitos especiais' in relatorio_md
 
 
 # ---- modos nao e revisar --------------------------------------------------

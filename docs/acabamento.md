@@ -151,6 +151,34 @@ e **cards de dado** extraídos das frases faladas (`video_editor/finishing/carto
   `para_revisar` e `descartadas` (tempo no final, menção, frase, nota, motivo,
   arquivo e crédito) e a folha de contato `<nome>-imagens.jpg` para os itens
   aplicados e para revisar.
+
+## Sons das animações com orçamento (`imagens_som` e `sons`)
+
+Na etapa `imagens` da produção (`imagens_som`: `"auto"` por padrão; use
+`"nenhum"` para desligar), cada camada visual recebe um efeito sutil respeitando
+um orçamento por vídeo:
+
+- **Mapa padrão** (configurável em `sons.mapa` no SPEC):
+  - imagem ou logo entrando (`imagem`, `logo`, `banner`) → `pop`;
+  - card de dado com dinheiro (`R$`, `US$`, `dólar`, `real`, `reais`) → `kaching`;
+  - outro card de dado → `ding`;
+  - camada marcada como revelação (`revelacao: true`) → `riser` terminando no
+    início da camada;
+  - capítulo / troca de cena → `whoosh` (não entra no teto de especiais);
+  - zoom de ênfase e capa de tela indevida → sem som (`"none"`).
+- **Orçamento**: no máximo `sons.max_especiais` efeitos especiais (padrão `4`,
+  excluindo `whoosh`), nunca dois especiais a menos de `20 s`, priorizando
+  espaçamento e valor (`card de dado > logo > imagem genérica`). Camadas que
+  ficarem de fora entram sem som e aparecem no relatório `<nome>-producao.md`.
+- **Volume e fala**: cada efeito é medido no próprio arquivo (em
+  `config/sounds.local/` ou síntese) e normalizado por ganho linear (sem
+  compressão nem EQ) para `sons.volume_db` (padrão `-27,0 dB`; `riser` 2 dB
+  abaixo). Se cair sobre fala forte, sofre redução adicional de `4 dB`.
+- **Auditoria (`video_editor/auditoria/efeitos.py`)**: lê o plano
+  `<nome>-imagens.json`, confere a contagem de especiais contra o teto e mede o
+  volume de cada efeito no final em janela curta, alertando se passar do teto
+  ou do limite de volume.
+
 ## Correção leve de cor e prévia A/B (`cli.py cor-previa`)
 
 Para corrigir webcams ligeiramente amareladas ou escuras sem cara de filtro, o
