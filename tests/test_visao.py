@@ -367,3 +367,15 @@ def test_relatorio_mostra_gestos_pulados(tmp_path):
     md = relatorio.montar(dict(resolvido=r, pulado=dict(gestos='pulado (--pular gestos)'),
                                gerado_em='hoje', segundos=1))
     assert '_Não rodou: pulado (--pular gestos)._'
+
+
+def test_gesto_curto_de_fala_so_conta_se_cair_em_frase_sem_fim():
+    timeline = build_timeline(30, [])
+    trechos = [
+        dict(inicio=2.0, fim=2.8, duracao=.8, tipo='movimento brusco', camera=True, detalhe=''),
+        dict(inicio=6.0, fim=6.8, duracao=.8, tipo='cabeça virada', camera=True, detalhe=''),
+        dict(inicio=10.0, fim=12.0, duracao=2.0, tipo='cabeça virada', camera=True, detalhe=''),
+    ]
+    itens = run.gestos_no_final(trechos, timeline, offset=0.0, sugestoes=[(5.5, 6.5)])
+    assert [i['status'] for i in itens] == ['descartado', 'confirmado', 'confirmado']
+    assert 'curto' in itens[0]['motivo'] and 'frase sem fim' in itens[1]['motivo']

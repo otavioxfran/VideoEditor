@@ -80,7 +80,22 @@ def _gestos_na_gravacao(r, log):
                            cache_path=Path(r['job_dir']) / sinais.CACHE_PATH, log=log)
 
 
-def gestos_no_final(trechos, timeline, offset):
+# Short head turns and quick moves are how anyone talks; only a long one, or one that lands on
+# an unfinished sentence (the vision step's cut suggestion), is worth the creator's time.
+GESTO_LONGO = 1.5
+GESTOS_DE_FALA = ('movimento brusco', 'cabeça virada')
+
+
+def _sugestoes_de_gesto(job_dir):
+    try:
+        dados = json.loads((Path(job_dir) / 'editorial' / 'gestos.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return []
+    return [(float(s['inicio']), float(s['fim'])) for s in dados.get('sugestoes') or []
+            if s.get('inicio') is not None and s.get('fim') is not None]
+
+
+def gestos_no_final(trechos, timeline, offset, sugestoes=()):
     """Trechos com sinal trazidos para o tempo do FINAL e já triados.
 
     Um gesto cujo meio cai num trecho cortado pela edição não aparece no final. O
@@ -109,8 +124,13 @@ def gestos_no_final(trechos, timeline, offset):
         elif item['dur'] < sinais.MIN_GESTO:
             item['status'] = triagem.DESCARTADO
             item['motivo'] = f"gesto mais curto que o mínimo ({sinais.MIN_GESTO:.1f} s)".replace('.', ',')
+        elif any(a < fim and inicio < b for a, b in sugestoes):
+            item['status'], item['motivo'] = triagem.CONFIRMADO, 'coincide com frase sem fim (sugestão de corte)'
+        elif item['dur'] >= GESTO_LONGO or item['tipo'] not in GESTOS_DE_FALA:
+            item['status'], item['motivo'] = triagem.CONFIRMADO, 'gesto longo do criador em cena câmera'
         else:
-            item['status'], item['motivo'] = triagem.CONFIRMADO, 'gesto do criador em cena câmera'
+            item['status'] = triagem.DESCARTADO
+            item['motivo'] = f'gesto curto (< {GESTO_LONGO:.1f} s) no meio da fala'.replace('.', ',')
         itens.append(item)
     return sorted(itens, key=lambda item: item['t'])
 
@@ -170,7 +190,8 @@ def auditar(alvo, out=None, video=None, job=None, pular=(), tiras=False, log=pri
         try:
             with etapa('gestos', **metricas):
                 valor_gestos = _gestos_na_gravacao(r, log)
-            d['gestos'] = gestos_no_final(valor_gestos.get('trechos'), tl, off)
+            d['gestos'] = gestos_no_final(valor_gestos.get('trechos'), tl, off,
+                                          sugestoes=_sugestoes_de_gesto(r['job_dir']))
             if valor_gestos.get('state') != 'ok':
                 d['pulado']['gestos'] = (f"não rodou ({valor_gestos.get('reason') or 'sem quadros'})")
             log(f"  gestos: {len(d['gestos'])} trecho(s) com sinal")
