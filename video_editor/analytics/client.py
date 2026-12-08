@@ -1,5 +1,6 @@
 """Cliente somente leitura para YouTube Data API v3 e YouTube Analytics API v2."""
 import json
+import re
 import urllib.error
 import urllib.parse
 
@@ -28,6 +29,10 @@ DEFAULT_ANALYTICS_METRICS = (
     'shares',
     'subscribersGained',
 )
+
+RETENTION_DIMENSION = 'elapsedVideoTimeRatio'
+RETENTION_METRICS = ('audienceWatchRatio', 'relativeRetentionPerformance')
+VIDEO_ID_RE = re.compile(r'^[A-Za-z0-9_-]{5,64}$')
 
 MAX_VIDEO_BATCH = 50
 _QUOTA_REASONS = frozenset({
@@ -223,10 +228,17 @@ class YouTubeClient:
         sort=None,
         max_results=200,
         max_pages=50,
+        filters=None,
+        paginate=None,
     ):
-        """Consulta YouTube Analytics API (/reports) com paginação por startIndex."""
+        """Consulta YouTube Analytics API (/reports) com paginação por startIndex.
+
+        ``filters`` é repassado como está (ex.: ``video==<id>``). ``paginate`` força
+        ou desliga a paginação: a dimensão ``elapsedVideoTimeRatio`` não aceita
+        ``maxResults``/``startIndex``.
+        """
         metrics_str = ','.join(metrics) if isinstance(metrics, (list, tuple)) else str(metrics)
-        use_pagination = dimensions == 'video'
+        use_pagination = dimensions == 'video' if paginate is None else bool(paginate)
         rows_all = []
         start_index = 1
 
@@ -238,6 +250,8 @@ class YouTubeClient:
                 'dimensions': dimensions,
                 'metrics': metrics_str,
             }
+            if filters:
+                params['filters'] = str(filters)
             if sort:
                 params['sort'] = sort
             if use_pagination:
@@ -257,3 +271,47 @@ class YouTubeClient:
             start_index += int(max_results)
 
         return rows_all
+
+    def get_video_retention(self, video_id, start_date, end_date):
+        """Curva de retenção do vídeo: razão de tempo, audiência e desempenho relativo.
+
+        A Analytics API exige ``dimensions=elapsedVideoTimeRatio`` com
+        ``filters=video==<id>`` e não aceita paginação nessa dimensão.
+        """
+        vid = str(video_id or '').strip()
+        if not VIDEO_ID_RE.match(vid):
+            raise AnalyticsError(
+                f'ID de vídeo inválido para a retenção: "{vid}". '
+                'Use o ID de 11 caracteres que aparece na URL do YouTube.'
+            )
+        rows = self.query_analytics_reports(
+            start_date=start_date,
+            end_date=end_date,
+            dimensions=RETENTION_DIMENSION,
+            metrics=RETENTION_METRICS,
+            filters=f'video=={vid}',
+            paginate=False,
+        )
+        pontos = []
+        for row in rows:
+            ratio = row.get(RETENTION_DIMENSION)
+            retencao = row.get('audienceWatchRatio')
+            try:
+                ratio = float(ratio)
+                retencao = float(retencao)
+            except (TypeError, ValueError):
+                continue
+            if not (0.0 <= ratio <= 1.0):
+                continue
+            ponto = {
+                RETENTION_DIMENSION: ratio,
+                'audienceWatchRatio': retencao,
+            }
+            relativa = row.get('relativeRetentionPerformance')
+            try:
+                ponto['relativeRetentionPerformance'] = float(relativa)
+            except (TypeError, ValueError):
+                ponto['relativeRetentionPerformance'] = None
+            pontos.append(ponto)
+        pontos.sort(key=lambda item: item[RETENTION_DIMENSION])
+        return pontos
