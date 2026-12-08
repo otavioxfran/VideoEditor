@@ -166,8 +166,8 @@ def main():
     auditar.add_argument('--job', help='job_id que gerou o vídeo (padrão: deduzido)')
     auditar.add_argument('--out', help='Pasta do relatório (padrão: <pasta do vídeo>/auditoria)')
     auditar.add_argument('--pular', nargs='+', default=[], metavar='ETAPA',
-                         choices=['frames', 'visual', 'emendas', 'fala', 'ocr', 'removida'],
-                         help='Etapas a pular: frames visual emendas fala ocr removida')
+                         choices=['frames', 'visual', 'emendas', 'fala', 'ocr', 'removida', 'gestos'],
+                         help='Etapas a pular: frames visual emendas fala ocr removida gestos')
     auditar.add_argument('--tiras', action='store_true',
                          help='Grava também a tira de 12 quadros de cada emenda na pasta do relatório')
     verbatim_parser = sub.add_parser(
@@ -179,6 +179,17 @@ def main():
                                  help='Modelo do CrisperWhisper (padrão: turbo)')
     verbatim_parser.add_argument('--refazer', action='store_true',
                                  help='Ignora o cache e transcreve de novo')
+    visao = sub.add_parser(
+        'visao',
+        help='Gestos e rosto na gravação (YuNet ou MediaPipe); sugere cortes sem aplicar',
+    )
+    visao.add_argument('job_id')
+    visao.add_argument('--backend', choices=['yunet', 'mediapipe'], default='yunet',
+                       help='Backend da visão (padrão: yunet; mediapipe cai no yunet sem os modelos)')
+    visao.add_argument('--refazer', action='store_true',
+                       help='Ignora o cache e amostra a gravação de novo')
+    visao.add_argument('--jobs-dir', default=None,
+                       help='Pasta de jobs alternativa (grava só o cache e as sugestões nela)')
     editorial = sub.add_parser(
         'editorial',
         help='Sugestões de ideia repetida, digressão e fala fora do roteiro; nunca corta',
@@ -360,6 +371,22 @@ def main():
         except (TropecosErro, ValueError, FileNotFoundError, RuntimeError, OSError) as erro:
             print(erro, file=sys.stderr)
             sys.exit(1)
+        return
+    if args.command == 'visao':
+        from video_editor.jobs import Jobs
+        from video_editor.tropecos import gestos
+        if args.jobs_dir:
+            jobs_visao = Jobs(Path(args.jobs_dir).resolve(), app.state.jobs.source_dir)
+        else:
+            jobs_visao = app.state.jobs
+        try:
+            plano = gestos.sugerir(jobs_visao, args.job_id, backend=args.backend,
+                                   refazer=args.refazer)
+        except (ValueError, KeyError, FileNotFoundError, RuntimeError, OSError) as erro:
+            print(f'Erro: {erro}', file=sys.stderr)
+            sys.exit(1)
+        print(gestos.texto_resumo(plano))
+        print(f'Arquivo: {gestos.caminho(jobs_visao, args.job_id)}')
         return
     if args.command == 'acabar':
         from video_editor.acabamento.cli import run as run_acabamento

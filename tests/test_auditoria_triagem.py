@@ -279,3 +279,13 @@ def test_fala_removida_e_so_informativa():
     from video_editor.auditoria import triagem
     status, motivo = triagem._regra(dict(t=10.0, dur=1.5), 'fala_removida', {})
     assert status == triagem.DESCARTADO and 'informativo' in motivo
+
+
+def test_gestos_entram_no_resumo_e_mantem_a_triagem_da_visao():
+    from video_editor.auditoria import triagem
+    d = dict(gestos=[dict(t=1.0, dur=1.2, tipo='cabeça virada', status=triagem.CONFIRMADO, motivo='m'),
+                     dict(t=5.0, dur=0.3, tipo='cabeça virada', status=triagem.DESCARTADO, motivo='curto')])
+    triagem.marcar(d, dict(gravacao=[dict(text='a', start=0, end=1)]))
+    assert [g['status'] for g in d['gestos']] == [triagem.CONFIRMADO, triagem.DESCARTADO]
+    linha = [r for r in triagem.resumo(d) if r['item'].startswith('Gestos')][0]
+    assert linha['a_revisar'] == 1 and linha['descartados'] == 1

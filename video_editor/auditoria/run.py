@@ -13,6 +13,7 @@ from video_editor.auditoria import efeitos, fala, frames, relatorio, tela, triag
 from video_editor.auditoria.resolver import info_video, resolver
 from video_editor import verbatim
 from video_editor.observabilidade import etapa
+from video_editor.timeline import digest
 
 
 def assinatura(video):
@@ -71,6 +72,49 @@ def _referencia(r):
         return []
 
 
+def _gestos_na_gravacao(r, log):
+    """Sinais de rosto e gesto na gravação do job (cache em `visual/gestos.json`)."""
+    from video_editor.visao import sinais
+    job = json.loads((Path(r['job_dir']) / 'job.json').read_text(encoding='utf-8'))
+    return sinais.analisar(r['fonte'], digest(job['source']),
+                           cache_path=Path(r['job_dir']) / sinais.CACHE_PATH, log=log)
+
+
+def gestos_no_final(trechos, timeline, offset):
+    """Trechos com sinal trazidos para o tempo do FINAL e já triados.
+
+    Um gesto cujo meio cai num trecho cortado pela edição não aparece no final. O
+    trecho é aparado nos limites do keep; o que sobra é descartado quando o criador
+    não estava em cena câmera ou quando dura menos que o gesto mínimo.
+    """
+    from video_editor.visao import sinais
+    itens = []
+    for trecho in trechos or ():
+        meio = (float(trecho['inicio']) + float(trecho['fim'])) / 2
+        keep = next((k for k in timeline.get('keeps', [])
+                     if float(k['source_start']) <= meio < float(k['source_end'])), None)
+        if keep is None:
+            continue
+        inicio = max(float(trecho['inicio']), float(keep['source_start']))
+        fim = min(float(trecho['fim']), float(keep['source_end']))
+        if fim - inicio < .05:
+            continue
+        item = dict(
+            t=round(float(keep['output_start']) + inicio - float(keep['source_start'])
+                    + float(offset), 2),
+            tipo=trecho['tipo'], dur=round(fim - inicio, 2),
+            detalhe=trecho.get('detalhe', ''), camera=bool(trecho.get('camera')))
+        if not item['camera']:
+            item['status'], item['motivo'] = triagem.DESCARTADO, 'fora de cena câmera'
+        elif item['dur'] < sinais.MIN_GESTO:
+            item['status'] = triagem.DESCARTADO
+            item['motivo'] = f"gesto mais curto que o mínimo ({sinais.MIN_GESTO:.1f} s)".replace('.', ',')
+        else:
+            item['status'], item['motivo'] = triagem.CONFIRMADO, 'gesto do criador em cena câmera'
+        itens.append(item)
+    return sorted(itens, key=lambda item: item['t'])
+
+
 def _contexto_triagem(r, info, d, ws, voz, falados, t_emendas):
     planos, escala = _plano_enquadramento(r)
     tempos = [a['t'] for a in d.get('alarmes_visuais') or [] if a.get('tipo') == 'pulo de rosto']
@@ -118,6 +162,20 @@ def auditar(alvo, out=None, video=None, job=None, pular=(), tiras=False, log=pri
             visuais += frames.emendas_visuais(r['video'], tl, off, info['fps'],
                                               out / f"{r['nome']}-emendas" if tiras else None)
     d['alarmes_visuais'] = sorted(visuais, key=lambda a: a['t'])
+
+    if 'gestos' in pular:
+        d['pulado']['gestos'] = 'pulado (--pular gestos)'
+    else:
+        log('  gestos: sinais de rosto e gesto na gravação (4 qps)...')
+        try:
+            with etapa('gestos', **metricas):
+                valor_gestos = _gestos_na_gravacao(r, log)
+            d['gestos'] = gestos_no_final(valor_gestos.get('trechos'), tl, off)
+            if valor_gestos.get('state') != 'ok':
+                d['pulado']['gestos'] = (f"não rodou ({valor_gestos.get('reason') or 'sem quadros'})")
+            log(f"  gestos: {len(d['gestos'])} trecho(s) com sinal")
+        except Exception as erro:  # a visão é uma ajuda: nunca derruba a auditoria
+            d['pulado']['gestos'] = f'não foi possível medir os gestos ({erro})'
 
     if 'emendas' in pular:
         d['pulado']['emendas'] = 'pulado (--pular emendas)'

@@ -33,6 +33,7 @@ CATEGORIAS = (
     ('numeros', 'Números fala × tela'),
     ('espelhado', 'Texto espelhado'),
     ('fala_removida', 'Falas removidas ≥ 1 s'),
+    ('gestos', 'Gestos (rosto e mão)'),
 )
 
 
@@ -292,6 +293,9 @@ def _regra(item, categoria, ctx):
         return triar_voz_sem_palavra(item, ctx)
     if categoria == 'numeros':
         return triar_numero(item, ctx)
+    if categoria == 'gestos':
+        # The vision step already triaged each signal (scene and minimum duration).
+        return item.get('status') or INCERTO, item.get('motivo') or 'gesto com o criador em quadro'
     if categoria == 'fala_removida':
         # The list of long removals is the edit itself (approved cuts), kept for reference.
         return DESCARTADO, 'informativo: corte feito na edição'
