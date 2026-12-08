@@ -441,6 +441,8 @@ def _auditoria(itens, out, nome, fontes):
                 continue
             if item.get('status') not in ('confirmado', 'incerto'):
                 continue
+            if categoria == 'emendas' and not item.get('problemas'):
+                continue  # a clean splice is listed in the audit, but there is nothing to review
             total += 1
             _adicionar(
                 itens, tipo='auditoria', origem=f'auditoria/{caminho.name}',

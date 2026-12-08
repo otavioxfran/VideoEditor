@@ -272,3 +272,16 @@ def test_renderiza_um_clipe_pequeno_de_verdade(tmp_path):
     )
     assert (previa_dir / caminhos['clipe']).is_file()
     assert (previa_dir / caminhos['clipe']).stat().st_size > 0
+
+
+def test_emenda_sem_problema_nao_entra_na_previa(tmp_path):
+    import json
+    from video_editor.previa import coleta
+    (tmp_path / 'auditoria').mkdir()
+    (tmp_path / 'auditoria' / 'v-auditoria.json').write_text(json.dumps(dict(categorias=dict(emendas=[
+        dict(t=10.0, status='incerto', problemas=[]),
+        dict(t=20.0, status='confirmado', problemas=['corta som']),
+    ]))), encoding='utf-8')
+    itens, fontes = [], {}
+    coleta._auditoria(itens, tmp_path, 'v', fontes)
+    assert len(itens) == 1
