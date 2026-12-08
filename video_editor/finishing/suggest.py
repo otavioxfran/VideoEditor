@@ -709,22 +709,68 @@ def describe(jobs, job_id):
     return dict(path=str(path), text=text)
 
 
-AUTO_MIN_INTERVAL = 45.0
+AUTO_MIN_INTERVAL = 35.0
 AUTO_TERM_COOLDOWN = 90.0
 AUTO_MAX_IMAGES = 8
+AUTO_LIMIAR_RELEVANCIA = 0.7
 
 
-def _is_mention_item(item):
+def _item_is_person(item):
+    payload = item.get('payload') or {}
+    return bool(
+        item.get('eh_pessoa')
+        or item.get('kind_asset') == 'pessoa'
+        or item.get('categoria') == 'pessoa'
+        or str(payload.get('mode') or '').lower() == 'cutout'
+    )
+
+
+def _item_tier(item):
+    if (
+        item.get('cartao_dado')
+        or item.get('kind_asset') == 'cartao_dado'
+        or item.get('categoria') == 'cartao_dado'
+    ):
+        return 3
+    kind_asset = str(item.get('kind_asset') or item.get('categoria') or '').lower()
+    mode = str((item.get('payload') or {}).get('mode') or '').lower()
+    if kind_asset in ('logo', 'marca', 'empresa', 'produto', 'organizacao') or mode in ('badge', 'badge_big'):
+        return 2
+    if kind_asset == 'lugar':
+        return 1
+    return 0
+
+
+def _auto_item_score(item):
+    score = _item_score(item)
+    if score is not None:
+        return score
+    from video_editor.finishing import relevancia
+
+    payload = item.get('payload') or {}
+    rel = relevancia.avaliar_relevancia(
+        _item_term(item),
+        frase=str(item.get('frase') or ''),
+        titulo=str(item.get('title') or ''),
+        descricao=str(item.get('description') or ''),
+        imagem=payload.get('image'),
+        categoria=item.get('categoria'),
+        kind=item.get('kind_asset'),
+        mode=payload.get('mode'),
+        needs_confirmation=bool(item.get('needs_confirmation')),
+        credito=str(item.get('credit') or ''),
+    )
+    return float(rel['nota'])
+
+
+def _is_mention_item(item, limiar_auto=AUTO_LIMIAR_RELEVANCIA):
     if item.get('kind') not in ('overlay', 'cover'):
-        return False
-    # Web images found by keyword (library auto-expansion) miss the context too often
-    # (a word that is also a place, an object or another person): they only go in
-    # after a human approves them in the panel, never in the automatic policy.
-    if item.get('auto'):
         return False
     if item.get('status') == 'rejected':
         return False
     if item.get('needs_text') or item.get('claim_id') or item.get('needs_confirmation'):
+        return False
+    if _item_is_person(item):
         return False
     evidence = item.get('evidence') or {}
     if evidence.get('reference') and not (
@@ -732,13 +778,16 @@ def _is_mention_item(item):
     ):
         return False
     if item.get('kind') == 'cover' and not (
-        item.get('asset_id')
+        item.get('cartao_dado')
+        or item.get('asset_id')
         or evidence.get('asset_id')
         or item.get('term')
         or item.get('termo')
         or str(item.get('reason') or '').casefold().startswith('menção')
     ):
         return False
+    if item.get('auto'):
+        return _auto_item_score(item) >= float(limiar_auto)
     return True
 
 
@@ -762,12 +811,12 @@ def _item_term(item):
 
 
 def _item_score(item):
-    for key in ('confidence', 'confianca', 'score'):
+    for key in ('nota', 'confidence', 'confianca', 'score'):
         value = item.get(key)
         if isinstance(value, (int, float)) and not isinstance(value, bool):
             return float(value)
     evidence = item.get('evidence') or {}
-    for key in ('confidence', 'confianca', 'score'):
+    for key in ('nota', 'confidence', 'confianca', 'score'):
         value = evidence.get(key)
         if isinstance(value, (int, float)) and not isinstance(value, bool):
             return float(value)
@@ -779,29 +828,35 @@ def select_auto_suggestions(
     min_interval=AUTO_MIN_INTERVAL,
     term_cooldown=AUTO_TERM_COOLDOWN,
     max_images=AUTO_MAX_IMAGES,
+    min_start=0.0,
+    limiar_auto=AUTO_LIMIAR_RELEVANCIA,
 ):
-    """Select mention overlay/cover items for automatic production."""
+    """Select mention overlay/cover and data-card items for automatic production."""
+    min_start = float(min_start or 0.0)
     candidates = [
         item for item in (document.get('items') or [])
-        if _is_mention_item(item)
+        if _is_mention_item(item, limiar_auto=limiar_auto)
+        and float(item['start']) >= min_start
     ]
     if not candidates:
         return []
-    has_scores = any(_item_score(item) is not None for item in candidates)
-    if has_scores:
-        ordered = sorted(
-            candidates,
-            key=lambda item: (
-                -(_item_score(item) if _item_score(item) is not None else float('-inf')),
-                float(item['start']),
-                float(item['end']),
-            ),
-        )
-    else:
-        ordered = sorted(
-            candidates,
-            key=lambda item: (float(item['start']), float(item['end'])),
-        )
+    candidate_ids = {id(item) for item in candidates}
+    fixed_layers = [
+        item for item in (document.get('items') or [])
+        if id(item) not in candidate_ids
+        and item.get('status') in ('accepted', 'edited')
+        and not item.get('needs_text')
+        and item.get('kind') in ('overlay', 'cover', 'banner')
+    ]
+    ordered = sorted(
+        candidates,
+        key=lambda item: (
+            -_item_tier(item),
+            -(_item_score(item) if _item_score(item) is not None else 0.0),
+            float(item['start']),
+            float(item['end']),
+        ),
+    )
 
     chosen = []
     for item in ordered:
@@ -809,6 +864,11 @@ def select_auto_suggestions(
             break
         start = float(item['start'])
         end = float(item['end'])
+        if any(
+            start < float(layer['end']) and end > float(layer['start'])
+            for layer in fixed_layers
+        ):
+            continue
         if any(
             abs(start - float(other['start'])) < min_interval
             or (start < float(other['end']) and end > float(other['start']))
@@ -835,13 +895,15 @@ def has_review_decisions(document):
     )
 
 
-def select_review_suggestions(document):
+def select_review_suggestions(document, min_start=0.0):
     """Select accepted/edited overlay, cover, and banner items (never cards)."""
+    min_start = float(min_start or 0.0)
     candidates = [
         item for item in (document.get('items') or [])
         if item.get('status') in ('accepted', 'edited')
         and not item.get('needs_text')
         and item.get('kind') in ('overlay', 'cover', 'banner')
+        and float(item['start']) >= min_start
     ]
     chosen_overlays = []
     chosen_banners = []
@@ -886,6 +948,12 @@ def build_production_plan(items, offset=0.0, final_duration=None, enable_sound=F
         if end <= start:
             continue
         payload = dict(item.get('payload') or {})
+        termo = _item_term(item)
+        nota = _item_score(item)
+        frase = str(item.get('frase') or (item.get('evidence') or {}).get('frase') or '')
+        motivo = str(item.get('relevancia_motivo') or item.get('reason') or '')
+        categoria = str(item.get('categoria') or item.get('kind_asset') or '')
+        tempo = _clock(start)
         if kind in ('overlay', 'cover'):
             mode = str(payload.get('mode') or ('fill' if kind == 'cover' else 'contain'))
             image = payload.get('image')
@@ -898,13 +966,19 @@ def build_production_plan(items, offset=0.0, final_duration=None, enable_sound=F
                 sound=_production_layer_sound(mode, enable_sound),
             ))
             applied.append(dict(
-                kind=kind,
+                kind='cartao_dado' if item.get('cartao_dado') else kind,
                 inicio=start,
                 fim=end,
-                termo=_item_term(item),
+                tempo=tempo,
+                termo=termo,
+                mencao=termo,
+                frase=frase,
+                nota=nota,
+                motivo=motivo,
                 arquivo=str(image or ''),
                 licenca=str(item.get('license') or ''),
                 credito=str(item.get('credit') or ''),
+                categoria=categoria,
             ))
         elif kind == 'banner':
             banners.append(dict(
@@ -917,10 +991,16 @@ def build_production_plan(items, offset=0.0, final_duration=None, enable_sound=F
                 kind=kind,
                 inicio=start,
                 fim=end,
-                termo=_item_term(item) or str(payload.get('first', '')),
+                tempo=tempo,
+                termo=termo or str(payload.get('first', '')),
+                mencao=termo or str(payload.get('first', '')),
+                frase=frase,
+                nota=nota,
+                motivo=motivo,
                 arquivo='',
                 licenca='',
                 credito='',
+                categoria=categoria,
             ))
     plan = dict(
         overlays=overlays,

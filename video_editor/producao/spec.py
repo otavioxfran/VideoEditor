@@ -40,6 +40,7 @@ class VideoProducao(BaseModel):
     imagens: str = 'auto'
     imagens_biblioteca_web: bool = False
     imagens_som: bool = False
+    fontes_roteiro: str | None = None
 
     @field_validator('nome')
     @classmethod
@@ -49,7 +50,7 @@ class VideoProducao(BaseModel):
             raise ValueError('use apenas letras, números, "_" e "-" (sem espaços ou barras)')
         return value
 
-    @field_validator('video', 'camera', mode='before')
+    @field_validator('video', 'camera', 'fontes_roteiro', mode='before')
     @classmethod
     def _caminho(cls, value):
         if value is None:
@@ -121,11 +122,12 @@ class ProducaoSpec(BaseModel):
     out: str | None = None
     cartao: str | None = None
     jobs: str | None = None
+    fontes_roteiro: str | None = None
     videos: list[VideoProducao] = Field(min_length=1)
 
     _base: Path = PrivateAttr(default=Path('.'))
 
-    @field_validator('out', 'cartao', 'jobs', mode='before')
+    @field_validator('out', 'cartao', 'jobs', 'fontes_roteiro', mode='before')
     @classmethod
     def _texto(cls, value):
         if value is None:
@@ -182,6 +184,13 @@ class ProducaoSpec(BaseModel):
         path = Path(valor).expanduser()
         return path if path.is_absolute() else (self._base / path).resolve()
 
+    def caminho_fontes_roteiro(self, video):
+        valor = getattr(video, 'fontes_roteiro', None) or self.fontes_roteiro
+        if not valor:
+            return None
+        path = Path(valor).expanduser()
+        return path if path.is_absolute() else (self._base / path).resolve()
+
     def select(self, only=None):
         if not only:
             return list(self.videos)
@@ -206,9 +215,11 @@ class ProducaoSpec(BaseModel):
 def assinatura_spec(spec, video):
     """Hash do trecho do SPEC que afeta este vídeo (inclui o cartão efetivo)."""
     cartao = spec.caminho_cartao(video)
+    fontes = spec.caminho_fontes_roteiro(video) if hasattr(spec, 'caminho_fontes_roteiro') else None
     dados = dict(
         video=video.model_dump(mode='json'),
         cartao=str(cartao) if cartao else None,
+        fontes_roteiro=str(fontes) if fontes else None,
         jobs=str(spec.jobs_dir()),
     )
     texto = json.dumps(dados, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
