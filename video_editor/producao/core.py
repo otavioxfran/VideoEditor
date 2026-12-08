@@ -31,6 +31,8 @@ from .spec import (
 
 SCHEMA_ESTADO = 1
 LIMITE_PARALELO = 2
+# A prévia única é opcional: só roda quando pedida (--ate previa / --refazer previa).
+ETAPAS_OPCIONAIS = ('previa',)
 
 
 def _agora():
@@ -43,6 +45,8 @@ class Contexto:
     out: Path
     jobs_dir: Path
     sem_tropecos: bool = False
+    previa: bool = False
+    spec_path: str | None = None
     log: object = print
     _jobs: object = field(default=None, init=False, repr=False)
     _exports: object = field(default=None, init=False, repr=False)
@@ -170,6 +174,16 @@ def _arquivos_da_etapa(ctx, video, estado, nome, job_id):
         caminhos.append(
             ctx.spec.caminho_camera(video) or _final_do_estado(ctx, video, estado)
         )
+    elif nome == 'previa':
+        caminhos.append(_final_do_estado(ctx, video, estado))
+        if job_id:
+            pasta = Path(ctx.jobs_dir) / str(job_id)
+            caminhos.append(pasta / 'edit.json')
+            for relativo in ('editorial/tropecos.json', 'editorial/sugestoes.json',
+                             'editorial/gestos.json'):
+                caminhos.append(pasta / relativo)
+        caminhos.append(ctx.out / f'{video.nome}-imagens.json')
+        caminhos.append(ctx.out / 'auditoria' / f'{video.nome}-auditoria.json')
     assinaturas = {}
     for caminho in caminhos:
         if caminho is None:
@@ -184,7 +198,7 @@ def assinatura_etapa(ctx, video, estado, nome, job_id, revisao):
         spec=assinatura_spec(ctx.spec, video),
         arquivos=_arquivos_da_etapa(ctx, video, estado, nome, job_id),
     )
-    if nome == 'exportar' or nome in ETAPAS_CAUDA:
+    if nome == 'exportar' or nome in ETAPAS_CAUDA or nome in ETAPAS_OPCIONAIS:
         dados['revisao'] = revisao
     return dados
 
@@ -199,6 +213,8 @@ def _motivo_ainda_vale(ctx, video, motivo):
         return bool(video.job)
     if motivo.startswith('imagens: nao'):
         return video.imagens == 'nao' and getattr(video, 'texto_animado', 'nao') == 'nao'
+    if motivo.startswith('etapa opcional'):
+        return not bool(getattr(ctx, 'previa', False))
     return True
 
 
@@ -226,6 +242,8 @@ def _pular_por_regra(ctx, video, nome):
         return 'sem-tropecos (--sem-tropecos)'
     if nome == 'imagens' and video.imagens == 'nao' and getattr(video, 'texto_animado', 'nao') == 'nao':
         return 'imagens: nao no SPEC'
+    if nome == 'previa' and not bool(getattr(ctx, 'previa', False)):
+        return 'etapa opcional (use --ate previa)'
     return None
 
 
@@ -1177,6 +1195,34 @@ def acao_thumbs(ctx, video, estado):
     return dict(artefatos=dict(pasta=str(pasta), alvo=str(alvo)))
 
 
+def acao_previa(ctx, video, estado):
+    """Monta a prévia única opcional depois da auditoria (etapa `previa`)."""
+    from video_editor import previa as previa_module
+
+    ordem = next(
+        (indice for indice, item in enumerate(ctx.spec.videos) if item.nome == video.nome),
+        0,
+    )
+    dados = previa_module.montar_video(
+        ctx.spec, video, destino=ctx.out, origem_out=ctx.out,
+        jobs_dir=ctx.jobs_dir, ordem=ordem, log=ctx.log,
+    )
+    pagina = previa_module.reconstruir_pagina(
+        Path(ctx.out) / 'previa',
+        spec_path=ctx.spec_path or 'SPEC.json',
+    )
+    return dict(
+        resultado=dict(
+            itens=len(dados.get('itens') or []),
+            por_tipo={
+                tipo: sum(1 for item in dados.get('itens') or [] if item.get('tipo') == tipo)
+                for tipo in sorted({item.get('tipo') for item in dados.get('itens') or []})
+            },
+        ),
+        artefatos=dict(html=pagina['html'], itens=pagina['itens']),
+    )
+
+
 ACOES_PADRAO = dict(
     processar=acao_processar,
     tropecos=acao_tropecos,
@@ -1185,6 +1231,7 @@ ACOES_PADRAO = dict(
     imagens=acao_imagens,
     auditar=acao_auditar,
     thumbs=acao_thumbs,
+    previa=acao_previa,
 )
 
 
@@ -1259,10 +1306,11 @@ def executar(spec_path, only=None, out=None, ate=None, refazer=None,
     except SpecError as exc:
         print(f'Erro: {exc}', file=sys.stderr)
         return 2
-    if ate is not None and ate not in ETAPAS:
+    etapas_validas = set(ETAPAS) | set(ETAPAS_OPCIONAIS)
+    if ate is not None and ate not in etapas_validas:
         raise ValueError(f'etapa desconhecida em --ate: {ate}')
     forcadas = set(refazer or ())
-    desconhecidas = sorted(forcadas - set(ETAPAS))
+    desconhecidas = sorted(forcadas - etapas_validas)
     if desconhecidas:
         raise ValueError('etapa desconhecida em --refazer: ' + ', '.join(desconhecidas))
     if 'acabar' in forcadas:
@@ -1281,11 +1329,14 @@ def executar(spec_path, only=None, out=None, ate=None, refazer=None,
         out=destino,
         jobs_dir=Path(jobs_dir).expanduser().resolve() if jobs_dir else spec.jobs_dir(),
         sem_tropecos=bool(sem_tropecos),
+        previa=bool(ate == 'previa' or 'previa' in forcadas),
+        spec_path=str(Path(spec_path).expanduser().resolve()),
         log=log,
     )
     funcoes = dict(ACOES_PADRAO)
     funcoes.update(acoes or {})
-    limite_idx = _indice(ate) if ate else len(ETAPAS) - 1
+    limite_idx = (len(ETAPAS) if ate == 'previa'
+                  else _indice(ate) if ate else len(ETAPAS) - 1)
 
     estados = {}
     com_erro = []
@@ -1326,6 +1377,20 @@ def executar(spec_path, only=None, out=None, ate=None, refazer=None,
                 salvar_estado(ctx, estados[video.nome])
                 if falhou:
                     com_erro.append(video.nome)
+
+    if ctx.previa:
+        for video in videos:
+            if video.nome in com_erro:
+                continue
+            estado = estados[video.nome]
+            job_id = estado.get('job') or video.job
+            falhou = executar_etapa(
+                ctx, video, estado, 'previa', funcoes['previa'], job_id,
+                _revisao(ctx, job_id), forcadas,
+            )
+            salvar_estado(ctx, estado)
+            if falhou:
+                com_erro.append(video.nome)
 
     from .relatorio import escrever_relatorio
     relatorios = {}
