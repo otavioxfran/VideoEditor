@@ -23,10 +23,11 @@ ETAPAS = ('processar', 'tropecos', 'exportar', 'acabar', 'auditar', 'thumbs')
 ETAPAS_GPU = ('processar', 'tropecos', 'exportar')
 ETAPAS_CAUDA = ('acabar', 'auditar', 'thumbs')
 
-# Removed in Dec/2026 (images, data cards and kinetic text are done by hand in CapCut):
-# old SPECs that still carry these keys keep loading, the keys are just ignored.
+# Removed in Dec/2026 (images, data cards, kinetic text, emphasis zoom and color are
+# done by hand in CapCut): old SPECs that still carry these keys keep loading, the keys
+# are just ignored.
 _CHAVES_REMOVIDAS_VIDEO = ('imagens', 'imagens_biblioteca_web', 'imagens_som', 'sons',
-                           'texto_animado', 'fontes_roteiro')
+                           'texto_animado', 'fontes_roteiro', 'zoom_enfase', 'cor')
 _CHAVES_REMOVIDAS_SPEC = ('sons', 'fontes_roteiro')
 
 
@@ -54,8 +55,6 @@ class VideoProducao(BaseModel):
     desespelhar: list[tuple[float, float]] = Field(default_factory=list)
     capitulos: list[Capitulo] = Field(default_factory=list)
     whoosh: bool = True
-    cor: str = 'nao'
-    zoom_enfase: bool = False
 
     @field_validator('nome')
     @classmethod
@@ -86,16 +85,6 @@ class VideoProducao(BaseModel):
         if not ID_PATTERN.match(value):
             raise ValueError('use o id da pasta em jobs/ (sem espaços ou barras)')
         return value
-
-    @field_validator('cor')
-    @classmethod
-    def _cor(cls, value):
-        valor = value.strip().lower()
-        if valor == 'não':
-            valor = 'nao'
-        if valor not in ('auto', 'nao'):
-            raise ValueError('use "auto" ou "nao"')
-        return valor
 
     @field_validator('gancho', 'desespelhar')
     @classmethod

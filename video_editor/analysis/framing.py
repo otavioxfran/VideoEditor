@@ -15,7 +15,7 @@ from pathlib import Path
 from statistics import median
 
 from video_editor import storage
-from video_editor.analysis import enfase, visual_presence
+from video_editor.analysis import visual_presence
 from video_editor.learning.channel_profile import load_profile
 from video_editor.timeline import digest
 
@@ -50,10 +50,7 @@ def settings(profile=None):
     # itself, but only where the classification says `camera`.
     enabled = punch_in is not False and (bool(punch_in) or scene_aware)
     return dict(enabled=enabled, scale=min(MAX_SCALE, max(1.0, scale)),
-                scene_aware=scene_aware,
-                # Desligado por padrão: o criador liga por vídeo (`zoom_enfase` no SPEC)
-                # ou na configuração do export para comparar com e sem.
-                zoom_enfase=bool(profile.get('zoom_enfase', False)))
+                scene_aware=scene_aware)
 
 
 def _cache_key(identity):
@@ -188,7 +185,7 @@ def _is_camera(scenes, index):
                 and scenes[index].get('kind') == CAMERA)
 
 
-def plan(timeline, transcript, config, scenes=None, palavras=None):
+def plan(timeline, transcript, config, scenes=None):
     """Plano de enquadramento: escala por keep e trocas internas de ênfase.
 
     Devolve `dict(scales=[...], changes=[[...], ...])`. `scales` é a escala de
@@ -203,45 +200,9 @@ def plan(timeline, transcript, config, scenes=None, palavras=None):
     """
     keeps = timeline['keeps']
     scales = _base_scales(timeline, transcript, config, scenes)
-    changes = [[] for _ in keeps]
-    if not config or not config.get('zoom_enfase') or not scenes:
-        return dict(scales=scales, changes=changes)
-    words = palavras if palavras is not None else enfase.palavras_do_transcript(transcript)
-    moments = enfase.momentos(words, keeps, config.get('enfase') or {})
-    if not moments:
-        return dict(scales=scales, changes=changes)
-    last_change = None
-    for index, keep in enumerate(keeps):
-        if index and scales[index] != scales[index - 1]:
-            last_change = float(keep['output_start'])
-        if not _is_camera(scenes, index):
-            continue
-        base = scales[index]
-        for moment in moments:
-            if not keep['output_start'] <= moment['inicio'] < keep['output_end']:
-                continue
-            inicio = float(moment['inicio'])
-            # A entrada do zoom é uma troca de enquadramento: precisa de MIN_HOLD
-            # desde a troca anterior (corte ou fim de outro zoom).
-            if last_change is not None and inicio - last_change < MIN_HOLD:
-                continue
-            duracao = float(moment['fim']) - float(moment['inicio'])
-            fim = min(float(keep['output_end']), inicio + duracao)
-            if fim - inicio < .2:
-                continue
-            # A volta ao nível anterior também não pode encostar na próxima troca do corte.
-            if (index + 1 < len(keeps) and scales[index + 1] != base
-                    and keep['output_end'] - fim < MIN_HOLD):
-                continue
-            nivel = min(MAX_SCALE, base + float(moment['nivel']) - 1.0)
-            if nivel <= base:
-                continue
-            changes[index].append(dict(inicio=round(inicio, 3), fim=round(fim, 3),
-                                       nivel=round(nivel, 3), motivo=moment['motivo']))
-            last_change = fim
-    return dict(scales=scales, changes=changes)
-
-
+    # The emphasis zoom (changes inside a keep) was removed in Dec/2026; the slot stays so
+    # the renderer keeps one shape for the plan.
+    return dict(scales=scales, changes=[[] for _ in keeps])
 def _base_scales(timeline, transcript, config, scenes):
     """Escala de emenda por keep (1.0 = enquadramento original)."""
     keeps = timeline['keeps']

@@ -5,7 +5,6 @@ injetado, como manda a tarefa. Os tempos e frases são de exemplo, não de um jo
 """
 import pytest
 
-from video_editor.auditoria import relatorio, run
 from video_editor.timeline import build_timeline
 from video_editor.tropecos import gestos as g
 from video_editor.visao import juiz, sinais
@@ -324,58 +323,3 @@ def test_sugerir_grava_o_arquivo_do_job(jobs, ready, monkeypatch):
     assert gravado['sugestoes'][0]['inicio'] == pytest.approx(1.2)
     assert set(gravado['sugestoes'][0]) >= {'inicio', 'fim', 'sinais', 'frase', 'motivo'}
     assert 'nada aplicado' in g.texto_resumo(plano)
-
-
-# ---- auditoria: seção Gestos ---------------------------------------------
-
-
-def test_gestos_no_final_mapeia_tempo_e_tria():
-    timeline = build_timeline(20, [dict(start=5, end=8)])
-    trechos = [
-        dict(inicio=1.0, fim=2.0, duracao=1.0, tipo='rosto encoberto', camera=True, detalhe=''),
-        dict(inicio=6.0, fim=7.0, duracao=1.0, tipo='cabeça virada', camera=True, detalhe=''),
-        dict(inicio=9.0, fim=9.5, duracao=.5, tipo='movimento brusco', camera=False, detalhe=''),
-        dict(inicio=10.0, fim=10.4, duracao=.4, tipo='confiança baixa', camera=True, detalhe=''),
-    ]
-    itens = run.gestos_no_final(trechos, timeline, offset=2.0)
-    assert [item['t'] for item in itens] == [3.0, 8.0, 9.0]
-    assert [item['status'] for item in itens] == ['confirmado', 'descartado', 'descartado']
-    assert itens[1]['motivo'] == 'fora de cena câmera'
-    assert 'mínimo' in itens[2]['motivo']
-
-
-def test_relatorio_mostra_gestos_e_descartados(tmp_path):
-    r = dict(nome='v', video=tmp_path / 'v.mp4', duracao=61.0, job_id='j', export_id=None,
-             revisao=1, offset=0.0, avisos=[])
-    md = relatorio.montar(dict(
-        resolvido=r, pulado={}, gerado_em='hoje', segundos=1,
-        gestos=[
-            dict(t=65.0, tipo='rosto encoberto', dur=1.2, detalhe='mão no rosto',
-                 status='confirmado', motivo='gesto em cena câmera'),
-            dict(t=70.0, tipo='cabeça virada', dur=0.3, detalhe='',
-                 status='descartado', motivo='gesto mais curto que o mínimo'),
-        ]))
-    assert '## 7. Gestos' in md
-    assert '| 1:05.0 | rosto encoberto | 1.20 s | mão no rosto |' in md
-    assert 'Descartados pela triagem (1)' in md
-    assert 'gesto mais curto que o mínimo' in md
-
-
-def test_relatorio_mostra_gestos_pulados(tmp_path):
-    r = dict(nome='v', video=tmp_path / 'v.mp4', duracao=61.0, job_id='j', export_id=None,
-             revisao=1, offset=0.0, avisos=[])
-    md = relatorio.montar(dict(resolvido=r, pulado=dict(gestos='pulado (--pular gestos)'),
-                               gerado_em='hoje', segundos=1))
-    assert '_Não rodou: pulado (--pular gestos)._'
-
-
-def test_gesto_curto_de_fala_so_conta_se_cair_em_frase_sem_fim():
-    timeline = build_timeline(30, [])
-    trechos = [
-        dict(inicio=2.0, fim=2.8, duracao=.8, tipo='movimento brusco', camera=True, detalhe=''),
-        dict(inicio=6.0, fim=6.8, duracao=.8, tipo='cabeça virada', camera=True, detalhe=''),
-        dict(inicio=10.0, fim=12.0, duracao=2.0, tipo='cabeça virada', camera=True, detalhe=''),
-    ]
-    itens = run.gestos_no_final(trechos, timeline, offset=0.0, sugestoes=[(5.5, 6.5)])
-    assert [i['status'] for i in itens] == ['descartado', 'confirmado', 'confirmado']
-    assert 'curto' in itens[0]['motivo'] and 'frase sem fim' in itens[1]['motivo']

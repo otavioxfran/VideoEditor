@@ -3,7 +3,7 @@
 O método é o mesmo que o revisor usava à mão: recorta os trechos da gravação
 original com `trim` e junta com `concat` no FFmpeg, com NVENC quando existe e
 `-cq 28`. Cada clipe recebe uma faixa de título com o número, o tipo e a duração
-da mudança. Para o zoom o clipe sai do vídeo final, que é onde ele já existe.
+da mudança.
 """
 import math
 import os
@@ -18,7 +18,6 @@ SEPARADOR_S = 0.45
 LARGURA = 1280
 ALTURA = 720
 FPS = 30
-TIPOS_CAMADA = frozenset({'zoom'})
 
 
 def _num(valor):
@@ -297,30 +296,14 @@ def preparar(item, *, origem, final, keeps, duracao, duracao_final=None,
 
     dados = item.get('dados') or {}
     tipo = item.get('tipo')
-    if tipo in TIPOS_CAMADA:
-        if not final:
-            raise RuntimeError('o vídeo final não existe; não dá para mostrar a camada')
-        inicio = _num(item.get('final_t'))
-        if inicio is None:
-            raise RuntimeError('camada sem tempo no vídeo final')
-        fim = _num(dados.get('fim')) or (inicio + 3.0)
-        limite = float(duracao_final or fim + CONTEXTO_S)
-        caixa = janela(inicio, fim, limite)
-        antes = [caixa]
-        depois = []
-        fonte = final
-        mudanca = max(0.1, fim - inicio)
-        titulo = f"#{item['n']} {tipo} ({mudanca:.1f} s) — trecho do final"
-        janela_exata = caixa
-    else:
-        if not origem:
-            raise RuntimeError('gravação original não encontrada')
-        antes, depois, caixa = segmentos_do_item(item, keeps, duracao)
-        fonte = origem
-        inicio, fim = _num(item.get('inicio_fonte')), _num(item.get('fim_fonte'))
-        mudanca = max(0.1, (fim or 0) - (inicio or 0))
-        titulo = f"#{item['n']} {tipo} ({mudanca:.1f} s) — antes/depois"
-        janela_exata = caixa
+    if not origem:
+        raise RuntimeError('gravação original não encontrada')
+    antes, depois, caixa = segmentos_do_item(item, keeps, duracao)
+    fonte = origem
+    inicio, fim = _num(item.get('inicio_fonte')), _num(item.get('fim_fonte'))
+    mudanca = max(0.1, (fim or 0) - (inicio or 0))
+    titulo = f"#{item['n']} {tipo} ({mudanca:.1f} s) — antes/depois"
+    janela_exata = caixa
 
     faixa = gerar_faixa(faixas_dir / f"{item['n']:04d}.png", titulo)
     destino = clipes_dir / f"{item['n']:04d}-{tipo}.mp4"

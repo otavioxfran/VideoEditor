@@ -25,7 +25,6 @@ from video_editor.export import chapters
 from video_editor.finishing import audio, scene_sound, sound
 from video_editor.timeline import build_timeline, source_to_output
 
-from . import cor
 from .spec import DEFAULT_OUT, SpecError, load_spec
 
 SR = 48000
@@ -618,8 +617,8 @@ def _codec(meta):
 
 def encode_cabeca(src, info, saida, desespelhos, corte, cartao, dur_cartao,
                   destino, codigo, config, timescale=None, bframes=None,
-                  ate_o_fim=False, cor_plano=None):
-    """Recodifica gancho + flash + cartão (e os desespelhos/cor) em um só encode."""
+                  ate_o_fim=False):
+    """Recodifica gancho + flash + cartão (e os desespelhos) em um só encode."""
     entradas, filtros = [], []
     for inicio, fim in saida:
         duracao = fim - inicio
@@ -640,36 +639,14 @@ def encode_cabeca(src, info, saida, desespelhos, corte, cartao, dur_cartao,
             fps=info['fps'],
         )
         espelho = ''.join(',' + item for item in espelho)
-        ajuste_cor = (
-            cor.filtro_ffmpeg(
-                cor_plano,
-                recortar_intervalos(cor_plano.get('cenas_camera', ()), inicio, fim),
-                base=inicio,
-                fps=info['fps'],
-            )
-            if cor_plano
-            else ''
-        )
-        ajuste_cor = f',{ajuste_cor},format=yuv420p' if ajuste_cor else ''
         filtros.append(
-            f'[{indice}:v]setpts=PTS-STARTPTS,format=yuv420p{espelho}{ajuste_cor},'
+            f'[{indice}:v]setpts=PTS-STARTPTS,format=yuv420p{espelho},'
             f'fade=out:st={max(0.0, duracao - 0.12):.3f}:d=0.12:c=white[gv{indice}]'
         )
     espelho = filtro_hflip(recortar_intervalos(desespelhos, 0, corte), fps=info['fps'])
     espelho = ''.join(',' + item for item in espelho)
-    ajuste_cor = (
-        cor.filtro_ffmpeg(
-            cor_plano,
-            recortar_intervalos(cor_plano.get('cenas_camera', ()), 0, corte),
-            base=0.0,
-            fps=info['fps'],
-        )
-        if cor_plano
-        else ''
-    )
-    ajuste_cor = f',{ajuste_cor},format=yuv420p' if ajuste_cor else ''
     filtros.append(
-        f'[{principal}:v]format=yuv420p{espelho}{ajuste_cor},fade=in:st=0:d={FLASH}:c=white[mv0]'
+        f'[{principal}:v]format=yuv420p{espelho},fade=in:st=0:d={FLASH}:c=white[mv0]'
     )
     if cartao:
         filtros.append(f'[{cartao_indice}:v]setpts=PTS+{INICIO_CARTAO}/TB[card]')
@@ -888,20 +865,11 @@ def executar_video(spec, video, destino):
             'não sobra vídeo para copiar.'
         )
 
-    plano_cor = None
-    if getattr(video, 'cor', 'nao') == 'auto':
-        plano_cor = cor.planejar_video(
-            src, job_dir=job_dir, job=job, timeline=timeline,
-        )
-        _log(nome, f'cor: {plano_cor["resumo"]}')
-        if not plano_cor['corrigir'] or not plano_cor['cenas_camera']:
-            plano_cor = None
-
     ilhas, dts_map, props = [], {}, None
     corte = corte_base
     usar_ilhas = False
     desespelhos_tardios = [(i, f) for i, f in desespelhos if f > corte_base + 1e-6]
-    if desespelhos_tardios and plano_cor is None:
+    if desespelhos_tardios:
         props = _propriedades_video(src, info['fps'])
         kfs, dts_map = _coletar_keyframes_ilhas(src, alvo_cabeca, desespelhos_tardios, duracao_video)
         corte_ilhas, ilhas = planejar_ilhas(corte_base, desespelhos, kfs, duracao_video)
@@ -950,17 +918,13 @@ def executar_video(spec, video, destino):
                 usar_ilhas = False
 
         if not usar_ilhas:
-            if plano_cor is not None:
-                corte = max(duracao_video, float(info['duration']))
-                ate_o_fim = True
-            else:
-                corte = _corte_completo(src, dur_cartao, desespelhos, duracao_video)
-                ate_o_fim = corte >= duracao_video - 1e-6
+            corte = _corte_completo(src, dur_cartao, desespelhos, duracao_video)
+            ate_o_fim = corte >= duracao_video - 1e-6
             ilhas = []
             cabeca = tmp / 'cabeca_desde0.mp4'
             encode_cabeca(
                 src, info, saida, desespelhos, corte, cartao, dur_cartao,
-                cabeca, codigo, config, ate_o_fim=ate_o_fim, cor_plano=plano_cor,
+                cabeca, codigo, config, ate_o_fim=ate_o_fim,
             )
             t2 = time.monotonic()
             mux_final(final, cabeca, src, corte, trilha, info)

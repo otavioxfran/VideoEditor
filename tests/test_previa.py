@@ -77,16 +77,13 @@ def test_coleta_normaliza_todas_as_fontes_com_numeracao_estavel(tmp_path, jobs, 
     export.mkdir(parents=True)
     (export / 'export.json').write_text(json.dumps({
         'state': 'complete', 'revision': edit['revision'], 'created_at': '2026-01-01',
-        'zoom_enfase': dict(habilitado=True, momentos=[
-            dict(inicio=4.0, fim=5.0, nivel=2, motivo='pergunta'),
-        ]),
     }, ensure_ascii=False), encoding='utf-8')
 
     spec, _caminho = _spec(tmp_path, jobs, out)
     dados = coletar(spec, spec.videos[0], out=out, jobs_dir=spec.jobs_dir())
     tipos = [item['tipo'] for item in dados['itens']]
-    assert {'sugestao', 'tropeco', 'gesto', 'zoom', 'auditoria'} <= set(tipos)
-    assert not {'imagem', 'card', 'texto'} & set(tipos)
+    assert {'sugestao', 'tropeco', 'gesto', 'auditoria'} <= set(tipos)
+    assert not {'imagem', 'card', 'texto', 'zoom', 'cor'} & set(tipos)
     assert len([item for item in dados['itens'] if item['tipo'] == 'auditoria']) == 1
     assert dados['itens'][0]['n'] == 1
     assert [item['n'] for item in dados['itens']] == list(

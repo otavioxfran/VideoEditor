@@ -14,14 +14,12 @@ class Exports:
 
     def current_config(self):
         # Punch-in is a creator preference: read live, and part of the export identity,
-        # so toggling it marks earlier exports stale. Ênfase follows the same rule.
+        # so toggling it marks earlier exports stale.
         from video_editor.analysis import framing
         settings = framing.settings()
         extra = {}
         if 'punch_in' not in self.config:
             extra['punch_in'] = settings
-        if 'zoom_enfase' not in self.config:
-            extra['zoom_enfase'] = bool(settings.get('zoom_enfase'))
         return dict(self.config, **extra)
 
     def identity(self, job_id):

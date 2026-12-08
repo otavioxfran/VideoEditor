@@ -129,8 +129,8 @@ def main():
     auditar.add_argument('--job', help='job_id que gerou o vídeo (padrão: deduzido)')
     auditar.add_argument('--out', help='Pasta do relatório (padrão: <pasta do vídeo>/auditoria)')
     auditar.add_argument('--pular', nargs='+', default=[], metavar='ETAPA',
-                         choices=['frames', 'visual', 'emendas', 'fala', 'ocr', 'removida', 'gestos'],
-                         help='Etapas a pular: frames visual emendas fala ocr removida gestos')
+                         choices=['frames', 'visual', 'emendas', 'fala', 'ocr', 'removida'],
+                         help='Etapas a pular: frames visual emendas fala ocr removida')
     auditar.add_argument('--tiras', action='store_true',
                          help='Grava também a tira de 12 quadros de cada emenda na pasta do relatório')
     verbatim_parser = sub.add_parser(
@@ -251,23 +251,6 @@ def main():
     acabar.add_argument('spec', help='Caminho do SPEC.json com a lista de vídeos')
     acabar.add_argument('--only', nargs='+', metavar='NOME', help='Acaba somente estes vídeos')
     acabar.add_argument('--out', help='Pasta de saída (padrão: ~/Videos/Editados/v2)')
-    cor_previa = sub.add_parser(
-        'cor-previa',
-        help='Gera JPG lado a lado (antes | depois) da correção leve de cor em 3 momentos',
-    )
-    cor_previa.add_argument('job_id', help='ID do job em jobs/')
-    cor_previa.add_argument(
-        '--segundos', type=float, default=3.0,
-        help='Espaçamento mínimo em segundos entre os 3 momentos amostrados (padrão: 3)',
-    )
-    cor_previa.add_argument(
-        '--out',
-        help='Caminho do JPG de saída (padrão: <pasta atual>/<job_id>-cor-previa.jpg)',
-    )
-    cor_previa.add_argument(
-        '--jobs-dir', default=None,
-        help='Pasta de jobs alternativa (somente leitura; vence JOBS_DIR)',
-    )
     produzir = sub.add_parser(
         'produzir',
         help='Da gravação à entrega: processa, tropeços, exporta, acaba, audita e gera thumbs',
@@ -371,19 +354,6 @@ def main():
     if args.command == 'acabar':
         from video_editor.acabamento.cli import run as run_acabamento
         raise SystemExit(run_acabamento(args.spec, only=args.only, out=args.out))
-    if args.command == 'cor-previa':
-        from video_editor.acabamento import cor
-        try:
-            res = cor.gerar_previa(
-                args.job_id, segundos=args.segundos, jobs_dir=args.jobs_dir, out=args.out,
-            )
-        except (ValueError, FileNotFoundError, RuntimeError, OSError) as erro:
-            print(f'Erro: {erro}', file=sys.stderr)
-            sys.exit(1)
-        print(f'Resumo: {res["correcao"]["resumo"]}')
-        print(f'Filtro: {res["correcao"]["filtro"] or "(nenhum)"}')
-        print(f'Prévia: {res["arquivo"]}')
-        return
     if args.command == 'auditar':
         from video_editor.auditoria.resolver import AuditoriaErro
         from video_editor.auditoria.run import auditar as rodar_auditoria

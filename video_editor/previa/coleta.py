@@ -12,7 +12,7 @@ from video_editor.timeline import build_timeline, source_to_output
 
 # Ordem só para desempate; a prévia é cronológica.
 TIPOS = (
-    'tropeco', 'sugestao', 'gesto', 'zoom', 'auditoria', 'cor',
+    'tropeco', 'sugestao', 'gesto', 'auditoria',
 )
 _ORDEM_TIPO = {tipo: indice for indice, tipo in enumerate(TIPOS)}
 
@@ -119,38 +119,6 @@ def _final_do_estado(estado, out, nome):
     for candidato in candidatos:
         if candidato and Path(candidato).is_file():
             return Path(candidato)
-    return None
-
-
-def _render_atual(job_dir, estado):
-    render_id = (((estado.get('etapas') or {}).get('exportar') or {}).get('artefatos') or {}).get('render_id')
-    if render_id:
-        return Path(job_dir) / 'exports' / str(render_id) / 'export.json'
-    return None
-
-
-def _export_com_zoom(job_dir, estado, revisao):
-    """`export.json` do render atual; se ele não existe, o mais recente compatível."""
-    if not job_dir:
-        return None
-    candidatos = []
-    diretorio = Path(job_dir) / 'exports'
-    if diretorio.is_dir():
-        for caminho in diretorio.glob('*/export.json'):
-            dados = _ler_json(caminho)
-            if isinstance(dados, dict) and dados.get('state') == 'complete':
-                candidatos.append((dados.get('created_at') or '', dados))
-    atual = _render_atual(job_dir, estado)
-    if atual is not None:
-        dados = _ler_json(atual)
-        if isinstance(dados, dict) and dados.get('state') == 'complete':
-            return dados
-    if revisao is not None:
-        compativeis = [d for _, d in candidatos if d.get('revision') == revisao]
-        if compativeis:
-            return max(compativeis, key=lambda d: d.get('created_at') or '')
-    if candidatos:
-        return max(candidatos, key=lambda par: par[0])[1]
     return None
 
 
@@ -267,38 +235,6 @@ def _sugestoes(itens, pasta, keeps, timeline, fontes):
         )
 
 
-def _zoom(itens, pasta, estado, revisao, timeline, fontes):
-    if not pasta:
-        fontes['zoom'] = 'sem job'
-        return
-    meta = _export_com_zoom(pasta, estado, revisao)
-    if not isinstance(meta, dict):
-        fontes['zoom'] = 'ausente'
-        return
-    zoom = meta.get('zoom_enfase') or {}
-    if not zoom.get('habilitado'):
-        fontes['zoom'] = 'desligado'
-        return
-    momentos = zoom.get('momentos') or []
-    fontes['zoom'] = 'ok' if momentos else 'vazio'
-    for item in momentos:
-        if not isinstance(item, dict):
-            continue
-        inicio = _numero(item.get('inicio'))
-        fim = _numero(item.get('fim'))
-        if inicio is None:
-            continue
-        fim = fim if fim is not None and fim > inicio else inicio + 1.0
-        _adicionar(
-            itens, tipo='zoom', origem='export.json', inicio_fonte=None,
-            fim_fonte=None, final_t=round(inicio, 3),
-            texto=f"zoom de ênfase nível {item.get('nivel') or '?'}",
-            motivo=item.get('motivo') or 'momento de ênfase já aplicado no export',
-            acao_padrao='aplicar',
-            dados=dict(item, fim=round(fim, 3)),
-        )
-
-
 def _texto_auditoria(item, categoria):
     for chave in ('texto', 'detalhe', 'frase', 'contexto'):
         valor = item.get(chave)
@@ -355,25 +291,6 @@ def _auditoria(itens, out, nome, fontes):
     fontes['auditoria'] = 'ok' if total else 'vazio'
 
 
-def _cor(itens, video, fontes, job_id):
-    if getattr(video, 'cor', 'nao') != 'auto':
-        fontes['cor'] = 'nao pedida'
-        return
-    fontes['cor'] = 'ok'
-    comando = (
-        f'python cli.py cor-previa {job_id}' if job_id
-        else 'python cli.py cor-previa <job>'
-    )
-    _adicionar(
-        itens, tipo='cor', origem='cor-previa', inicio_fonte=None, fim_fonte=None,
-        final_t=None,
-        texto='Cor automática: escolher entre antes e depois',
-        motivo='o SPEC pede correção leve de cor e o criador decide o visual',
-        acao_padrao='nao_aplicar',
-        dados=dict(comando=comando),
-    )
-
-
 def _probe_duracao(caminho):
     if not caminho or not Path(caminho).is_file():
         return None
@@ -425,9 +342,7 @@ def coletar(spec, video, *, out=None, jobs_dir=None, estado=None):
         _sugestoes(itens, pasta, contexto['keeps'], contexto['timeline'], fontes)
     else:
         fontes.update(tropecos='sem job', gestos='sem job', sugestoes='sem job')
-    _zoom(itens, pasta, estado, contexto['revisao'], contexto['timeline'], fontes)
     _auditoria(itens, out, video.nome, fontes)
-    _cor(itens, video, fontes, contexto['job_id'])
 
     itens.sort(key=lambda item: (
         item['final_t'] if item['final_t'] is not None else

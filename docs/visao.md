@@ -1,12 +1,11 @@
-# Visão: gestos e rosto na auditoria e nas sugestões de corte
+# Visão: gestos e rosto nas sugestões de corte
 
 O editor olha a fala. Um criador que para no meio de uma frase e coça o nariz por dois
 segundos deixa no material um trecho que o corte certo remove inteiro — a frase sem fim
 e o gesto —, mas nada na transcrição mostra isso. Este módulo amostra a **imagem** da
-gravação, transforma a detecção de rosto em sinais e usa esses sinais em dois lugares:
-
-- na auditoria do vídeo final, numa seção própria (`## 7. Gestos`), para revisão humana;
-- nas sugestões de corte de `editorial/gestos.json`, que alimentam a prévia única.
+gravação, transforma a detecção de rosto em sinais e usa esses sinais nas sugestões de
+corte de `editorial/gestos.json`, que alimentam a prévia única. (A antiga seção
+`## 7. Gestos` da auditoria saiu em dez/2026: só gerava ruído para revisar.)
 
 Nada é cortado automaticamente. O gesto só propõe; quem decide é a prévia.
 
@@ -125,19 +124,6 @@ Arquivo: .../editorial/gestos.json
 
 `--jobs-dir` existe para conferência numa cópia do job: só o cache e o JSON de sugestões
 são gravados nessa cópia (nunca na pasta original dos jobs).
-
-## Auditoria
-
-`cli.py auditar` ganhou a etapa `gestos` (dá para pular com `--pular gestos`). Ela mede os
-sinais na **gravação** do job, reaproveita o cache e traz cada trecho para o **tempo do
-FINAL** usando a timeline do export e o gancho. Trechos cujo meio cai num corte da edição
-não aparecem; os demais entram na seção `## 7. Gestos` com tempo final, tipo, duração e
-detalhe.
-
-A triagem é a mesma da VE-T20 (`status`/`motivo`):
-
-- `descartado` — gesto fora de cena câmera ou mais curto que o mínimo (0,6 s);
-- `confirmado` — gesto do criador em cena câmera.
 
 ## Juiz opcional (`video_editor/visao/juiz.py`)
 

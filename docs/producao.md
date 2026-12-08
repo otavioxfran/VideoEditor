@@ -45,8 +45,7 @@ python cli.py produzir SPEC.json --jobs-dir C:\Dev\video-editor\jobs
       "gancho": [[797.15, 802.10]],
       "desespelhar": [],
       "capitulos": [{"t": 0.0, "titulo": "Introdução"}],
-      "whoosh": true,
-      "zoom_enfase": false
+      "whoosh": true
     }
   ]
 }
@@ -60,14 +59,12 @@ python cli.py produzir SPEC.json --jobs-dir C:\Dev\video-editor\jobs
 - `gancho`, `desespelhar` e `capitulos`: tempos no **bruto**, iguais aos do
   `acabar`. `gancho`/`desespelhar` são listas `[início, fim]`.
 - `whoosh` (padrão `true`): whoosh nas trocas de cena do acabamento.
-- `zoom_enfase` (padrão `false`): liga o zoom de ênfase só neste vídeo. Desligado,
-  o export mantém apenas o zoom de emenda que já existe. A configuração do export
-  (perfil do canal, chave `zoom_enfase`) também pode ligar; o SPEC só liga.
 - `cartao`: cartão global do acabamento (pode ser relativo ao SPEC).
 - `jobs`, `out`: pastas; caminhos relativos são resolvidos a partir do SPEC.
 
 Os campos antigos `imagens`, `imagens_biblioteca_web`, `imagens_som`, `sons`,
-`texto_animado` e `fontes_roteiro` ainda são aceitos e ignorados.
+`texto_animado`, `fontes_roteiro`, `zoom_enfase` e `cor` ainda são aceitos e
+ignorados (imagens, textos, zoom de ênfase e cor agora são feitos à mão no CapCut).
 
 Erros de SPEC (campo desconhecido, tempos invertidos, `video` e `job` juntos etc.)
 aparecem em português e o comando sai com código 2 sem produzir nada.
@@ -89,36 +86,6 @@ aparecem em português e o comando sai com código 2 sem produzir nada.
 
 Cada etapa é medida com `observabilidade.etapa(...)`; o `metricas.jsonl` fica na
 pasta de saída.
-
-## Zoom de ênfase
-
-Além do zoom de emenda (100%/110% nos cortes de pausa), o export pode apertar o
-enquadramento na frase forte e voltar logo depois. Ele entra **desligado por
-padrão**: ligue por vídeo com `"zoom_enfase": true` no SPEC ou na configuração do
-export (perfil do canal, chave `zoom_enfase`), para comparar com e sem.
-
-As regras são gerais, sobre as palavras da gravação (`editorial/verbatim.json`
-quando existe; senão `transcript.json`):
-
-- frase curta (até 7 palavras) depois de uma pausa de pelo menos 0,5 s, terminando
-  em `!` ou `?`;
-- frase logo depois de um riso (`[laughter]`, `[risos]` ou evento de riso);
-- número forte (porcentagem, dinheiro, "mil", "milhões", "bilhões") numa frase curta;
-- palavrão ou intensificador de punchline (lista pequena e configurável, em PT-BR);
-- pergunta retórica de até 5 palavras.
-
-O zoom dura a frase (mínimo 1,2 s, máximo 4 s), usa nível 1,12 — e 1,25 só para
-riso e palavrão. No máximo 2 zooms por minuto, nunca a menos de 6 s um do outro.
-Só entra em cena de câmera; em cena de tela (`tela`) nada muda. O zoom de ênfase se
-soma ao de emenda e para em `MAX_SCALE` (1,25), com a mesma âncora de rosto. Ele
-também não começa nem termina a menos de `MIN_HOLD` (2 s) de outra troca de
-enquadramento.
-
-No vídeo, só a imagem é dividida nos pontos de troca: o áudio do trecho mantido
-continua inteiro, sem emenda nova. Sem troca interna, o filtro gerado é exatamente
-o mesmo de antes. A prévia do navegador recebe as mesmas trocas por keep. O
-relatório `<nome>-producao.md` lista quantos zooms entraram, em que tempo do final
-e por qual motivo.
 
 ## Retomada
 

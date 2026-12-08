@@ -1,7 +1,7 @@
 """Aplica as decisões tomadas na prévia única.
 
 Cortes e restaurações passam por `editing.mutate` — a mesma API, com
-`expected_revision`, que o resto do sistema usa. O resto (auditoria, zoom, cor) fica
+`expected_revision`, que o resto do sistema usa. O resto (auditoria) fica
 registrado em `previa/decisoes.json`; nada é inventado por cima do que o sistema
 já sabe fazer.
 """

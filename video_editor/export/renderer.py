@@ -7,7 +7,7 @@ import subprocess
 import threading
 from pathlib import Path
 from video_editor import media, storage
-from video_editor.analysis import enfase, framing
+from video_editor.analysis import framing
 from video_editor.encoding import encoder_args, exact_timescale, gpu_error, max_bitrate  # noqa: F401
 from video_editor.observabilidade import etapa
 from video_editor.safety import destination
@@ -259,10 +259,8 @@ def _render(snapshot, output, root):
         raise ValueError("Todos os intervalos foram removidos.")
     # One framing plan for the whole edit: batches must not restart the alternation.
     punch_in = snapshot['config'].get('punch_in')
-    zoom_enfase = bool(snapshot['config'].get('zoom_enfase')) or bool(
-        (punch_in or {}).get('zoom_enfase'))
     detected = None
-    if zoom_enfase or (punch_in and punch_in.get('enabled') and punch_in.get('scene_aware')):
+    if punch_in and punch_in.get('enabled') and punch_in.get('scene_aware'):
         try:
             detected = framing.scenes(snapshot['source']['path'], snapshot['source'],
                                       snapshot['timeline'], Path(root) / framing.CACHE_PATH)
@@ -270,12 +268,8 @@ def _render(snapshot, output, root):
         except Exception:
             # A failed classification never blocks the export: it just disables the zoom.
             detected = None
-    plan_config = dict(punch_in or {})
-    plan_config['zoom_enfase'] = zoom_enfase
-    plan_config['enfase'] = snapshot['config'].get('enfase') or {}
-    palavras = enfase.carregar(root, snapshot.get('transcript'))
     plan = framing.plan(snapshot['timeline'], snapshot.get('transcript') or dict(segments=[]),
-                        plan_config, detected, palavras=palavras)
+                        dict(punch_in or {}), detected)
     scales, changes = plan['scales'], plan['changes']
     anchors = framing.anchors(detected, len(keeps))
     any_zoom = any(scale > 1 for scale in scales) or any(
@@ -283,11 +277,6 @@ def _render(snapshot, output, root):
     frames, pieces = _framing_pieces(keeps, scales, changes, anchors,
                                      snapshot['media'].get('width'),
                                      snapshot['media'].get('height'), any_zoom)
-    zoom_moments = [
-        dict(inicio=change['inicio'], fim=change['fim'], nivel=change['nivel'],
-             motivo=change['motivo'])
-        for keep_changes in changes for change in keep_changes
-    ]
     graph = destination(output.parent / 'filtergraph.txt', root, sources)
     partial = destination(output.parent / 'video.partial.mp4', root, sources)
     intermediates = []
@@ -434,5 +423,4 @@ def _render(snapshot, output, root):
     partial.replace(output)
     for path in intermediates:
         destination(path, root, sources).unlink(missing_ok=True)
-    return dict(actual_codec=codec,hardware_decode=hardware_decode,punch_in_changes=sum(a != b for a, b in zip(scales, scales[1:])), media=info, render_batches=len(batch_ranges(keeps)),
-                zoom_enfase=dict(habilitado=zoom_enfase, total=len(zoom_moments), momentos=zoom_moments))
+    return dict(actual_codec=codec,hardware_decode=hardware_decode,punch_in_changes=sum(a != b for a, b in zip(scales, scales[1:])), media=info, render_batches=len(batch_ranges(keeps)))

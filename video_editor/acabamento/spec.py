@@ -44,6 +44,14 @@ class Capitulo(BaseModel):
 class Video(BaseModel):
     model_config = ConfigDict(extra='forbid')
 
+    @model_validator(mode='before')
+    @classmethod
+    def _ignorar_removidas(cls, dados):
+        # `cor` saiu em dez/2026 (a cor fica no CapCut); SPECs antigos seguem valendo.
+        if isinstance(dados, dict):
+            return {k: v for k, v in dados.items() if k != 'cor'}
+        return dados
+
     nome: str
     job: str
     gancho: list[tuple[float, float]] = Field(default_factory=list)
@@ -51,7 +59,6 @@ class Video(BaseModel):
     desespelhar: list[tuple[float, float]] = Field(default_factory=list)
     capitulos: list[Capitulo] = Field(default_factory=list)
     whoosh: bool = True
-    cor: str = 'nao'
 
     @field_validator('nome')
     @classmethod
@@ -80,16 +87,6 @@ class Video(BaseModel):
         if not value:
             raise ValueError('use um caminho de arquivo ou null')
         return value
-
-    @field_validator('cor')
-    @classmethod
-    def _cor(cls, value):
-        valor = value.strip().lower()
-        if valor == 'não':
-            valor = 'nao'
-        if valor not in ('auto', 'nao'):
-            raise ValueError('use "auto" ou "nao"')
-        return valor
 
     @field_validator('gancho', 'desespelhar')
     @classmethod

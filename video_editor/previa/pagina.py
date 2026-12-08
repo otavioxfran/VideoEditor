@@ -12,9 +12,7 @@ ROTULOS = {
     'tropeco': 'Tropeço',
     'sugestao': 'Sugestão editorial',
     'gesto': 'Gesto / frase sem fim',
-    'zoom': 'Zoom de ênfase',
     'auditoria': 'Alerta da auditoria',
-    'cor': 'Cor',
 }
 
 _CSS = """
@@ -105,10 +103,6 @@ def _status(item):
     tipo = item.get('tipo')
     if tipo == 'auditoria':
         return 'alerta', 'alerta — conferir à mão'
-    if tipo == 'zoom':
-        return 'aplicado', 'já no export — conferir'
-    if tipo == 'cor':
-        return 'sugerido', 'decisão visual — conferir'
     if item.get('acao_padrao') == 'aplicar':
         return 'aplicado', 'aplicado — desfazer?'
     return 'sugerido', 'sugerido — aplicar?'
@@ -125,15 +119,9 @@ def _acao(item):
                     f'Para devolver o trecho, use <code>--desfazer {numero}</code>.')
         return (f'Se aprovar (<code>--itens {numero}</code>): corta {trecho} da '
                 'gravação e refaz o export.')
-    if tipo == 'zoom':
-        return ('O zoom já está no export. Não há desfazer individual: para desligar, '
-                'ajuste o SPEC/perfil e rode <code>--refazer exportar</code>.')
     if tipo == 'auditoria':
         return ('Nada é aplicado automaticamente. Marque como revisado e corrija à mão '
                 'se for o caso (o item fica registrado nas decisões da prévia).')
-    if tipo == 'cor':
-        return ('Abra a imagem A/B, decida e registre a escolha; a correção é aplicada '
-                'no próximo <code>acabar</code>.')
     return 'Nada automático: apenas confira.'
 
 

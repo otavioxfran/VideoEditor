@@ -5,8 +5,8 @@ Fluxo curto:
     python cli.py previa montar SPEC.json [--only nome]
     python cli.py previa aplicar SPEC.json --video nome --itens 1,3,5-8 [--desfazer 2]
 
-`montar` lê as fontes de cada vídeo (tropeços, sugestões editoriais, gestos,
-zoom de ênfase, auditoria e cor), recorta um clipe curto de antes/depois e escreve
+`montar` lê as fontes de cada vídeo (tropeços, sugestões editoriais, gestos e
+auditoria), recorta um clipe curto de antes/depois e escreve
 `<out>/previa/previa.html`. `aplicar` usa os números da página para cortar/restaurar
 pela API de edição.
 """
@@ -26,8 +26,8 @@ __all__ = [
 ]
 
 _PAGINA_TRAVA = threading.Lock()
-# Alertas e a decisão de cor são texto/imagem; não têm trecho para renderizar.
-SEM_CLIPE = frozenset({'auditoria', 'cor'})
+# Alertas são texto; não têm trecho para renderizar.
+SEM_CLIPE = frozenset({'auditoria'})
 
 
 def _ler_json(caminho):
@@ -36,32 +36,6 @@ def _ler_json(caminho):
             return json.load(arquivo)
     except (OSError, ValueError, TypeError):
         return None
-
-
-def _relativo(caminho, base):
-    import os
-    try:
-        return Path(os.path.relpath(str(caminho), str(base))).as_posix()
-    except ValueError:
-        return str(caminho)
-
-
-def _gerar_cor(item, dados_video, jobs_dir, previa_dir, log):
-    if item.get('tipo') != 'cor':
-        return
-    job_id = dados_video.get('job')
-    if not job_id:
-        return
-    try:
-        from video_editor.acabamento import cor
-        destino = Path(previa_dir) / 'cor-previa.jpg'
-        resultado = cor.gerar_previa(job_id, jobs_dir=jobs_dir, out=str(destino))
-        arquivo = resultado.get('arquivo') or destino
-        item['dados']['imagem'] = str(arquivo)
-        item['miniatura'] = _relativo(arquivo, previa_dir)
-    except Exception as erro:  # a imagem A/B é uma ajuda; sem ela a página segue
-        log(f"  cor: não foi possível gerar a prévia A/B ({erro})")
-        item['dados']['imagem'] = None
 
 
 def _preparar_itens(dados_video, previa_dir, sem_clipes, log):
@@ -105,8 +79,6 @@ def montar_video(spec, video, *, destino=None, origem_out=None, jobs_dir=None,
     dados = coletar(spec, video, out=origem_out, jobs_dir=jobs_dir)
     dados['ordem'] = int(ordem)
     # as fontes que não existiam continuam sendo só diagnóstico; a página avisa.
-    for item in dados.get('itens') or []:
-        _gerar_cor(item, dados, jobs_dir, previa_dir, log)
     _preparar_itens(dados, previa_dir, sem_clipes, log)
     dados['criado_em'] = storage.now()
     caminho = previa_dir / f"{video.nome}-itens.json"

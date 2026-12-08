@@ -117,22 +117,6 @@ def montar(nome, estado):
         linhas.append(f'- Thumbs: `{thumbs["pasta"]}`')
     linhas.append('')
 
-    zoom = ((etapas.get('exportar') or {}).get('resultado') or {}).get('zoom_enfase') or {}
-    if zoom.get('habilitado'):
-        linhas += ['## Zoom de ênfase', '']
-        momentos = zoom.get('momentos') or []
-        if momentos:
-            linhas.append(f'{len(momentos)} zoom(s) entraram no vídeo:')
-            linhas.append('')
-            linhas += _tabela(
-                ['Tempo', 'Motivo'],
-                [[_mmss(item.get('inicio', 0)), item.get('motivo') or '—']
-                 for item in momentos],
-            )
-        else:
-            linhas.append('_Ligado no SPEC, mas nenhum momento forte foi encontrado._')
-        linhas.append('')
-
     linhas += ['## Alertas da auditoria', '']
     contagens = _contagens(estado)
     if contagens:

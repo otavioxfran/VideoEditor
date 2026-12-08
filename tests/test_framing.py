@@ -112,8 +112,6 @@ def test_settings_scene_aware_default_and_explicit_false():
     assert framing.settings(dict(punch_in=True, punch_in_scene_aware=False))['enabled'] is True
     assert framing.settings(dict(punch_in_scale=3))['scale'] == framing.MAX_SCALE
     assert framing.settings(dict(punch_in_scale=.5))['scale'] == 1.0
-    assert framing.settings(dict())['zoom_enfase'] is False
-    assert framing.settings(dict(zoom_enfase=True))['zoom_enfase'] is True
 
 
 def test_anchors_and_filter_center_on_face_and_clamp_to_edges():

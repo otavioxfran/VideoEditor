@@ -2,8 +2,7 @@
 
 A produção já faz quase tudo sozinha. O que sobra para o criador é um punhado de
 decisões espalhadas em arquivos diferentes: tropeços aceitos, sugestões
-editoriais, gestos, zoom de ênfase, alertas da auditoria e
-a correção de cor. A **prévia única** junta tudo num HTML local, com um clipe
+editoriais, gestos e alertas da auditoria. A **prévia única** junta tudo num HTML local, com um clipe
 curto de antes/depois por item, numerado. O criador revisa em poucos minutos e
 aprova pelos números.
 
@@ -48,9 +47,7 @@ página mostra o diagnóstico (por exemplo `gestos: ausente`).
 | Tropeços | `jobs/<id>/editorial/tropecos.json` | só os aceitos pela verificação; se o trecho já saiu do vídeo, vira "aplicado — desfazer?" |
 | Sugestões | `jobs/<id>/editorial/sugestoes.json` | "sugerido — aplicar?" |
 | Gestos | `jobs/<id>/editorial/gestos.json` | opcional (VE-T25); "sugerido — aplicar?" |
-| Zoom de ênfase | `export.json` (`zoom_enfase.momentos`) | "já no export — conferir" |
 | Auditoria | `<out>/auditoria/<nome>-auditoria.json` | só `confirmado` e `incerto`; "conferir à mão" |
-| Cor | `python cli.py cor-previa` | quando o SPEC tem `cor: auto`; imagem A/B |
 
 Sugestões e gestos cujo trecho já está fora dos keeps atuais (o criador já
 cortou à mão) são ignorados, como pede a revisão. Tropeços aceitos que já estão
@@ -76,7 +73,7 @@ fora dos keeps aparecem para poder desfazer.
 ```
 
 - `inicio_fonte`/`fim_fonte`: tempo da gravação original (cortes);
-- `final_t`: tempo no vídeo final (camadas, zoom, auditoria);
+- `final_t`: tempo no vídeo final (auditoria);
 - `acao_padrao`: `aplicar` quando já está no vídeo, `nao_aplicar` quando ainda é
   sugestão;
 - `dados`: o item original, para o plano e para o comando de aplicar.
@@ -95,9 +92,8 @@ com `trim` e junta com `concat` no FFmpeg.
 - NVENC quando existe, `-cq 28`; sem NVENC cai para `libx264 -crf 28`;
 - áudio AAC 48 kHz.
 
-Para imagem/card/texto/zoom o clipe sai do **vídeo final** (é onde a camada
-existe), com a miniatura da imagem quando houver. Se o final ou a gravação não
-estiverem disponíveis, o item fica sem clipe; a página avisa e o resto continua.
+Se a gravação não estiver disponível, o item fica sem clipe; a página avisa e o
+resto continua.
 
 Testar o comando do FFmpeg não renderiza nada; o teste `slow`
 `test_renderiza_um_clipe_pequeno_de_verdade` gera um vídeo sintético de 4 s.
@@ -106,15 +102,13 @@ Testar o comando do FFmpeg não renderiza nada; o teste `slow`
 
 - Cortes/restaurações: `editing.mutate` com `expected_revision`, `action`,
   `start`, `end` e um `label` que identifica o item da prévia.
-- Auditoria, zoom e cor: ficam registrados em `<out>/previa/decisoes.json` (não
-  existe correção automática para eles hoje).
+- Auditoria: fica registrada em `<out>/previa/decisoes.json` (não
+  existe correção automática para ela).
 
 A página não precisa de servidor nem de JavaScript. O botão de copiar os números
 marcados é opcional.
 
 ## Limitações
 
-- Zoom de ênfase não tem desfazer individual: desligue no SPEC/perfil e refaça
-  `exportar`.
 - A auditoria só oferece itens com JSON da VE-T20. Produções antigas, que só têm
   o `.md`, aparecem como `auditoria: ausente` e não inventam alertas.
