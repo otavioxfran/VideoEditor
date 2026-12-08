@@ -176,8 +176,46 @@ def _razao_punch(antes, depois, escala):
             or abs(razao - 1.0 / escala) <= TOLERANCIA_PUNCH)
 
 
+# A jump cut in the same framing always moves the face a little; below this share of the frame
+# it is the normal look of a talking-head edit, not a defect.
+SALTO_PEQUENO = 0.15
+# A filler sound right at a splice is a leftover of the cut; away from splices it is just speech.
+PERTO_DA_EMENDA = 0.35
+
+
+def _salto(item):
+    m = re.search(r'salto\s+([\d.]+)', str(item.get('detalhe') or ''))
+    return float(m.group(1)) if m else None
+
+
+def _perto_de_emenda(ctx, t):
+    return any(abs(float(e) - float(t)) <= PERTO_DA_EMENDA for e in ctx.get('emendas') or ())
+
+
+def triar_tropeco_solto(item, ctx):
+    """Filler and cut-off words: what matters is whether a splice made them."""
+    t = float(item.get('t') or 0.0)
+    perto = _perto_de_emenda(ctx, t)
+    tipo = item.get('tipo')
+    if tipo == 'muleta':
+        if perto:
+            return CONFIRMADO, 'muleta colada numa emenda: sobra do corte'
+        return DESCARTADO, 'muleta natural da fala, longe de emenda'
+    if perto:
+        return CONFIRMADO, 'a emenda cortou a palavra'
+    return INCERTO, 'gaguejo na gravação, longe de emenda (dá para cortar)'
+
+
 def triar_pulo_rosto(item, ctx):
     """Caso 4: a troca de enquadramento planejada não é pulo de rosto."""
+    status, motivo = _triar_pulo_rosto(item, ctx)
+    salto = _salto(item)
+    if status != DESCARTADO and salto is not None and salto < SALTO_PEQUENO:
+        return DESCARTADO, f'jump cut pequeno ({salto:.2f} do quadro) no mesmo enquadramento'
+    return status, motivo
+
+
+def _triar_pulo_rosto(item, ctx):
     escala = float(ctx.get('escala_punch_in') or ESCALA_PUNCH)
     t = round(float(item['t']), 2)
     plano = ctx.get('planos') or {}
@@ -287,6 +325,8 @@ def _regra(item, categoria, ctx):
         return triar_emenda(item, ctx)
     if categoria == 'tropecos' and item.get('tipo') == 'repetição':
         return triar_repeticao(item, ctx)
+    if categoria == 'tropecos' and item.get('tipo') in ('muleta', 'palavra cortada', 'começo cortado'):
+        return triar_tropeco_solto(item, ctx)
     if categoria == 'frases_repetidas':
         return triar_repeticao(item, ctx)
     if categoria in ('sons_sem_palavra', 'sons_sem_palavra_inteiro'):
