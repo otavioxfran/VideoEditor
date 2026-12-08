@@ -171,6 +171,39 @@ def test_encoder_sets_bounded_constant_quality():
     assert max_bitrate(DEFAULT_CONFIG, dict(fps=30)) == 20_000_000
 
 
+def test_emphasis_export_splits_video_and_keeps_audio_continuous(jobs, ready, pulse_video, monkeypatch):
+    job = ready('pulses.mp4', duration=6, segments=[
+        dict(start=1.0, end=1.7, text='Sabe por quê?',
+             words=[dict(word='Sabe', start=1.0, end=1.2),
+                    dict(word='por', start=1.2, end=1.4),
+                    dict(word='quê?', start=1.4, end=1.7)])])
+    jid = job['job_id']
+    jobs.update(jid, media=dict(job['media'], width=160, height=90))
+
+    def fake_scenes(source, identity, timeline, cache=None):
+        return dict(state='ok', scenes=[dict(kind='camera', x=.5, y=.4)
+                                        for _ in timeline['keeps']])
+
+    monkeypatch.setattr('video_editor.export.renderer.framing.scenes', fake_scenes)
+    worker = Worker()
+    exports = Exports(jobs, worker, config=dict(DEFAULT_CONFIG, video_codec='libx264',
+                                                zoom_enfase=True))
+    item = exports.request(jid, 0)
+    worker.queue.join()
+    worker.close()
+    exported = exports.get(jid, item['render_id'])
+    assert exported['state'] == 'complete'
+    assert exported['zoom_enfase']['total'] == 1
+    assert exported['zoom_enfase']['momentos'][0]['motivo'] == 'pergunta retórica'
+    graph = jobs.path(jid, f"exports/{item['render_id']}/filtergraph.txt").read_text(encoding='utf-8')
+    assert graph.count('[0:v:0]') == 3   # antes, ênfase e depois
+    assert graph.count('atrim=') == 1    # o áudio do keep continua inteiro
+    output = jobs.path(jid, f"exports/{item['render_id']}/video.mp4")
+    info = media.probe(output)
+    assert (info['width'], info['height']) == (160, 90)
+    assert info['duration'] == pytest.approx(6, abs=1/30 * 2)
+
+
 def test_punch_in_export_keeps_size_duration_and_sync(jobs, ready, pulse_video):
     job = ready('pulses.mp4', duration=6, segments=[dict(start=p, end=p+.12, text=f'Pulso {i}',
                words=[dict(word=f'Pulso {i}', start=p, end=p+.12)]) for i, p in enumerate([.5, 2.5, 5])])

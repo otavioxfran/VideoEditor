@@ -24,9 +24,11 @@ export class Player {
     this.frame(source);
     const output=this.toOutput(source);this.seek.value=output;this.clock.textContent=`${this.virtual?'Virtual':'Original'} ${time(this.virtual?output:source)} · raw ${time(source)}`;
   }
-  // Same punch-in as the export: scale around the detected face, clipped by the container.
+  // Same punch-in/ênfase as the export: scale around the detected face, clipped by the container.
   frame(source){if(!this.video.style)return;const keep=this.virtual&&this.timeline?this.timeline.keeps.find(k=>source+SEEK_CLOCK_TOLERANCE>=k.source_start&&source<k.source_end):null;
-    const scale=keep?.scale||1;const value=scale>1?`scale(${scale})`:'';
+    const output=keep?keep.output_start+source-keep.source_start:0;
+    const emphasis=keep?.enfase?.find(c=>output>=c.inicio&&output<c.fim);
+    const scale=emphasis?.nivel||keep?.scale||1;const value=scale>1?`scale(${scale})`:'';
     const origin=`${(keep?.scale_x??.5)*100}% ${(keep?.scale_y??.4)*100}%`;
     if(this.video.style.transform!==value||this.video.style.transformOrigin!==origin){this.video.style.transformOrigin=origin;this.video.style.transform=value;if(this.video.parentElement)this.video.parentElement.style.overflow='hidden';}}
   async context(start,end){this.restoreAudition();this.previousVirtual=this.virtual;this.virtual=false;this.contextEnd=Math.min(this.video.duration||end+2,end+2);this.video.currentTime=Math.max(0,start-2);await this.video.play();}

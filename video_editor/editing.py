@@ -80,11 +80,12 @@ def decisions(edit):
 def view(jobs, job_id):
     job, edit, transcript = load_edit(jobs, job_id)
     timeline = build_timeline(job['media']['duration'], edit['cuts'], job['media'].get('fps'))
-    # The preview applies the same punch-in plan the export will render.
-    from video_editor.analysis import framing
+    # The preview applies the same punch-in/ênfase plan the export will render.
+    from video_editor.analysis import enfase, framing
     config = framing.settings()
     detected = None
-    if config.get('enabled') and config.get('scene_aware'):
+    if (config.get('zoom_enfase')
+            or (config.get('enabled') and config.get('scene_aware'))):
         try:
             cache = jobs.path(job_id, framing.CACHE_PATH)
             detected = framing.scenes(job['source']['path'], job['source'], timeline, cache)
@@ -93,10 +94,15 @@ def view(jobs, job_id):
             # Detection failures (missing OpenCV, ffmpeg error) just disable the zoom.
             detected = None
     anchors = framing.anchors(detected, len(timeline['keeps']))
-    for keep, scale, anchor in zip(timeline['keeps'], framing.plan(timeline, transcript, config, detected), anchors):
+    palavras = enfase.carregar(jobs.directory(job_id), transcript)
+    plano = framing.plan(timeline, transcript, config, detected, palavras=palavras)
+    for keep, scale, anchor, changes in zip(timeline['keeps'], plano['scales'], anchors,
+                                            plano['changes']):
         keep['scale'] = scale
         if anchor:
             keep['scale_x'], keep['scale_y'] = anchor
+        if changes:
+            keep['enfase'] = changes
     return dict(job=job, edit=edit, transcript=transcript, timeline=timeline,
                 suggestions=jobs.read(job_id, 'suggestions.json'), decisions=decisions(edit),
                 markers=[dict(m, output_time=source_to_output(timeline, m['source_time'])) for m in edit['markers']])

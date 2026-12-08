@@ -37,6 +37,7 @@ class VideoProducao(BaseModel):
     desespelhar: list[tuple[float, float]] = Field(default_factory=list)
     capitulos: list[Capitulo] = Field(default_factory=list)
     whoosh: bool = True
+    zoom_enfase: bool = False
     imagens: str = 'auto'
     imagens_biblioteca_web: bool = False
     imagens_som: bool = False
