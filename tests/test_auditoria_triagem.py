@@ -273,3 +273,9 @@ def test_publicacao_com_json_ilegivel_cai_nas_contagens(tmp_path):
     caminho.write_text('não é json', encoding='utf-8')
     estado = _estado(itens_json=caminho, contagens={'Alarmes visuais': '5'})
     assert publicacao_core._alertas_auditoria(estado) == [('Alarmes visuais', 5)]
+
+
+def test_fala_removida_e_so_informativa():
+    from video_editor.auditoria import triagem
+    status, motivo = triagem._regra(dict(t=10.0, dur=1.5), 'fala_removida', {})
+    assert status == triagem.DESCARTADO and 'informativo' in motivo

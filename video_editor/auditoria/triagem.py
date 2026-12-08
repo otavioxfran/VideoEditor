@@ -292,6 +292,9 @@ def _regra(item, categoria, ctx):
         return triar_voz_sem_palavra(item, ctx)
     if categoria == 'numeros':
         return triar_numero(item, ctx)
+    if categoria == 'fala_removida':
+        # The list of long removals is the edit itself (approved cuts), kept for reference.
+        return DESCARTADO, 'informativo: corte feito na edição'
     return INCERTO, 'sem regra automática para este item'
 
 
