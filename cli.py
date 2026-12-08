@@ -434,9 +434,13 @@ def main():
             duration = float((job.get('media') or {}).get('duration') or 0)
             if duration <= 0:
                 raise ValueError('Job sem duração de mídia; prepare o job antes.')
+            from video_editor.timeline import build_timeline
+            edit = jobs.read(args.job_id, 'edit.json')
+            timeline = build_timeline(duration, edit['cuts'], (job.get('media') or {}).get('fps'))
+            keeps = [(k['source_start'], k['source_end']) for k in timeline['keeps']]
             value = sugestoes.analisar(
                 jobs, args.job_id, transcript, duration, config,
-                roteiro=args.roteiro, refazer=args.refazer,
+                roteiro=args.roteiro, refazer=args.refazer, keeps=keeps,
             )
         except (ValueError, KeyError, OSError) as erro:
             print(f'Erro: {erro}', file=sys.stderr)

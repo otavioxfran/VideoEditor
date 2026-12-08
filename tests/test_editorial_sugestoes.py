@@ -238,3 +238,16 @@ def test_analysis_uses_the_configured_provider_without_injection(jobs, ready, tm
     assert len(prompts) == 1
     assert '[s2]' in prompts[0] and 'TRANSCRIÇÃO' in prompts[0]
     assert value['sugestoes'][0]['tipo'] == 'digressao'
+
+
+def test_no_video_le_so_o_que_ficou_na_edicao():
+    from video_editor.editorial.sugestoes import no_video
+    tr = dict(segments=[
+        dict(id=0, start=0.0, end=2.0, text='a b', words=[dict(word='a', start=0.0, end=1.0),
+                                                           dict(word='b', start=1.0, end=2.0)]),
+        dict(id=1, start=5.0, end=6.0, text='c', words=[dict(word='c', start=5.0, end=6.0)]),
+    ])
+    out = no_video(tr, [(0.0, 1.2)])
+    assert [s['id'] for s in out['segments']] == [0]
+    assert [w['word'] for w in out['segments'][0]['words']] == ['a']
+    assert no_video(tr, None) is tr

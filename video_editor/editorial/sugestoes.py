@@ -330,14 +330,39 @@ def _cache_path(jobs, job_id, transcript, roteiro, config_path, modelo=None):
     return jobs.path(job_id, f'editorial/sugestoes/cache/{chave}.json')
 
 
+def no_video(transcript, keeps):
+    """Only what is still in the edit: words inside the kept ranges, segments left with words.
+
+    Suggesting a cut of something already cut wastes the creator's review, so the model reads
+    the edited talk, not the whole recording. ``keeps`` are (source_start, source_end) pairs.
+    """
+    if keeps is None:
+        return transcript
+    faixas = [(float(a), float(b)) for a, b in keeps]
+
+    def dentro(word):
+        meio = (float(word['start']) + float(word['end'])) / 2
+        return any(a <= meio <= b for a, b in faixas)
+
+    segments = []
+    for seg in transcript.get('segments', []):
+        words = [w for w in seg.get('words') or [] if dentro(w)]
+        if not words:
+            continue
+        segments.append(dict(seg, words=words, start=words[0]['start'], end=words[-1]['end'],
+                             text=' '.join(str(w.get('text', w.get('word', ''))).strip() for w in words)))
+    return dict(transcript, segments=segments)
+
+
 def analisar(jobs, job_id, transcript, duration, config_path, roteiro=None,
-             refazer=False, gerador=None, modelo=None):
+             refazer=False, gerador=None, modelo=None, keeps=None):
     """Gera (ou lê do cache) as sugestões e grava ``editorial/sugestoes.json``.
 
     ``gerador`` é injetável para testes; por padrão usa ``llm_client.generate``.
     Nada aqui altera ``edit.json``: a saída é apenas sugestão.
     """
     roteiro = _normalizar_roteiro(roteiro)
+    transcript = no_video(transcript, keeps)
     cache = _cache_path(jobs, job_id, transcript, roteiro, config_path, modelo)
     if cache.exists() and not refazer:
         value = storage.read(cache)
