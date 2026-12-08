@@ -336,6 +336,7 @@ def montar_spec_acabamento(ctx, video, job_id):
                 for capitulo in video.capitulos
             ],
             whoosh=bool(video.whoosh),
+            cor=video.cor,
         )],
     )
 

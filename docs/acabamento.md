@@ -59,6 +59,9 @@ Saída por vídeo, em `<out>/`:
   São convertidas pelos cortes do `edit.json` e deslocadas pelo gancho.
 - `whoosh`: `true` (padrão) liga o whoosh na troca do gancho para o vídeo e nas
   trocas de cena; `false` desliga todos.
+- `cor`: `"auto"` ou `"nao"` (padrão `"nao"`). Com `"auto"`, mede amostras da
+  cena câmera e aplica correção leve de temperatura, gama e saturação na
+  mesma codificação única do acabamento (sem mexer nas cenas de tela/mapa).
 
 Todos os tempos do SPEC são **brutos**; o comando converte pela timeline do
 export usado. Os trechos de `gancho` e `desespelhar` precisam estar dentro da
@@ -148,3 +151,34 @@ e **cards de dado** extraídos das frases faladas (`video_editor/finishing/carto
   `para_revisar` e `descartadas` (tempo no final, menção, frase, nota, motivo,
   arquivo e crédito) e a folha de contato `<nome>-imagens.jpg` para os itens
   aplicados e para revisar.
+## Correção leve de cor e prévia A/B (`cli.py cor-previa`)
+
+Para corrigir webcams ligeiramente amareladas ou escuras sem cara de filtro, o
+campo `cor` (tanto no SPEC do `produzir` quanto no SPEC do `acabar`) aceita
+`"auto"` ou `"nao"` (padrão `"nao"`):
+
+1. **Medição da cena câmera**: amostras da cena câmera (`visual/scenes.json`
+   mapeado para o export ou detecção YuNet em 1 fps) medem o cinza médio do
+   fundo/parede (excluindo o rosto e o tronco detectados pelo YuNet), a
+   luminância geral e do rosto e a saturação média.
+2. **Limites duros (retoque natural)**:
+   - temperatura (balanço de branco por canal em `colorchannelmixer`): no máximo
+     ±8% (`0.92` a `1.08`);
+   - exposição/gama (`eq=gamma=...`): `0.90` a `1.10`;
+   - saturação (`eq=saturation=...`): `0.95` a `1.08`.
+   Se a imagem já estiver dentro do normal, nenhuma correção é aplicada.
+3. **Cena tela (mapa mental)**: não é alterada (`enable` aplica o filtro apenas
+   nos intervalos de cena câmera, preservando integralmente o mapa mental e a
+   caixa da webcam no canto).
+4. **Codificação única**: quando `cor: "auto"` encontra ajuste a fazer, a
+   correção entra direto na passagem única do acabamento, sem recodificação extra.
+
+Antes de ligar `"cor": "auto"` na produção, gere uma prévia A/B (lado a lado,
+antes e depois em 3 momentos da cena câmera):
+
+```bash
+python cli.py cor-previa JOB_ID --segundos 3
+```
+
+Por padrão, grava `<JOB_ID>-cor-previa.jpg` na pasta atual (use `--out` para
+outro caminho e `--jobs-dir` ou `JOBS_DIR` para apontar outra pasta de jobs).

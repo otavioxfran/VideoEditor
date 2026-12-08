@@ -37,6 +37,7 @@ class VideoProducao(BaseModel):
     desespelhar: list[tuple[float, float]] = Field(default_factory=list)
     capitulos: list[Capitulo] = Field(default_factory=list)
     whoosh: bool = True
+    cor: str = 'nao'
     imagens: str = 'auto'
     imagens_biblioteca_web: bool = False
     imagens_som: bool = False
@@ -71,6 +72,16 @@ class VideoProducao(BaseModel):
         if not ID_PATTERN.match(value):
             raise ValueError('use o id da pasta em jobs/ (sem espaços ou barras)')
         return value
+
+    @field_validator('cor')
+    @classmethod
+    def _cor(cls, value):
+        valor = value.strip().lower()
+        if valor == 'não':
+            valor = 'nao'
+        if valor not in ('auto', 'nao'):
+            raise ValueError('use "auto" ou "nao"')
+        return valor
 
     @field_validator('imagens')
     @classmethod
