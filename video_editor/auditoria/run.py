@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 
 from video_editor.auditoria import emendas as em
-from video_editor.auditoria import fala, frames, relatorio, tela, triagem
+from video_editor.auditoria import efeitos, fala, frames, relatorio, tela, triagem
 from video_editor.auditoria.resolver import info_video, resolver
 from video_editor import verbatim
 from video_editor.observabilidade import etapa
@@ -188,6 +188,12 @@ def auditar(alvo, out=None, video=None, job=None, pular=(), tiras=False, log=pri
             d['fala_removida'] = em.fala_removida(em.palavras_transcript(r['transcript']), tl, off)
     else:
         d['pulado']['removida'] = 'job sem transcript.json'
+
+    if 'efeitos' in pular:
+        d['pulado']['efeitos'] = 'pulado (--pular efeitos)'
+    else:
+        with etapa('efeitos', **metricas):
+            d['efeitos'] = efeitos.auditar(r['video'], nome=r['nome'])
 
     d['gerado_em'] = datetime.now().strftime('%Y-%m-%d %H:%M')
     d['segundos'] = time.time() - inicio

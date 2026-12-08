@@ -806,13 +806,14 @@ def _gerar_folha_contato_imagens(itens, destino):
 
 def acao_imagens(ctx, video, estado):
     from video_editor.auditoria import resolver as auditoria_resolver
-    from video_editor.finishing import cartoes, models, render, suggest
+    from video_editor.finishing import cartoes, models, render, sound, suggest
 
     if video.imagens == 'nao':
         return dict(
             motivo='imagens: nao no SPEC',
             resultado=dict(aplicadas=0, imagens=[]),
         )
+    som_ativo = getattr(video, 'imagens_som', 'auto') != 'nenhum'
 
     job_id = estado.get('job') or video.job
     if not job_id:
@@ -889,7 +890,7 @@ def acao_imagens(ctx, video, estado):
                 plano_destino.write_text(
                     json.dumps(
                         dict(overlays=[], banners=[], cards=[],
-                             sound=dict(effects=bool(video.imagens_som), music='none'),
+                             sound=dict(effects=som_ativo, music='none'),
                              aplicadas=[], para_revisar=revisar_reg, descartadas=[]),
                         ensure_ascii=False, indent=2,
                     ),
@@ -968,10 +969,25 @@ def acao_imagens(ctx, video, estado):
         escolhidas,
         offset=offset,
         final_duration=dur_final,
-        enable_sound=bool(video.imagens_som),
+        enable_sound=False,
     )
     plano = montado['plan']
     aplicadas = montado['aplicadas']
+    efeitos_info = {'efeitos': [], 'fora_orcamento': []}
+    if som_ativo and (plano['overlays'] or plano['banners']):
+        sons_cfg = (
+            ctx.spec.config_sons(video)
+            if hasattr(ctx.spec, 'config_sons')
+            else dict(mapa={}, max_especiais=4, volume_db=-27.0)
+        )
+        efeitos_info = sound.planejar_sons_producao(
+            plano,
+            escolhidas,
+            video_path=final,
+            sons_config=sons_cfg,
+            offset=offset,
+            final_duration=dur_final,
+        )
     plano_completo = dict(
         plano,
         aplicadas=aplicadas,
@@ -1045,7 +1061,10 @@ def acao_imagens(ctx, video, estado):
             para_revisar=len(para_revisar),
             descartadas=len(descartadas),
             offset_s=round(offset, 3),
-            som=bool(video.imagens_som),
+            som=som_ativo,
+            imagens_som=getattr(video, 'imagens_som', 'auto'),
+            efeitos=efeitos_info['efeitos'],
+            efeitos_fora=efeitos_info['fora_orcamento'],
             biblioteca_expandida=biblioteca_expandida,
             aviso_biblioteca=warning if biblioteca_expandida else None,
         ),

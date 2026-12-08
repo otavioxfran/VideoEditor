@@ -53,6 +53,8 @@ def montar(d):
     nums = d.get('numeros') or []
     espelho = d.get('espelhado') or []
     removida = d.get('fala_removida') or []
+    ef = d.get('efeitos') or {}
+    ef_alertas = ef.get('alertas') or []
     L = [f"# Auditoria — {r['nome']}", '']
     L += [f"- Vídeo: `{r['video']}` ({ts(r['duracao'])})",
           f"- Job: `{r['job_id']}` · export `{r['export_id'] or '—'}` (revisão {r['revisao']})",
@@ -67,7 +69,8 @@ def montar(d):
           'A revisar = confirmados + incertos (os confirmados vêm primeiro em cada seção). '
           'Os descartados ficam recolhidos no fim de cada seção, com o motivo.', '',
           _tabela(['Item', 'A revisar', 'Descartados'],
-                  [[r['item'], r['a_revisar'], r['descartados']] for r in triagem.resumo(d)])]
+                  [[r['item'], r['a_revisar'], r['descartados']] for r in triagem.resumo(d)]),
+          '', f"Efeitos especiais (alertas): {len(ef_alertas) if d.get('efeitos') and not ef.get('sem_plano') else '—'}", '']
 
     L += ['## 1. Alarmes visuais', '']
     L.append(_pulado(d, 'frames') or _com_triagem(visuais, ['Final', 'Tipo', 'Duração', 'Detalhe'],
@@ -123,4 +126,33 @@ def montar(d):
           'Texto da transcrição de referência; o tempo é onde o corte fica no final.', '']
     L.append(_pulado(d, 'removida') or _com_triagem(removida, ['Final', 'Duração', 'Fonte', 'Fala cortada'],
              lambda x: [ts(x['t']), f"{x['dur']:.1f} s", f"{x['fonte'][0]}–{x['fonte'][1]}", x['texto']]))
+    L += ['## 7. Efeitos sonoros', '']
+    pul_ef = _pulado(d, 'efeitos')
+    if pul_ef:
+        L.append(pul_ef)
+    elif not d.get('efeitos') or ef.get('sem_plano'):
+        L.append('_Sem plano de imagens (`<nome>-imagens.json`) para auditar._\n')
+    else:
+        L.append(
+            f"- Efeitos especiais no plano: {ef.get('especiais', 0)} (teto {ef.get('teto', 4)}); "
+            f"whooshes: {ef.get('whooshes', 0)}."
+        )
+        for alerta in ef_alertas:
+            L.append(f"- **Alerta:** {alerta['mensagem']}")
+        L.append('')
+        L.append(_tabela(
+            ['Final', 'Tipo', 'Alvo', 'Medido', 'Situação'],
+            [
+                [
+                    ts(item['inicio']),
+                    item['tipo'],
+                    f"{item['alvo_db']:.1f} dB",
+                    f"{item['medido_db']:.1f} dB" if item.get('medido_db') is not None else '—',
+                    'ALERTA: volume alto' if item.get('alerta_volume') else (
+                        'ok (sobre fala)' if item.get('sobre_fala') else 'ok'
+                    ),
+                ]
+                for item in (ef.get('itens') or [])
+            ],
+        ))
     return '\n'.join(L).rstrip() + '\n'
