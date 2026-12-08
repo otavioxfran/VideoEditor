@@ -179,6 +179,15 @@ def main():
                                  help='Modelo do CrisperWhisper (padrão: turbo)')
     verbatim_parser.add_argument('--refazer', action='store_true',
                                  help='Ignora o cache e transcreve de novo')
+    editorial = sub.add_parser(
+        'editorial',
+        help='Sugestões de ideia repetida, digressão e fala fora do roteiro; nunca corta',
+    )
+    editorial.add_argument('job_id')
+    editorial.add_argument('--roteiro',
+                           help='Roteiro planejado em texto ou JSON do Creator OS (blocos/tópicos)')
+    editorial.add_argument('--refazer', action='store_true',
+                           help='Ignora o cache e analisa de novo')
     analytics = sub.add_parser(
         'analytics',
         help='Análise somente leitura de desempenho do canal no YouTube',
@@ -415,6 +424,30 @@ def main():
         print(json.dumps(value, indent=2, ensure_ascii=False) if args.json else edit_report.text(value))
     elif args.command == 'migrate':
         print(jobs.migrate(args.job_id)['job_id'])
+    elif args.command == 'editorial':
+        from video_editor.editorial import sugestoes
+        from video_editor.settings import LOCAL_CONFIG_DIR
+        config = LOCAL_CONFIG_DIR / 'editorial_provider.local.json'
+        try:
+            job = jobs.info(args.job_id)
+            transcript = jobs.read(args.job_id, 'transcript.json')
+            duration = float((job.get('media') or {}).get('duration') or 0)
+            if duration <= 0:
+                raise ValueError('Job sem duração de mídia; prepare o job antes.')
+            value = sugestoes.analisar(
+                jobs, args.job_id, transcript, duration, config,
+                roteiro=args.roteiro, refazer=args.refazer,
+            )
+        except (ValueError, KeyError, OSError) as erro:
+            print(f'Erro: {erro}', file=sys.stderr)
+            sys.exit(1)
+        print(f"editorial: {len(value['sugestoes'])} sugestão(ões); nenhum corte aplicado")
+        for item in value['sugestoes']:
+            print(
+                f"- {item['inicio']:.2f}–{item['fim']:.2f}s {item['tipo']} "
+                f"(confiança {item['confianca']:.2f}): {item['motivo'][:160]}"
+            )
+        print(f"arquivo: {sugestoes.caminho_saida(jobs, args.job_id)}")
     elif args.command == 'ledger':
         import json
         from video_editor.learning import decision_ledger
