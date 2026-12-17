@@ -72,7 +72,7 @@ def test_processar_pedido_com_modelo_injetado(tmp_path):
         def __init__(self):
             self.chamadas = []
 
-        def transcribe(self, caminho, language=None, word_timestamps=False):
+        def transcribe(self, caminho, language=None, word_timestamps=False, mode=None):
             self.chamadas.append((caminho, language, word_timestamps))
             return SimpleNamespace(text='gesto- [laughter]', words=[
                 SimpleNamespace(word='gesto-', start=0.1, end=0.4),
@@ -160,7 +160,7 @@ def test_transcrever_arquivo_ajusta_o_relogio_do_trecho(tmp_path, monkeypatch):
 
     def falso_run(comando, **kwargs):
         pedido = json.loads(Path(comando[2]).read_text(encoding='utf-8'))
-        assert pedido == dict(wav=pedido['wav'], modelo='turbo', idioma='pt')
+        assert pedido == dict(wav=pedido['wav'], modelo='turbo', idioma='pt', modo='verbatim')
         Path(comando[3]).write_text(json.dumps({'palavras': [
             _palavra('oi', 1.0, 1.2)]}), encoding='utf-8')
         return SimpleNamespace(returncode=0, stdout='', stderr='')

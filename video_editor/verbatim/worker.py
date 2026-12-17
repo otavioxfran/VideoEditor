@@ -1,8 +1,9 @@
 """Worker do CrisperWhisper: roda no venv separado, sem o pacote `video_editor` no path.
 
-Recebe um pedido em JSON (`wav`, `modelo`, `idioma`, `janelas` opcional) e devolve outro JSON
-com as palavras literais. O modelo é carregado uma vez por processo; várias janelas e vários
-arquivos na mesma chamada reaproveitam esse modelo.
+Recebe um pedido em JSON (`wav`, `modelo`, `idioma`, `modo`, `janelas` opcional) e devolve
+outro JSON com as palavras literais. `modo` é `verbatim` (padrão) ou `intended`. O modelo é
+carregado uma vez por processo; várias janelas e vários arquivos na mesma chamada reaproveitam
+esse modelo.
 
 Áudio longo é fatiado em janelas de ~30 s com ~2 s de sobreposição, cortando num ponto de
 silêncio quando existe. Na sobreposição, cada palavra fica na janela em que está mais longe
@@ -197,6 +198,9 @@ def processar_pedido(pedido, carregar_modelo=None):
     wav = Path(pedido['wav'])
     modelo_nome = pedido.get('modelo') or 'turbo'
     idioma = pedido.get('idioma') or 'pt'
+    modo = pedido.get('modo') or 'verbatim'
+    if modo not in ('verbatim', 'intended'):
+        raise ValueError(f'Modo do CrisperWhisper inválido: {modo}. Use verbatim ou intended.')
     amostras, taxa = _ler_wav(wav)
     duracao = len(amostras) / taxa
     janelas = _normalizar_janelas(pedido.get('janelas'), duracao, amostras, taxa)
@@ -206,10 +210,11 @@ def processar_pedido(pedido, carregar_modelo=None):
         for indice, (inicio, fim) in enumerate(janelas):
             pedaco = Path(temporario) / f'janela-{indice:03d}.wav'
             _escrever_wav(pedaco, amostras, taxa, inicio, fim)
-            resultado = modelo.transcribe(str(pedaco), language=idioma, word_timestamps=True)
+            resultado = modelo.transcribe(str(pedaco), language=idioma, word_timestamps=True,
+                                          mode=modo)
             resultados.append(dict(inicio=inicio, fim=fim, palavras=_palavras(resultado, inicio)))
     palavras = juntar_janelas(resultados)
-    return dict(wav=str(wav), modelo=modelo_nome, idioma=idioma, palavras=palavras,
+    return dict(wav=str(wav), modelo=modelo_nome, idioma=idioma, modo=modo, palavras=palavras,
                 texto=' '.join(p['w'] for p in palavras))
 
 

@@ -19,7 +19,13 @@ from video_editor.settings import BASE_DIR
 VERSAO = 1
 IDIOMA = 'pt'
 MODELOS = ('turbo', 'small', 'medium', 'large')
+MODOS = ('verbatim', 'intended')
+MOTORES = ('crisper', 'cohere')
+MODELO_COHERE = 'cohere-transcribe-2.0'
+PRETENDIDO = 'editorial/verbatim-pretendido.json'
+SEGUNDA_OPINIAO = 'editorial/segunda-opiniao.json'
 WORKER = Path(__file__).with_name('worker.py')
+WORKER_COHERE = Path(__file__).with_name('worker_cohere.py')
 TIMEOUT = 3600.0
 
 _CACHE = {}
@@ -117,35 +123,40 @@ def _um_por_vez(caminho=None, espera=0.5):
                 fcntl.flock(arquivo.fileno(), fcntl.LOCK_UN)
 
 
-def _chamar_worker(python, pedido, temporario):
+def _chamar_worker(python, pedido, temporario, worker=None, rotulo='CrisperWhisper'):
     with _um_por_vez():
-        return _chamar_worker_livre(python, pedido, temporario)
+        return _chamar_worker_livre(python, pedido, temporario, worker=worker, rotulo=rotulo)
 
 
-def _chamar_worker_livre(python, pedido, temporario):
+def _chamar_worker_livre(python, pedido, temporario, worker=None, rotulo='CrisperWhisper'):
     pedido_path = Path(temporario) / 'pedido.json'
     saida_path = Path(temporario) / 'saida.json'
     pedido_path.write_text(json.dumps(pedido, ensure_ascii=False), encoding='utf-8')
-    comando = [str(python), str(WORKER), str(pedido_path), str(saida_path)]
+    comando = [str(python), str(worker or WORKER), str(pedido_path), str(saida_path)]
     try:
         processo = subprocess.run(comando, capture_output=True, text=True, encoding='utf-8',
                                   errors='replace', timeout=TIMEOUT)
     except subprocess.TimeoutExpired as erro:
-        raise VerbatimIndisponivel('O CrisperWhisper demorou demais e foi interrompido.') from erro
+        raise VerbatimIndisponivel(f'O {rotulo} demorou demais e foi interrompido.') from erro
     except OSError as erro:
-        raise VerbatimIndisponivel(f'Não consegui iniciar o CrisperWhisper: {erro}') from erro
+        raise VerbatimIndisponivel(f'Não consegui iniciar o {rotulo}: {erro}') from erro
     if processo.returncode != 0 or not saida_path.exists():
         detalhe = (processo.stderr or processo.stdout or '').strip().splitlines()
         fim = ' | '.join(detalhe[-3:]) if detalhe else 'sem mensagem'
-        raise VerbatimIndisponivel(f'O trabalhador do CrisperWhisper falhou: {fim}')
+        raise VerbatimIndisponivel(f'O trabalhador do {rotulo} falhou: {fim}')
     try:
         return json.loads(saida_path.read_text(encoding='utf-8'))
     except (OSError, ValueError) as erro:
-        raise VerbatimIndisponivel(f'Resposta inválida do CrisperWhisper: {erro}') from erro
+        raise VerbatimIndisponivel(f'Resposta inválida do {rotulo}: {erro}') from erro
 
 
-def transcrever_arquivo(caminho, inicio=None, fim=None, modelo='turbo'):
+def transcrever_arquivo(caminho, inicio=None, fim=None, modelo='turbo', modo='verbatim',
+                        motor='crisper'):
     """Palavras do arquivo (ou do trecho) no relógio do arquivo de entrada."""
+    if modo not in MODOS:
+        raise ValueError(f'Modo de transcrição inválido: {modo}. Use {", ".join(MODOS)}.')
+    if motor not in MOTORES:
+        raise ValueError(f'Motor de transcrição inválido: {motor}. Use {", ".join(MOTORES)}.')
     python = _python()
     if not python.exists():
         raise VerbatimIndisponivel(
@@ -157,8 +168,13 @@ def transcrever_arquivo(caminho, inicio=None, fim=None, modelo='turbo'):
     with tempfile.TemporaryDirectory(prefix='verbatim-') as temporario:
         wav = Path(temporario) / 'audio.wav'
         _extrair_wav(origem, wav, inicio, fim)
-        pedido = dict(wav=str(wav), modelo=modelo, idioma=IDIOMA)
-        resposta = _chamar_worker(python, pedido, temporario)
+        if motor == 'cohere':
+            pedido = dict(wav=str(wav), idioma=IDIOMA)
+            resposta = _chamar_worker(python, pedido, temporario,
+                                      worker=WORKER_COHERE, rotulo='Cohere Transcribe 2')
+        else:
+            pedido = dict(wav=str(wav), modelo=modelo, idioma=IDIOMA, modo=modo)
+            resposta = _chamar_worker(python, pedido, temporario)
     palavras = resposta.get('palavras') or []
     deslocamento = float(inicio) if inicio is not None else 0.0
     if deslocamento:
@@ -167,9 +183,10 @@ def transcrever_arquivo(caminho, inicio=None, fim=None, modelo='turbo'):
     return palavras
 
 
-def _mesmas_condicoes(dado, fonte, tamanho, mtime, modelo):
+def _mesmas_condicoes(dado, fonte, tamanho, mtime, modelo, modo=None):
     try:
         return (dado.get('versao') == VERSAO and dado.get('modelo') == modelo
+                and (modo is None or dado.get('modo') == modo)
                 and str(dado.get('fonte')) == str(fonte)
                 and int(dado.get('fonte_tamanho', -1)) == int(tamanho)
                 and abs(float(dado.get('fonte_mtime', 0.0)) - float(mtime)) < 1e-6)
@@ -204,6 +221,55 @@ def garantir(jobs, job_id, modelo='turbo', refazer=False):
                 texto=' '.join(p['w'] for p in palavras))
     jobs.write(job_id, relativo, dado)
     return dado
+
+
+def garantir_extras(jobs, job_id, refazer=False, log=print):
+    """Gera ou reaproveita as transcrições extras dos alertas (pretendido e Cohere).
+
+    Devolve `{'pretendido': 'ok'|'cache'|'erro: ...', 'cohere': ...}`. Falha de um dos
+    motores é registrada no log e não impede o outro nem levanta exceção.
+    """
+    try:
+        info = jobs.info(job_id)
+        fonte = Path(info['source']['path'])
+        if not fonte.exists():
+            raise VerbatimIndisponivel(f'Mídia de origem do job não encontrada: {fonte}')
+        estado = fonte.stat()
+    except Exception as erro:
+        log(f'Transcrições extras indisponíveis: {erro}')
+        return {'pretendido': f'erro: {erro}', 'cohere': f'erro: {erro}'}
+
+    def gerar(chave, relativo, modelo, modo, motor, guardar_modo):
+        try:
+            if not refazer:
+                try:
+                    dado = jobs.read(job_id, relativo)
+                    if _mesmas_condicoes(dado, fonte, estado.st_size, estado.st_mtime, modelo,
+                                         modo=modo if guardar_modo else None):
+                        return 'cache'
+                except (OSError, ValueError, KeyError):
+                    pass
+            if motor == 'cohere':
+                palavras = transcrever_arquivo(fonte, modelo=modelo, modo=modo, motor='cohere')
+            else:
+                palavras = transcrever_arquivo(fonte, modelo=modelo, modo=modo, motor=motor)
+            dado = dict(versao=VERSAO, modelo=modelo)
+            if guardar_modo:
+                dado['modo'] = modo
+            dado.update(fonte=str(fonte), fonte_tamanho=estado.st_size,
+                        fonte_mtime=estado.st_mtime, palavras=palavras,
+                        texto=' '.join(p.get('w', '') for p in palavras))
+            jobs.write(job_id, relativo, dado)
+            return 'ok'
+        except Exception as erro:
+            log(f'Falha ao gerar a transcrição extra {chave} ({modelo}): {erro}')
+            return f'erro: {erro}'
+
+    resultado = {
+        'pretendido': gerar('pretendido', PRETENDIDO, 'turbo', 'intended', 'crisper', True),
+        'cohere': gerar('cohere', SEGUNDA_OPINIAO, MODELO_COHERE, 'verbatim', 'cohere', False),
+    }
+    return resultado
 
 
 # ---- números falados ----

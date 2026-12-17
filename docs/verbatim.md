@@ -84,6 +84,32 @@ auditoria anota no cabeçalho do relatório qual transcritor foi usado e, quando
 disponível, acrescenta a seção **"Voz sem palavra (vídeo inteiro)"**: trechos com energia de voz
 e nenhuma palavra transcrita em qualquer ponto do final (≥ 0,6 s, até 30 linhas).
 
+## Transcrições extras
+
+Além do verbatim literal, a montagem gera dois arquivos opcionais em `editorial/` para
+alimentar os alertas automáticos do roteiro:
+
+- `verbatim-pretendido.json`: o mesmo CrisperWhisper `turbo`, mas com `modo="intended"`.
+  A versão pretendida apaga sozinha take abandonado, falso começo e muletas como "Ale, ah";
+  o que some em relação ao verbatim literal é um bom sinal de tropeço (alertas `pretendido`).
+- `segunda-opiniao.json`: transcrição com o **Cohere Transcribe 2**
+  (`CohereLabs/cohere-transcribe-2.0`, `modelo: "cohere-transcribe-2.0"`), que costuma
+  ouvir melhor palavras que o Crisper erra. A divergência entre as duas transcrições vira
+  alertas `divergencia`.
+
+Os dois workers rodam no mesmo `.venv-crisper`, um de cada vez na GPU. O custo medido é de
+cerca de **4 minutos cada** num vídeo de 12 minutos na RTX 2060 (o Cohere ocupa cerca de
+**4 GB de VRAM**). O cache reaproveita cada arquivo enquanto versão, fonte, tamanho, mtime e
+modelo/modo não mudarem; `--refazer` ignora o cache. Se um dos motores falhar, o outro continua
+e a falha é registrada no log, sem derrubar a montagem.
+
+Os comandos `preparar` e `decidir` da montagem chamam `verbatim.garantir_extras` antes de montar
+o roteiro; use `--sem-extras` para pular essa etapa. Para gerar só os arquivos:
+
+```
+python -m video_editor.montagem extras JOB [--refazer]
+```
+
 ## Licença
 
 - Os pesos do CrisperWhisper estão sob a **"Nyra Health Non-Commercial Research License"**.

@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 
-from video_editor import storage
+from video_editor import storage, verbatim
 from video_editor.montagem import aplicar as aplicar_mod
 from video_editor.montagem import bordas, conferencia, frases, roteiro
 from video_editor.montagem.roteiro import MontagemErro
@@ -61,8 +61,15 @@ def _mapa(args):
     return Path(args.mapa) if args.mapa else None
 
 
+def _garantir_extras(args, jobs):
+    if getattr(args, 'sem_extras', False):
+        return None
+    return verbatim.garantir_extras(jobs, args.job, log=print)
+
+
 def _comando_preparar(args):
     jobs = _jobs(args)
+    _garantir_extras(args, jobs)
     texto = roteiro.preparar(jobs, args.job, mapa=_mapa(args), log=print)
     print(f'Roteiro pronto ({len(texto.splitlines())} linhas).')
     return 0
@@ -70,12 +77,20 @@ def _comando_preparar(args):
 
 def _comando_decidir(args):
     jobs = _jobs(args)
+    _garantir_extras(args, jobs)
     decisao = roteiro.decidir_ia(
         jobs, args.job, mapa=_mapa(args), modelo=args.modelo,
         timeout=args.timeout, log=print,
     )
     print(f"Decisão: {len(decisao.get('cortar', []))} corte(s) e "
           f"{len(decisao.get('pausas', []))} pausa(s).")
+    return 0
+
+
+def _comando_extras(args):
+    jobs = _jobs(args)
+    resultado = verbatim.garantir_extras(jobs, args.job, refazer=args.refazer, log=print)
+    print(f"Extras: pretendido={resultado.get('pretendido')}, cohere={resultado.get('cohere')}.")
     return 0
 
 
@@ -128,6 +143,8 @@ def _parser():
     p = sub.add_parser('preparar', help='escreve o roteiro numerado para leitura humana/IA')
     p.add_argument('job', metavar='JOB', help='id do job')
     p.add_argument('--mapa', metavar='ARQUIVO', help='texto livre do mapa mental')
+    p.add_argument('--sem-extras', action='store_true',
+                   help='não gera as transcrições extras pretendido e Cohere')
     p.add_argument('--jobs-dir', metavar='PASTA', help='pasta de jobs alternativa')
     p.set_defaults(func=_comando_preparar)
 
@@ -136,8 +153,16 @@ def _parser():
     p.add_argument('--mapa', metavar='ARQUIVO', help='texto livre do mapa mental')
     p.add_argument('--modelo', metavar='M', help='modelo do OpenCode (padrão do módulo)')
     p.add_argument('--timeout', metavar='S', type=float, help='tempo limite em segundos')
+    p.add_argument('--sem-extras', action='store_true',
+                   help='não gera as transcrições extras pretendido e Cohere')
     p.add_argument('--jobs-dir', metavar='PASTA', help='pasta de jobs alternativa')
     p.set_defaults(func=_comando_decidir)
+
+    p = sub.add_parser('extras', help='gera só as transcrições extras (pretendido e Cohere)')
+    p.add_argument('job', metavar='JOB', help='id do job')
+    p.add_argument('--refazer', action='store_true', help='ignora o cache e transcreve de novo')
+    p.add_argument('--jobs-dir', metavar='PASTA', help='pasta de jobs alternativa')
+    p.set_defaults(func=_comando_extras)
 
     p = sub.add_parser('aplicar', help='restaura a mídia e aplica os cortes da decisão')
     p.add_argument('job', metavar='JOB', help='id do job')
