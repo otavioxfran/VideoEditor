@@ -30,6 +30,7 @@ FRACAO_ANTES_B = 0.60        # ~60% da pausa fica antes do começo real de B
 JANELA_VALE = 0.03           # ±30 ms para escolher o quadro de menor energia
 TOCAR = 0.02                 # cortes com distância menor que 20 ms se juntam
 SOBRA_MIN = 0.08             # resto de fala mantida < 80 ms entre dois cortes vira corte
+SOBREPOSICAO_MAX = 0.5       # palavra removida que divide mais que isso do seu tempo com uma mantida fica
 EPS = 1e-6
 
 _PAUSAS_EDITORIAIS = {'respiro': PAUSA_RESPIRO, 'piada': PAUSA_PIADA}
@@ -194,6 +195,25 @@ def _aplicar_eventos(motivos, palavras):
             motivos[i] = motivos[antes]
 
 
+def _proteger_sobrepostas(motivos, palavras):
+    """Palavra removida que ocupa o mesmo tempo de uma mantida não é cortada.
+
+    O CrisperWhisper às vezes dá o mesmo intervalo a duas palavras (o tropeço e a
+    palavra certa, ex.: "Po," e "palavra."): cortar o tropeço levaria a palavra junto.
+    """
+    mantidas = [(float(w.get('s', 0.0)), float(w.get('e', 0.0)))
+                for i, w in enumerate(palavras) if motivos[i] is None and not w.get('evento')]
+    for i, palavra in enumerate(palavras):
+        if motivos[i] is None:
+            continue
+        s, e = float(palavra.get('s', 0.0)), float(palavra.get('e', 0.0))
+        duracao = max(e - s, EPS)
+        for ms, me in mantidas:
+            if min(e, me) - max(s, ms) > SOBREPOSICAO_MAX * duracao:
+                motivos[i] = None
+                break
+
+
 def _arredondar(cortes):
     saida = []
     for corte in cortes:
@@ -245,6 +265,7 @@ def planejar_cortes(palavras, frases, decisao, audio, sr):
     voz, db = _mascara_voz(palavras, audio, sr)
     motivos = _motivos_por_palavra(palavras, frases, decisao)
     _aplicar_eventos(motivos, palavras)
+    _proteger_sobrepostas(motivos, palavras)
 
     mantidas = [i for i in range(len(palavras)) if motivos[i] is None]
     if not mantidas:

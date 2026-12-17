@@ -107,6 +107,9 @@ def _comando_conferir(args):
             'A transcrição final precisa ser uma lista de palavras ou um objeto '
             'com a chave "palavras".'
         )
+    if args.pular_inicio:
+        # O gancho repete um trecho no começo do final: não é sobra.
+        final = [w for w in final if float(w.get('s', 0)) >= args.pular_inicio]
     resultado = conferencia.conferir(decididas, final)
     markdown = resultado.get('markdown') or conferencia.texto_markdown(resultado)
     print(markdown, end='')
@@ -148,6 +151,8 @@ def _parser():
     p.add_argument('--final-fala', metavar='ARQUIVO', required=True,
                    help='transcrição literal do vídeo final (JSON com "palavras")')
     p.add_argument('--decisao', metavar='ARQUIVO', help='decisão alternativa em JSON')
+    p.add_argument('--pular-inicio', metavar='S', type=float, default=0.0,
+                   help='ignora a fala final antes de S segundos (o gancho)')
     p.add_argument('--jobs-dir', metavar='PASTA', help='pasta de jobs alternativa')
     p.set_defaults(func=_comando_conferir)
     return parser

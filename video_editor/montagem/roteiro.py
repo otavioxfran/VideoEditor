@@ -32,6 +32,7 @@ REGRAS = (
     'repetido da própria piada.',
     '6. Comentário de bastidor ("pô, ficou bom", "vou gravar de novo", "cadê o…") sai.',
     '7. Nunca cortar informação do mapa mental que só foi dita uma vez.',
+    '8. Palavra que não existe ou não faz sentido ("Praze", "Ponseguiu") colada numa hesitação, pigarro ou pausa é quase sempre tropeço: a frase foi abandonada e retomada depois. Confira o contexto antes de manter.',
 )
 
 FORMATO_JSON = '''{

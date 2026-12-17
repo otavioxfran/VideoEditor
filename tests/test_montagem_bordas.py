@@ -233,3 +233,22 @@ def test_aplicar_respeita_trechos_protegidos(jobs, ready):
     ]
     assert edit['protected'] == [dict(start=3.5, end=4.0)]
     assert resultado['cortes'] == 1
+
+
+def test_palavra_removida_sobreposta_a_mantida_nao_leva_a_mantida():
+    """CrisperWhisper às vezes dá o mesmo tempo ao tropeço e à palavra certa."""
+    from video_editor.montagem import bordas, frases as mod_frases
+    import numpy as np
+    sr = 16000
+    audio = np.zeros(int(4.0 * sr), dtype=np.float32)
+    t = np.arange(int(1.6 * sr)) / sr
+    audio[int(1.0 * sr):int(2.6 * sr)] = 0.3 * np.sin(2 * np.pi * 220 * t)
+    palavras = [
+        dict(w='a', s=1.0, e=1.3), dict(w='próxima', s=1.3, e=1.9),
+        dict(w='Po,', s=1.95, e=2.55), dict(w='palavra.', s=2.0, e=2.6),
+    ]
+    lista = mod_frases.frases(palavras)
+    decisao = {'versao': 1, 'cortar': [{'frase': 1, 'de': 3, 'ate': 3, 'motivo': 'tropeço'}]}
+    cortes = bordas.planejar_cortes(palavras, lista, decisao, audio, sr)
+    for c in cortes:
+        assert not (c['start'] < 2.5 and c['end'] > 2.1), c
