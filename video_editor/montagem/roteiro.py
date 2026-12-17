@@ -11,6 +11,7 @@ from pathlib import Path
 
 from video_editor import storage
 from video_editor.editorial import opencode_cli
+from video_editor.montagem import alertas as alertas_mod
 from video_editor.montagem import frases as frases_mod
 
 VERBATIM = 'editorial/verbatim.json'
@@ -98,8 +99,10 @@ def _texto_do_mapa(mapa):
     return texto
 
 
-def montar_roteiro(palavras, lista_frases, mapa_texto=''):
+def montar_roteiro(palavras, lista_frases, mapa_texto='', alertas=None):
     """Texto do roteiro (cabeçalho, regras, mapa, candidatos e frases numeradas)."""
+    if alertas is None:
+        alertas = alertas_mod.calcular(palavras, lista_frases)
     linhas = [
         '# Montagem por roteiro',
         '',
@@ -108,6 +111,7 @@ def montar_roteiro(palavras, lista_frases, mapa_texto=''):
         'entre colchetes; `de` e `ate` são índices de palavra DENTRO da frase (1-based,',
         'inclusivos) e servem para cortar só um pedaço (falso começo). `pausas` usa',
         '`piada` (pausa longa de 0,70 s antes da frase seguinte) ou `respiro` (0,45 s).',
+        'Os alertas automáticos (⚠) sob algumas frases apontam pausas longas, retomadas, divergências entre transcrições, baixa confiança ou palavras que somem na versão pretendida; use-os junto com a regra 8 antes de manter uma frase.',
         '',
         '## Regras para decidir',
         '',
@@ -145,6 +149,13 @@ def montar_roteiro(palavras, lista_frases, mapa_texto=''):
             f"[{frase['id']}] {_mmss(frase['s'])}–{_mmss(frase['e'])}  "
             f"{frase['texto']}{sufixo}"
         )
+        do_frase = alertas.get(frase['id'])
+        if do_frase is None:
+            do_frase = alertas.get(str(frase['id']))
+        for alerta in do_frase or ():
+            texto_alerta = alerta.get('texto') if isinstance(alerta, dict) else str(alerta)
+            if texto_alerta:
+                linhas.append(f'   ⚠ {texto_alerta}')
         if frases_mod.tem_repeticao_interna(frase, palavras):
             numeradas = []
             for numero, indice in enumerate(frase.get('palavras', []), 1):
@@ -155,14 +166,17 @@ def montar_roteiro(palavras, lista_frases, mapa_texto=''):
     return '\n'.join(linhas)
 
 
-def preparar(jobs, job_id, mapa=None, log=print):
+def preparar(jobs, job_id, mapa=None, log=print, alertas=None):
     """Escreve `editorial/montagem-roteiro.md` e devolve o texto do roteiro."""
     palavras = palavras_do_job(jobs, job_id)
     lista_frases = frases_mod.frases(palavras)
-    texto = montar_roteiro(palavras, lista_frases, _texto_do_mapa(mapa))
+    if alertas is None:
+        alertas, _fontes = alertas_mod.calcular_do_job(jobs, job_id, palavras, lista_frases)
+    texto = montar_roteiro(palavras, lista_frases, _texto_do_mapa(mapa), alertas=alertas)
     caminho = jobs.path(job_id, ROTEIRO)
     storage.write_text(caminho, texto)
     log(f'Roteiro escrito em {caminho} ({len(lista_frases)} frases).')
+    log(alertas_mod.resumo(alertas))
     return texto
 
 
@@ -272,11 +286,14 @@ def _fonte_do_modelo(modelo):
 
 
 def decidir_ia(jobs, job_id, mapa=None, modelo=None, timeout=None,
-               executor=None, log=print):
+               executor=None, log=print, alertas=None):
     """Pede a decisão só em JSON ao OpenCode, valida e grava a decisão."""
     palavras = palavras_do_job(jobs, job_id)
     lista_frases = frases_mod.frases(palavras)
-    prompt = montar_roteiro(palavras, lista_frases, _texto_do_mapa(mapa))
+    if alertas is None:
+        alertas, _fontes = alertas_mod.calcular_do_job(jobs, job_id, palavras, lista_frases)
+    prompt = montar_roteiro(palavras, lista_frases, _texto_do_mapa(mapa),
+                            alertas=alertas)
     modelo = modelo or opencode_cli.MODELO_PADRAO
     limite = opencode_cli.TIMEOUT_PADRAO if timeout is None else timeout
     try:

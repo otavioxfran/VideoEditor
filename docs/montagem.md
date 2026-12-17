@@ -22,7 +22,10 @@ As mensagens são em português do Brasil.
   e as frases numeradas. Frases com repetição interna de 1–4 palavras ou com
   palavra interrompida (`corte`) mostram também as palavras numeradas
   (`12.1`, `12.2`…), para permitir cortar só um pedaço com `de`/`ate`.
-- `decidir` monta o mesmo texto como prompt, chama a função pública
+  Também calcula os alertas automáticos, grava `editorial/montagem-alertas.json`
+  e imprime um resumo por tipo no fim.
+- `decidir` calcula os mesmos alertas (gravando `editorial/montagem-alertas.json`),
+  monta o mesmo texto como prompt, chama a função pública
   `video_editor.editorial.opencode_cli.gerar(prompt, modelo=..., timeout=..., executor=...)`
   e pede só JSON. A resposta é validada contra as frases e gravada em
   `editorial/montagem-decisao.json`; se o OpenCode falhar ou responder algo que
@@ -64,6 +67,35 @@ frase cortada não retomada sai se não fizer falta; muleta isolada sai e `né?`
 final fica; piada, tangente e xingamento ficam; comentário de bastidor sai;
 informação do mapa mental dita uma única vez nunca é cortada.
 
+## Alertas
+
+`alertas.calcular(palavras, frases, outras=None)` devolve `{id_da_frase: [alertas]}`
+com `{"tipo": ..., "texto": ...}` em português. O roteiro e o prompt mostram
+cada alerta como `   ⚠ <texto>` logo abaixo da frase; o cabeçalho explica os
+alertas e lembra a regra 8. Os tipos são:
+
+- `abandono`: frase com até 5 palavras de fala (sem `evento`), sem pontuação final
+  `.?!…`, seguida de silêncio de pelo menos 1,5 s até a próxima palavra de fala
+  (eventos no meio não contam), ou frase com palavra marcada `corte`.
+- `retomada`: frase seguinte (ou até 2 adiante, dentro de 30 s) começa repetindo
+  pelo menos 2 palavras iniciais da frase atual, ou a atual é prefixo da seguinte
+  com pelo menos 2 palavras.
+- `divergencia`: com transcrições alternativas em `outras`, palavra de fala sem
+  correspondente (normalizado igual ou similaridade `difflib` ≥ 0,75) dentro de
+  `[s - 0,3, e + 0,3]` em nenhuma delas; números por extenso × algarismos e
+  muletas (`é`, `hã`, `ah`, `hum`, `né`) são ignorados. No máximo 3 detalhadas
+  por frase, com o resto resumido em `+N`.
+- `confianca`: palavra de fala com probabilidade `p < 0,35`, quando o verbatim
+  traz `p`.
+- `pretendido`: com uma transcrição de nome `pretendido` em `outras`, palavra
+  que não tem correspondente nela e não é muleta.
+
+Fontes opcionais lidas do job por `preparar` e `decidir`: `transcript.json`
+(`segments[].words[]` → `whisper`), `editorial/verbatim-pretendido.json`
+(`palavras` → `pretendido`) e `editorial/segunda-opiniao.json` (`palavras` e
+`modelo` → nome do modelo ou `segunda-opiniao`). O resultado também é gravado em
+`editorial/montagem-alertas.json` (`{"versao": 1, "fontes": [...], "alertas": ...}`).
+
 ## Corte no silêncio real (`bordas.py`)
 
 A voz real de cada palavra é medida em quadros de 10 ms pela união do Silero
@@ -101,6 +133,8 @@ do vizinho), `sobrando`, `trocadas`, `taxa_acerto` e um `markdown` curto.
 
 - `video_editor/montagem/frases.py`: agrupamento em frases, normalização,
   `candidatos_take` e detecção de repetição interna.
+- `alertas.py`: alertas automáticos de abandono, retomada, divergência de
+  transcrições, baixa confiança e palavra ausente na versão pretendida.
 - `roteiro.py`: roteiro, validação, extração de JSON e chamada ao OpenCode.
 - `bordas.py`: máscara de voz (VAD + energia), pausas variáveis e intervalos.
 - `aplicar.py`: backup, restauração, aplicação via `editing.mutate` e `--seco`.
