@@ -8,8 +8,8 @@ import difflib
 import re
 import unicodedata
 
-from video_editor.montagem import conferencia
 from video_editor.montagem import frases as frases_mod
+from video_editor.verbatim import normalizar_numeros
 
 TRANSCRIPT = 'transcript.json'
 PRETENDIDO = 'editorial/verbatim-pretendido.json'
@@ -22,14 +22,35 @@ MARGEM_TEMPO = 0.3
 SIMILARIDADE_MINIMA = 0.75
 CONFIANCA_MINIMA = 0.35
 MAX_DIVERGENCIA = 3
+MAX_ALERTAS_TIPO = 3
 MAX_FRASES_RETOMADA = 2
 JANELA_RETOMADA = 30.0
 
 # Muletas não geram alerta de divergência nem de versão pretendida. Ficam
-# separadas as formas com acento para não confundir "é" com a conjunção "e".
+# separadas as formas com acento para não confundir "é" com a conjunção "e",
+# mas a comparação normaliza acento dos dois lados.
 MULETAS = {
     'é', 'eh', 'ehh', 'ehhh', 'hã', 'ãh', 'ah', 'ahh', 'hum', 'hmm', 'ahn',
     'né', 'ne', 'ã',
+}
+
+# Palavras funcionais curtas (até 3 letras): artigos, preposições, pronomes
+# curtos e partículas. Não geram alerta, salvo quando marcadas com `corte`.
+PALAVRAS_FUNCIONAIS = {
+    'a', 'o', 'as', 'os', 'um', 'uma',
+    'de', 'do', 'da', 'dos', 'das', 'em', 'no', 'na', 'nos', 'nas',
+    'ao', 'aos', 'por', 'pra', 'pro', 'pras', 'pros', 'com', 'sem',
+    'e', 'ou', 'mas', 'se', 'que', 'nem',
+    'eu', 'tu', 'ele', 'ela', 'te', 'me', 'ti', 'si', 'lhe',
+    'meu', 'sua', 'seu', 'teu', 'num', 'não',
+    'só', 'são', 'tá', 'tô', 'já', 'lá', 'cá', 'aí', 'ó', 'ali',
+}
+
+# Equivalências faladas: os dois lados viram a mesma forma canônica.
+EQUIVALENCIAS = {
+    'pro': 'para', 'pra': 'para', 'pros': 'para', 'pras': 'para',
+    'ta': 'esta', 'to': 'estou', 'ce': 'voce', 'num': 'nao',
+    'porque': 'porque',
 }
 
 ROTULOS = (
@@ -55,28 +76,190 @@ def _texto_palavra(palavra):
     return str(bruto or '').strip()
 
 
-def _eh_muleta(texto):
-    normalizado = unicodedata.normalize('NFC', str(texto).lower())
-    normalizado = re.sub(r'[^\w]+', '', normalizado)
-    return normalizado in MULETAS
+def _sem_acento(texto):
+    decomposto = unicodedata.normalize('NFKD', str(texto).lower())
+    return ''.join(ch for ch in decomposto if not unicodedata.combining(ch))
+
+
+def _normalizada_simples(texto):
+    return ''.join(re.findall(r'[a-z]+', _sem_acento(texto)))
+
+
+_IGNORADAS_NORM = {
+    _normalizada_simples(palavra)
+    for palavra in (MULETAS | PALAVRAS_FUNCIONAIS)
+    if _normalizada_simples(palavra)
+}
+
+
+def _eh_ignorada(token):
+    if token.get('corte'):
+        return False
+    bruto = _sem_acento(token.get('original', ''))
+    if token.get('num'):
+        return _normalizada_simples(bruto) in _IGNORADAS_NORM
+    partes = re.findall(r'[a-z]+', bruto)
+    if len(partes) > 1:
+        return all(parte in _IGNORADAS_NORM for parte in partes)
+    return bool(partes) and partes[0] in _IGNORADAS_NORM
+
+
+def _valor_saida_numerica(texto):
+    """Converte a saída de `normalizar_numeros` em dígitos; None se não for número.
+
+    O normalizador do projeto às vezes quebra compostos depois de "mil" em
+    duas partes numéricas seguidas; nesse caso o valor é a soma delas.
+    """
+    texto = str(texto).strip()
+    if not texto:
+        return None
+    resto = re.sub(r'\d+(?:,\d+)?%?', ' ', texto)
+    if resto.strip():
+        return None
+    partes = re.findall(r'\d+(?:,\d+)?%?', texto)
+    if not partes:
+        return None
+    tem_porcento = any(parte.endswith('%') for parte in partes)
+    total = 0
+    for parte in partes:
+        digitos = re.sub(r'[^\d]', '', parte)
+        if not digitos:
+            return None
+        total += int(digitos)
+    return f'{total}%' if tem_porcento else str(total)
 
 
 def _tokens(palavras):
-    """Palavras normalizadas em tokens canônicos (números agrupados, sem muletas)."""
-    filtradas = []
+    """Tokens normalizados (números agrupados) com tempo, corte e ignorada.
+
+    Separa pontuação grudada em vários tokens, normaliza números por extenso
+    com `normalizar_numeros`, remove separadores de algarismos e aplica
+    equivalências faladas.
+    """
+    brutos = []
     for palavra in palavras or ():
         if not isinstance(palavra, dict) or palavra.get('evento'):
             continue
         texto = _texto_palavra(palavra)
-        if not texto or _eh_muleta(texto):
+        if not texto:
             continue
         inicio = _numero(palavra.get('s', palavra.get('start')))
         fim_bruto = palavra.get('e', palavra.get('end'))
         fim = inicio if fim_bruto is None else _numero(fim_bruto, inicio)
-        filtradas.append(dict(w=texto, s=inicio, e=fim))
-    if not filtradas:
+        corte = bool(palavra.get('corte')) or texto.rstrip().endswith('-')
+        brutos.append(dict(texto=texto, s=inicio, e=fim, corte=corte))
+    if not brutos:
         return []
-    return conferencia._canonizar(filtradas)
+
+    # Junta separador numérico que ficou isolado numa palavra vizinha.
+    agrupados = []
+    for item in brutos:
+        if agrupados:
+            anterior = agrupados[-1]
+            if (re.search(r'\d\s*$', anterior['texto'])
+                    and re.match(r'^\s*[.,]\s*\d', item['texto'])):
+                anterior['texto'] = (
+                    anterior['texto'].rstrip() + item['texto'].lstrip())
+                anterior['e'] = item['e']
+                anterior['corte'] = anterior['corte'] or item['corte']
+                continue
+        agrupados.append(dict(item))
+
+    pedacos = []
+    for item in agrupados:
+        texto = item['texto']
+        texto = re.sub(r'(?<=\d)\s*[.,]\s*(?=\d)', '', texto)
+        texto = re.sub(r'(?<=\d)\s+(?=\d)', '', texto)
+        for achado in re.findall(r'\d+(?:[.,]\d+)*%?|[^\W\d_]+', texto):
+            base = _sem_acento(achado)
+            if re.match(r'\d', base):
+                norm = re.sub(r'[.,%]', '', base)
+                pedacos.append(dict(
+                    w=achado, norm=norm, num=True, original=achado,
+                    s=item['s'], e=item['e'], corte=item['corte'],
+                ))
+            else:
+                pedacos.append(dict(
+                    w=base, norm=base, num=False, original=achado,
+                    s=item['s'], e=item['e'], corte=item['corte'],
+                ))
+
+    tokens = []
+    i = 0
+    while i < len(pedacos):
+        pedaco = pedacos[i]
+        if pedaco['num']:
+            j = i + 1
+            if (j + 1 < len(pedacos)
+                    and not pedacos[j]['num'] and pedacos[j]['norm'] == 'por'
+                    and not pedacos[j + 1]['num']
+                    and pedacos[j + 1]['norm'] in ('cento', 'cem')):
+                j += 2
+            trecho = pedacos[i:j]
+            tokens.append(dict(
+                norm=pedaco['norm'], num=True,
+                original=' '.join(item['original'] for item in trecho),
+                s=trecho[0]['s'], e=trecho[-1]['e'],
+                corte=any(item['corte'] for item in trecho),
+            ))
+            i = j
+            continue
+        achado = None
+        limite = min(len(pedacos), i + 12)
+        for j in range(limite, i, -1):
+            trecho = pedacos[i:j]
+            if any(item['num'] for item in trecho):
+                continue
+            convertido = _valor_saida_numerica(normalizar_numeros(
+                ' '.join(item['norm'] for item in trecho)))
+            if convertido is not None:
+                achado = (j, convertido)
+                break
+        if achado is not None:
+            j, convertido = achado
+            trecho = pedacos[i:j]
+            tokens.append(dict(
+                norm=re.sub(r'[.,%]', '', convertido),
+                num=True,
+                original=' '.join(item['original'] for item in trecho),
+                s=trecho[0]['s'], e=trecho[-1]['e'],
+                corte=any(item['corte'] for item in trecho),
+            ))
+            i = j
+        else:
+            tokens.append(dict(
+                norm=pedaco['norm'], num=False,
+                original=pedaco['original'],
+                s=pedaco['s'], e=pedaco['e'], corte=pedaco['corte'],
+            ))
+            i += 1
+
+    for token in tokens:
+        if not token['num']:
+            token['norm'] = EQUIVALENCIAS.get(token['norm'], token['norm'])
+
+    # "por que"/"por quê" = "porque": junta o par num token só.
+    saida = []
+    i = 0
+    while i < len(tokens):
+        atual = dict(tokens[i])
+        if (not atual['num'] and atual['norm'] == 'por'
+                and i + 1 < len(tokens)
+                and not tokens[i + 1]['num']
+                and tokens[i + 1]['norm'] == 'que'):
+            seguinte = tokens[i + 1]
+            atual = dict(
+                norm='porque', num=False,
+                original=f"{atual['original']} {seguinte['original']}",
+                s=atual['s'], e=seguinte['e'],
+                corte=atual['corte'] or seguinte['corte'],
+            )
+            i += 2
+        else:
+            i += 1
+        atual['ign'] = _eh_ignorada(atual)
+        saida.append(atual)
+    return saida
 
 
 def _parecida(a, b):
@@ -85,6 +268,35 @@ def _parecida(a, b):
     if a == b:
         return True
     return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() >= SIMILARIDADE_MINIMA
+
+
+def _parecida_juncao(a, b):
+    if not _parecida(a, b):
+        return False
+    return abs(len(a) - len(b)) <= 1
+
+
+def _numeros_casam(a, b):
+    a = re.sub(r'\D', '', str(a))
+    b = re.sub(r'\D', '', str(b))
+    if not a or not b:
+        return False
+    if a == b or a.startswith(b) or b.startswith(a):
+        return True
+    # Número redondo casa com o prefixo significativo do número mais preciso.
+    sem_zeros_a = a.rstrip('0') or '0'
+    sem_zeros_b = b.rstrip('0') or '0'
+    return b.startswith(sem_zeros_a) or a.startswith(sem_zeros_b)
+
+
+def _token_casa(a, b):
+    if a.get('num') and b.get('num'):
+        return _numeros_casam(a.get('norm'), b.get('norm'))
+    if bool(a.get('num')) != bool(b.get('num')):
+        return False
+    if a.get('norm') == b.get('norm'):
+        return True
+    return _parecida(a.get('norm'), b.get('norm'))
 
 
 def _no_intervalo(tokens, inicio, fim):
@@ -202,9 +414,40 @@ def _alertas_retomada(lista_frases, pos, normalizadas):
     return []
 
 
-def _ouvido_da_janela(janela, inicio, fim):
+def _eh_take_posterior(lista_frases, pos, normalizadas):
+    """Frase atual é take posterior de uma retomada (frase anterior próxima)."""
+    if pos >= len(normalizadas):
+        return False
+    atual = normalizadas[pos]
+    if len(atual) < 2:
+        return False
+    frase = lista_frases[pos]
+    for passo in range(1, MAX_FRASES_RETOMADA + 1):
+        anterior_pos = pos - passo
+        if anterior_pos < 0:
+            break
+        anterior = lista_frases[anterior_pos]
+        distancia = _numero(frase.get('s')) - _numero(anterior.get('e'))
+        if distancia > JANELA_RETOMADA:
+            break
+        outra = normalizadas[anterior_pos]
+        if len(outra) < 2:
+            continue
+        comum = 0
+        for a, b in zip(outra, atual):
+            if a != b:
+                break
+            comum += 1
+        if comum >= 2:
+            return True
+        if len(outra) <= len(atual) and atual[:len(outra)] == outra:
+            return True
+    return False
+
+
+def _nucleo_da_janela(janela, inicio, fim):
     if not janela:
-        return ''
+        return []
     nucleo = []
     for token in janela:
         token_s = _numero(token.get('s'))
@@ -224,6 +467,11 @@ def _ouvido_da_janela(janela, inicio, fim):
             return abs(meio - (token_s + token_e) / 2.0)
 
         nucleo = [min(janela, key=distancia)]
+    return nucleo
+
+
+def _ouvido_da_janela(janela, inicio, fim):
+    nucleo = _nucleo_da_janela(janela, inicio, fim)
     return ' '.join(
         str(token.get('original', '')).strip()
         for token in nucleo
@@ -231,22 +479,79 @@ def _ouvido_da_janela(janela, inicio, fim):
     )
 
 
+def _token_presente(token, indice, tokens_frase, janela):
+    if any(_token_casa(token, candidato) for candidato in janela):
+        return True
+    if token.get('num'):
+        return False
+    for primeiro, segundo in zip(janela, janela[1:]):
+        if primeiro.get('num') or segundo.get('num'):
+            continue
+        junto = primeiro.get('norm', '') + segundo.get('norm', '')
+        if _parecida_juncao(token.get('norm'), junto):
+            return True
+    for passo in (-1, 1):
+        pos = indice + passo
+        if pos < 0 or pos >= len(tokens_frase):
+            continue
+        vizinho = tokens_frase[pos]
+        if vizinho.get('num'):
+            continue
+        if passo < 0:
+            junto = vizinho.get('norm', '') + token.get('norm', '')
+        else:
+            junto = token.get('norm', '') + vizinho.get('norm', '')
+        for candidato in janela:
+            if candidato.get('num'):
+                continue
+            if _parecida_juncao(junto, candidato.get('norm')):
+                return True
+    return False
+
+
+def _assinatura_janela(janela):
+    partes = []
+    for token in janela:
+        if token.get('corte'):
+            partes.append(token.get('norm'))
+            continue
+        if token.get('num'):
+            if token.get('ign'):
+                continue
+            partes.append(token.get('norm'))
+            continue
+        if token.get('norm') in _IGNORADAS_NORM:
+            continue
+        partes.append(token.get('norm'))
+    return tuple(partes)
+
+
+def _nomes_lista(nomes):
+    if len(nomes) <= 1:
+        return nomes[0] if nomes else ''
+    if len(nomes) == 2:
+        return f'{nomes[0]} e {nomes[1]}'
+    return ', '.join(nomes[:-1]) + ' e ' + nomes[-1]
+
+
 def _alertas_divergencia(tokens_frase, alternativas):
     if not alternativas or not tokens_frase:
         return []
     gerados = []
-    for token in tokens_frase:
+    for indice, token in enumerate(tokens_frase):
+        if token.get('ign'):
+            continue
         janelas = []
         for nome, tokens_alt in alternativas:
-            janela = _no_intervalo(tokens_alt, _numero(token.get('s')), _numero(token.get('e')))
-            janelas.append((nome, janela))
-        if any(
-            _parecida(token.get('norm'), candidato.get('norm'))
-            for _nome, janela in janelas
-            for candidato in janela
-        ):
+            janela = _no_intervalo(
+                tokens_alt, _numero(token.get('s')), _numero(token.get('e')))
+            presente = _token_presente(
+                token, indice, tokens_frase, janela)
+            janelas.append((nome, janela, presente))
+        if any(presente for _nome, _janela, presente in janelas):
             continue
-        for nome, janela in janelas:
+        if len(janelas) == 1:
+            nome, janela, _presente = janelas[0]
             ouvido = _ouvido_da_janela(
                 janela, _numero(token.get('s')), _numero(token.get('e')))
             if not ouvido:
@@ -256,10 +561,23 @@ def _alertas_divergencia(tokens_frase, alternativas):
                 f'"{token.get("original")}" não aparece em {nome} '
                 f'(ouviu: "{ouvido}")',
             ))
-    if len(gerados) <= MAX_DIVERGENCIA:
-        return gerados
-    resto = len(gerados) - MAX_DIVERGENCIA
-    return gerados[:MAX_DIVERGENCIA] + [_alerta('divergencia', f'+{resto}')]
+            continue
+        assinaturas = [
+            _assinatura_janela(_nucleo_da_janela(
+                janela, _numero(token.get('s')), _numero(token.get('e'))))
+            for _nome, janela, _presente in janelas
+        ]
+        if any(assinatura != assinaturas[0] for assinatura in assinaturas[1:]):
+            continue
+        nomes = [nome for nome, _janela, _presente in janelas]
+        comum = assinaturas[0]
+        ouvido = ' '.join(comum) if comum else '(nada)'
+        gerados.append(_alerta(
+            'divergencia',
+            f'"{token.get("original")}" — {_nomes_lista(nomes)} '
+            f'ouviram "{ouvido}"',
+        ))
+    return gerados
 
 
 def _alertas_confianca(frase, palavras, indices_fala):
@@ -282,23 +600,95 @@ def _alertas_confianca(frase, palavras, indices_fala):
     return gerados
 
 
-def _alertas_pretendido(tokens_frase, pretendidos):
-    if not pretendidos or not tokens_frase:
+def _aparece_nas_fontes(token, fontes_tokens):
+    for tokens_fonte in fontes_tokens:
+        for candidato in tokens_fonte:
+            if _token_casa(token, candidato):
+                return True
+        if token.get('num'):
+            continue
+        for primeiro, segundo in zip(tokens_fonte, tokens_fonte[1:]):
+            if primeiro.get('num') or segundo.get('num'):
+                continue
+            junto = primeiro.get('norm', '') + segundo.get('norm', '')
+            if _parecida_juncao(token.get('norm'), junto):
+                return True
+    return False
+
+
+def _alertas_pretendido(tokens_frase, pretendidos, fontes_tokens,
+                        suprimir=False):
+    if suprimir or not pretendidos or not tokens_frase:
         return []
     gerados = []
-    for token in tokens_frase:
-        inicio, fim = _numero(token.get('s')), _numero(token.get('e'))
-        for tokens_pret in pretendidos:
-            janela = _no_intervalo(tokens_pret, inicio, fim)
-            if any(_parecida(token.get('norm'), candidato.get('norm'))
-                   for candidato in janela):
+    for tokens_pret in pretendidos:
+        status = []
+        for indice, token in enumerate(tokens_frase):
+            if token.get('ign'):
+                status.append(None)
                 continue
-            gerados.append(_alerta(
-                'pretendido',
-                f'"{token.get("original")}" some na versão pretendida: '
-                'provável tropeço',
-            ))
+            janela = _no_intervalo(
+                tokens_pret, _numero(token.get('s')), _numero(token.get('e')))
+            presente = _token_presente(
+                token, indice, tokens_frase, janela)
+            status.append(not presente)
+        grupos = []
+        inicio = fim = None
+        for indice, valor in enumerate(status):
+            if valor is None:
+                continue
+            if valor:
+                if inicio is None:
+                    inicio = indice
+                fim = indice
+            else:
+                if inicio is not None:
+                    grupos.append((inicio, fim))
+                    inicio = fim = None
+        if inicio is not None:
+            grupos.append((inicio, fim))
+        for ini, final in grupos:
+            trecho = tokens_frase[ini:final + 1]
+            nao_ignoradas = sum(
+                1 for token in trecho if not token.get('ign'))
+            sem_fonte = any(
+                status[pos] is True
+                and not _aparece_nas_fontes(tokens_frase[pos], fontes_tokens)
+                for pos in range(ini, final + 1)
+            )
+            if nao_ignoradas < 2 and not sem_fonte:
+                continue
+            texto_trecho = ' '.join(
+                str(token.get('original', '')).strip()
+                for token in trecho
+                if str(token.get('original', '')).strip()
+            )
+            texto = f'trecho "{texto_trecho}" some na versão pretendida'
+            if gerados and any(a['texto'] == texto for a in gerados):
+                continue
+            gerados.append(_alerta('pretendido', texto))
     return gerados
+
+
+def _limitar_por_tipo(alertas_frase):
+    ordem = []
+    por_tipo = {}
+    for alerta in alertas_frase:
+        tipo = alerta.get('tipo')
+        if tipo not in por_tipo:
+            por_tipo[tipo] = []
+            ordem.append(tipo)
+        por_tipo[tipo].append(alerta)
+    resultado = []
+    for tipo in ordem:
+        lista = por_tipo[tipo]
+        if len(lista) > MAX_ALERTAS_TIPO:
+            resultado.extend(lista[:MAX_ALERTAS_TIPO])
+            resultado.append(_alerta(
+                tipo, f'+{len(lista) - MAX_ALERTAS_TIPO}'))
+        else:
+            resultado.extend(lista)
+    return resultado
 
 
 def calcular(palavras, frases, outras=None):
@@ -307,6 +697,7 @@ def calcular(palavras, frases, outras=None):
     lista_frases = list(frases or ())
     alternativas = []
     pretendidos = []
+    fontes_tokens = []
     for indice, item in enumerate(outras or ()):
         if isinstance(item, dict):
             nome = str(item.get('nome') or f'alternativa {indice + 1}').strip()
@@ -314,6 +705,7 @@ def calcular(palavras, frases, outras=None):
         else:
             continue
         tokens = _tokens(lista)
+        fontes_tokens.append(tokens)
         if nome.lower() == 'pretendido':
             pretendidos.append(tokens)
         else:
@@ -339,7 +731,12 @@ def calcular(palavras, frases, outras=None):
         alertas_frase.extend(_alertas_retomada(lista_frases, pos, normalizadas))
         alertas_frase.extend(_alertas_divergencia(tokens_por_frase[pos], alternativas))
         alertas_frase.extend(_alertas_confianca(frase, palavras, indices))
-        alertas_frase.extend(_alertas_pretendido(tokens_por_frase[pos], pretendidos))
+        suprimir_pretendido = _eh_take_posterior(
+            lista_frases, pos, normalizadas)
+        alertas_frase.extend(_alertas_pretendido(
+            tokens_por_frase[pos], pretendidos, fontes_tokens,
+            suprimir=suprimir_pretendido))
+        alertas_frase = _limitar_por_tipo(alertas_frase)
         if alertas_frase:
             resultado[frase['id']] = alertas_frase
     return resultado

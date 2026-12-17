@@ -74,21 +74,46 @@ com `{"tipo": ..., "texto": ...}` em português. O roteiro e o prompt mostram
 cada alerta como `   ⚠ <texto>` logo abaixo da frase; o cabeçalho explica os
 alertas e lembra a regra 8. Os tipos são:
 
+Antes de comparar, os tokens passam por uma normalização comum: minúsculas, sem
+acento, sem pontuação nas bordas e divididos em `"`, `:` e `—` (assim
+`assim:"Ah,` vira `assim` + `ah`). Números por extenso viram algarismos com
+`verbatim.normalizar_numeros`, algarismos perdem `.`/`,`/espaço (`4 .650` →
+`4650`) e números casam pelo prefixo significativo (`quatro mil` casa com
+`4.650`); `%` e "por cento" são iguais. Equivalências faladas são tratadas como
+o mesmo token: `pro` = `para o`, `pra` = `para`, `pros` = `para os`, `pras` =
+`para as`, `tá` = `está`, `tô` = `estou`, `porque` = `por que` = `por quê`,
+`cê` = `você`, `num` = `não`. Junção ou separação de palavras vizinhas (`no
+bank` × `nubank`) é comparada pela concatenação de 1–2 tokens. Muletas
+(`é`, `hã`, `ah`, `hum`, `né`) e palavras funcionais de até 3 letras (`e`, `ó`,
+`só`, `são`, `tá`, artigos, preposições e pronomes curtos) não geram alerta,
+exceto palavra com `corte` (termina em `-`), que sempre conta.
+
 - `abandono`: frase com até 5 palavras de fala (sem `evento`), sem pontuação final
   `.?!…`, seguida de silêncio de pelo menos 1,5 s até a próxima palavra de fala
   (eventos no meio não contam), ou frase com palavra marcada `corte`.
 - `retomada`: frase seguinte (ou até 2 adiante, dentro de 30 s) começa repetindo
   pelo menos 2 palavras iniciais da frase atual, ou a atual é prefixo da seguinte
   com pelo menos 2 palavras.
-- `divergencia`: com transcrições alternativas em `outras`, palavra de fala sem
-  correspondente (normalizado igual ou similaridade `difflib` ≥ 0,75) dentro de
-  `[s - 0,3, e + 0,3]` em nenhuma delas; números por extenso × algarismos e
-  muletas (`é`, `hã`, `ah`, `hum`, `né`) são ignorados. No máximo 3 detalhadas
-  por frase, com o resto resumido em `+N`.
+- `divergencia`: com transcrições alternativas em `outras` (sem contar
+  `pretendido`), a palavra do verbatim não tem correspondente em nenhuma delas
+  dentro de `[s - 0,3, e + 0,3]`. Havendo duas ou mais alternativas, elas também
+  precisam concordar entre si na normalização; aí o alerta é único:
+  `"dois" — whisper e cohere ouviram "12"`. Com uma alternativa só, vale o
+  formato com o que ela ouviu: `"Praze" não aparece em whisper (ouviu: "Frase")`.
 - `confianca`: palavra de fala com probabilidade `p < 0,35`, quando o verbatim
   traz `p`.
-- `pretendido`: com uma transcrição de nome `pretendido` em `outras`, palavra
-  que não tem correspondente nela e não é muleta.
+- `pretendido`: com uma transcrição de nome `pretendido` em `outras`, palavras
+  consecutivas do verbatim que não têm correspondente nela são agrupadas num
+  trecho (`trecho "todo mundo tem um tio" some na versão pretendida`). O alerta
+  só aparece quando o trecho tem pelo menos 2 palavras não ignoradas ou quando
+  alguma palavra sumida não aparece em nenhuma fonte alternativa (como um
+  tropeço do tipo `Praze`). Ficam suprimidos os alertas `pretendido` de uma
+  frase que é o take posterior de uma `retomada` (a frase anterior, até 2 frases
+  antes e 30 s, recomeça igual ou é prefixo desta): o pretendido ficou com o
+  primeiro take, e a regra editorial manda ficar o último.
+
+Cada tipo tem no máximo 3 alertas detalhados por frase; o resto vira um alerta
+`+N` daquele tipo (por exemplo, `+2`).
 
 Fontes opcionais lidas do job por `preparar` e `decidir`: `transcript.json`
 (`segments[].words[]` → `whisper`), `editorial/verbatim-pretendido.json`
