@@ -69,6 +69,10 @@ def aplicar(jobs, job_id, cortes, log=print, seco=False):
         [c for c in cortes if float(c.get('end', 0)) > float(c.get('start', 0))],
         protegidos,
     )
+    # O áudio pode acabar uns ms antes do vídeo: um resto de 1 quadro no fim quebra o export.
+    for corte in efetivos:
+        if 0 < duracao - float(corte['end']) < 0.08:
+            corte['end'] = duracao
 
     if seco:
         log(f'Plano de montagem (--seco): {len(efetivos)} corte(s).')
