@@ -106,6 +106,9 @@ Copy-Item (Join-Path $PSScriptRoot 'launcher.py') $app
 $env:VIDEOEDITOR_DATA_DIR = Join-Path $OutDir 'smoke-data'
 & (Join-Path $python 'python.exe') -c "import cli, faster_whisper, cv2, ctranslate2, video_editor.server.app; print('smoke ok', ctranslate2.__version__)"
 if ($LASTEXITCODE) { throw 'smoke test failed' }
+# The reels need SciPy and the bundled fonts, which the import above does not touch.
+& (Join-Path $python 'python.exe') -c "from video_editor.reels import cenas, temas; import video_editor.acabamento.core; assert cenas._signal; [temas.caminho_fonte(n) for n in temas.ARQUIVOS_FONTES]; print('reels smoke ok')"
+if ($LASTEXITCODE) { throw 'reels smoke test failed' }
 Remove-Item Env:VIDEOEDITOR_DATA_DIR
 Remove-Item (Join-Path $OutDir 'smoke-data') -Recurse -Force -ErrorAction SilentlyContinue
 Get-ChildItem $Stage -Recurse -Force -Include '__pycache__' | Remove-Item -Recurse -Force

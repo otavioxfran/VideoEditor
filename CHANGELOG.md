@@ -5,7 +5,7 @@ usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
-## [2.0.0] — ainda não publicada
+## [2.0.0] — 2026-12-24
 
 O VideoEditor deixou de ser só o corte bruto: a mesma gravação agora vira vídeo final, reels,
 thumbnails e pacote de publicação.
@@ -39,6 +39,7 @@ thumbnails e pacote de publicação.
 
 ### Corrigido
 - A ausência na frente da câmera funciona em gravação de tela com a webcam num canto.
+- Com o FFmpeg 8.0, reels e vídeo final saem com a duração exata.
 
 ## [1.2.0] — 2026-10-30
 
