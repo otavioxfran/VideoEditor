@@ -15,8 +15,10 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from video_editor.settings import BASE_DIR
+
 MODELO = 'HuggingFaceTB/SmolVLM2-500M-Video-Instruct'
-VENV = Path('C:/Dev/video-editor/.venv-crisper/Scripts/python.exe')
+VENV = BASE_DIR / '.venv-crisper' / 'Scripts' / 'python.exe'
 TIMEOUT = 600.0
 BACKENDS = ('nenhum', 'smolvlm')
 MAX_QUADROS = 6

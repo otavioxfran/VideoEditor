@@ -1,7 +1,8 @@
 # 🎬 VideoEditor
 
-> **A local rough-cut editor for talking-head videos.** It removes silences, stumbles and
-> repeated takes on your own computer, and leaves the doubtful decisions for you to review.
+> **A local editor for talking-head videos.** It removes silences, stumbles and repeated takes
+> on your own computer, leaves the doubtful decisions for you to review, and turns the same
+> recording into vertical reels.
 
 [![CI](https://github.com/otavioxfran/VideoEditor/actions/workflows/ci.yml/badge.svg)](https://github.com/otavioxfran/VideoEditor/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
@@ -24,14 +25,48 @@ for you, with the evidence next to it. When you are done, it exports a clean MP4
 subtitles, ready to finish in CapCut, Premiere or any other editor.
 
 - 🔒 **Runs on your computer.** Video and audio never leave it. Your original file is
-  never modified.
+  never modified. The few optional features that use the network are
+  [listed below](#-what-leaves-your-computer).
 - ✂️ **Few decisions, not hundreds.** A 20-minute recording usually leaves around ten
   things to review: repeated takes ("the last one stays"), an empty chair, a false start.
 - 🎞️ **Review on a timeline.** Waveform, cuts, pending decisions, zoom, keyboard shortcuts.
 - 📤 **Finish elsewhere.** MP4 + SRT + a list of markers for your editor of choice.
-- 🤖 **Optional AI notes.** If you turn it on and explicitly allow it, the *text* of the
-  transcript (not the audio or video) is sent to Google Gemini's free tier for editorial
-  suggestions. It is off by default.
+- 📱 **Vertical reels (command line).** Describe the reel in a JSON file and get a 1080x1920
+  MP4 with face tracking, word-by-word captions, scenes, big numbers and music.
+- 🤖 **Optional AI notes.** If you set it up, the *text* of the transcript (not the audio or
+  video) is sent to the AI you chose, for editorial suggestions. It is off by default.
+
+## Beyond the rough cut
+
+The Studio covers the cut. The rest of the pipeline is on the command line, and each command
+has its own guide (in Portuguese):
+
+| Command | What it does | Guide |
+|---|---|---|
+| `reels` | Vertical reels from a JSON spec: scenes, comparisons, memes, captions, music | [reels](docs/reels.md) |
+| `reels-contexto` | Finds free pictures and clips (Pexels, Wikimedia Commons), with credits | [reels](docs/reels.md) |
+| `tropecos` | Finds speech stumbles and checks by ear that no word was lost | [tropecos](docs/tropecos.md) |
+| `acabar` | Final video in one encode: hook, mastered voice, whooshes, subtitles, chapters | [acabamento](docs/acabamento.md) |
+| `produzir` | Runs the whole chain, from recording to final video, and can be resumed | [producao](docs/producao.md) |
+| `auditar` | Report on the final video: splices, speech, frames, on-screen text | [auditoria](docs/auditoria.md) |
+| `previa` | One local page with a before/after clip for each pending decision | [previa](docs/previa.md) |
+| `thumbs` | Picks the best frames and renders 1280x720 thumbnails | [thumbs](docs/thumbs.md) |
+| `publicacao` | Builds and validates the YouTube package. It never uploads | [publicacao](docs/publicacao.md) |
+| `analytics` | Read-only YouTube metrics and retention reports | [analytics](docs/analytics.md) |
+
+Ready-made specs are in [`examples/`](examples).
+
+## 🔐 What leaves your computer
+
+Nothing, unless you use one of these:
+
+| Feature | What is sent | Where |
+|---|---|---|
+| Editorial suggestions | transcript text and, if it exists, your `PERSONA.md` | OpenCode or Google Gemini, whichever you set up |
+| `reels-contexto` | your search words | Pexels and Wikimedia Commons |
+| Picture search in a reel (`"busca"`) | your search words | Serper (Google Images) |
+| `analytics` | read-only requests about your own channel | YouTube |
+| Speech models | nothing about your videos, only the download | Hugging Face |
 
 ## Status
 
@@ -155,6 +190,17 @@ textos, takes que o sistema não pega) é feito à mão no CapCut. O `acabar` en
 
 Linha de comando: `python cli.py finish audio --help` e `python cli.py finish whoosh --help`.
 
+### Reels verticais
+
+```bash
+python cli.py reels meu-spec.json --out pasta-de-saida
+```
+
+O SPEC é um JSON com a gravação, os trechos e as cenas; comece por
+[`examples/reels-spec.example.json`](examples/reels-spec.example.json) e veja todos os
+recursos em [`docs/reels.md`](docs/reels.md). As músicas são por sua conta: o projeto não traz
+nenhuma, e você precisa ter o direito de usar as que colocar.
+
 ---
 
 ## 🛠️ How it works
@@ -184,6 +230,7 @@ python -m pytest -q
 
 - Code-signed installer (no SmartScreen warning) and a macOS package.
 - Transcription language selector and an English interface.
+- Reels and finishing inside the Studio, not only on the command line.
 
 ## 🤝 Contributing
 

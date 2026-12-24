@@ -123,8 +123,8 @@ def _quadros(video, t, fps, n=12, w=480, h=270):
     return np.frombuffer(raw[: k * w * h * 3], np.uint8).reshape(k, h, w, 3)
 
 
-def emendas_visuais(video, timeline, offset, fps, pasta_tiras=None):
-    """Face jump and short keeps at every join; optional strips of the 6 frames before/after."""
+def emendas_visuais(video, timeline, offset, fps):
+    """Face jump and short keeps at every join (the cards of `fichas` show the frames)."""
     import cv2
     keeps = timeline['keeps']
     det = cv2.FaceDetectorYN_create(str(MODELO_ROSTO), '', (480, 270), 0.6) if MODELO_ROSTO.exists() else None
@@ -138,8 +138,6 @@ def emendas_visuais(video, timeline, offset, fps, pasta_tiras=None):
         x, y, w, h = f[0][:4]
         return (x + w / 2) / 480, (y + h / 2) / 270, h / 270
 
-    if pasta_tiras:
-        Path(pasta_tiras).mkdir(parents=True, exist_ok=True)
     achados = []
     for i, k in enumerate(keeps[1:], 1):
         t = k['output_start'] + offset
@@ -158,8 +156,4 @@ def emendas_visuais(video, timeline, offset, fps, pasta_tiras=None):
             salto = float(np.hypot(ra[0] - rd[0], ra[1] - rd[1]) + abs(ra[2] - rd[2]))
             if salto > 0.06 and dif < 40:
                 achados.append(dict(tipo='pulo de rosto', t=round(t, 2), detalhe=f'salto {salto:.2f}, diff {dif:.0f}'))
-        if pasta_tiras:
-            tira = np.vstack([np.hstack(list(q[:6])), np.hstack(list(q[6:12]))])
-            cv2.putText(tira, f'{t:.2f}s', (8, 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 255), 2)
-            cv2.imwrite(str(Path(pasta_tiras) / f'emenda-{i:03d}-{t:07.2f}.jpg'), tira, [cv2.IMWRITE_JPEG_QUALITY, 80])
     return achados

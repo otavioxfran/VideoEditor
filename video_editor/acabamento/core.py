@@ -425,8 +425,12 @@ def _medir_loudness(path):
     return float(valores[-1])
 
 
-def preparar_fonte(src, tmp, whoosh=True):
-    """Master de áudio (perfil natural) e trocas de cena em paralelo."""
+def preparar_fonte(src, tmp, whoosh=True, antecedencia=scene_sound.WHOOSH_LEAD):
+    """Master de áudio (perfil natural) e trocas de cena em paralelo.
+
+    As trocas achadas a 5 qps são refinadas para o quadro exato, e o whoosh começa
+    `antecedencia` segundos antes para que o pico do efeito caia em cima do corte.
+    """
     wav = Path(tmp) / 'master.wav'
     with ThreadPoolExecutor(2) as executor:
         futuro_audio = executor.submit(
@@ -434,7 +438,8 @@ def preparar_fonte(src, tmp, whoosh=True):
         )
         futuro_cenas = executor.submit(
             lambda: scene_sound.selecionar_whooshes(
-                scene_sound.detectar_trocas(src)
+                scene_sound.refinar_trocas(src, scene_sound.detectar_trocas(src)),
+                antecedencia=antecedencia,
             ) if whoosh else []
         )
         futuro_audio.result()
@@ -893,12 +898,13 @@ def executar_video(spec, video, destino):
     config = _snapshot_export(export).get('config') or {}
     with tempfile.TemporaryDirectory(prefix=f'.{nome}-', dir=destino_pasta) as tmp:
         tmp = Path(tmp)
-        wav, cenas, ganho = preparar_fonte(src, tmp, whoosh=video.whoosh)
+        whoosh = sound.effect_file('whoosh', tmp) if video.whoosh else None
+        antecedencia = sound.peak_time(whoosh) if whoosh else scene_sound.WHOOSH_LEAD
+        wav, cenas, ganho = preparar_fonte(src, tmp, whoosh=video.whoosh,
+                                           antecedencia=antecedencia)
         t1 = time.monotonic()
         tempos = []
-        whoosh = None
         if video.whoosh:
-            whoosh = sound.effect_file('whoosh', tmp)
             tempos = [(0.0, VOL_GANCHO)] + [
                 (item['whoosh_t'], VOL_CENA)
                 for item in cenas if item['whoosh_t'] > 1.0

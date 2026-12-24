@@ -1,4 +1,4 @@
-"""De onde vem a transcrição literal: CrisperWhisper (VE-T17) ou Whisper.
+"""De onde vem a transcrição literal: CrisperWhisper ou Whisper.
 
 O CrisperWhisper escreve `editorial/verbatim.json` com as palavras no relógio da
 mídia de origem, incluindo `corte` (palavra interrompida, termina em `-`) e `evento`

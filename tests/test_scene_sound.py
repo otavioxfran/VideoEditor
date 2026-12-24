@@ -196,3 +196,50 @@ def test_cli_finish_whoosh_dry_run_e_validacao(tmp_path, monkeypatch, capsys):
         cli.main()
     assert exc.value.code == 1
     assert 'positivo' in capsys.readouterr().err.lower()
+
+
+def _video_que_troca(caminho, troca=1.5, total=3.0):
+    """Synthetic 30 fps video: black, then white from `troca` seconds on."""
+    import subprocess
+    filtro = (f"color=c=black:s=320x180:r=30:d={total}[a];"
+              f"color=c=white:s=320x180:r=30:d={total}[b];"
+              f"[a][b]overlay=enable='gte(t,{troca})'")
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=mono',
+                    '-filter_complex', filtro, '-t', str(total), '-c:v', 'libx264', '-g', '15',
+                    '-pix_fmt', 'yuv420p', '-shortest', str(caminho)], check=True)
+    return caminho
+
+
+@pytest.mark.slow
+def test_refinar_troca_acha_o_quadro_exato(tmp_path):
+    video = _video_que_troca(tmp_path / 'troca.mp4', troca=1.5)
+    # the 5 fps detector only knows the change happened in (1.4, 1.6]
+    assert abs(scene_sound.refinar_troca(video, 1.6) - 1.5) <= 1 / 30 + 1e-6
+    refinadas = scene_sound.refinar_trocas(video, [{'t': 1.6, 'movimento': 80.0}])
+    assert abs(refinadas[0]['t'] - 1.5) <= 1 / 30 + 1e-6
+    assert refinadas[0]['movimento'] == 80.0
+
+
+def test_refinar_troca_sem_video_mantem_o_tempo(tmp_path, monkeypatch):
+    def falha(*args, **kwargs):
+        raise RuntimeError('sem ffmpeg')
+        yield  # pragma: no cover
+
+    monkeypatch.setattr(scene_sound, '_frames', falha)
+    assert scene_sound.refinar_troca(tmp_path / 'x.mp4', 2.0) == 2.0
+    assert scene_sound.refinar_trocas(tmp_path / 'x.mp4', []) == []
+
+
+@pytest.mark.slow
+def test_pico_do_whoosh_sintetizado(tmp_path):
+    from video_editor.finishing import sound
+    pico = sound.peak_time(sound.effect_file('whoosh', tmp_path, sounds_dir=tmp_path / 'vazio'))
+    # the synthesized whoosh fades in for 0,30 s, so it peaks around there
+    assert 0.2 <= pico <= 0.4
+
+
+def test_pico_de_arquivo_ilegivel_e_zero(tmp_path):
+    from video_editor.finishing import sound
+    ruim = tmp_path / 'ruim.wav'
+    ruim.write_bytes(b'nada')
+    assert sound.peak_time(ruim) == 0.0

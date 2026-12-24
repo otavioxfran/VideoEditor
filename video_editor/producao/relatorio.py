@@ -76,7 +76,7 @@ def montar(nome, estado):
     linhas.append(f'- Job: `{job}` · revisão `{revisao if revisao is not None else "—"}`')
     if artefatos.get('final'):
         linhas.append(f'- Vídeo final: `{artefatos["final"]}`')
-    linhas.append('- Nada foi publicado: sem YouTube e sem ReelFarm.')
+    linhas.append('- Nada foi publicado: sem YouTube e sem redes sociais.')
     linhas.append('')
 
     linhas += ['## Etapas', '']
@@ -145,7 +145,7 @@ def montar(nome, estado):
         )
     linhas.append(
         '- Aprovar a publicação. Este comando não publica: nada foi enviado ao YouTube '
-        'nem ao ReelFarm.'
+        'nem às redes sociais.'
     )
     return '\n'.join(linhas).rstrip() + '\n'
 

@@ -157,6 +157,9 @@ def _arquivos_da_etapa(ctx, video, estado, nome, job_id):
         caminhos.append(
             ctx.spec.caminho_video(video) or _fonte_do_job(ctx, job_id)
         )
+        if job_id:
+            # Decisão da montagem por roteiro: mudar a decisão refaz a etapa.
+            caminhos.append(Path(ctx.jobs_dir) / str(job_id) / 'editorial/montagem-decisao.json')
     elif nome == 'exportar':
         caminhos.append(
             ctx.spec.caminho_video(video) or _fonte_do_job(ctx, job_id)
@@ -395,6 +398,8 @@ def acao_tropecos(ctx, video, estado):
     if not job_id:
         raise ValueError('job desconhecido; a etapa processar precisa rodar antes')
     jobs = ctx.jobs
+    if jobs.path(job_id, 'editorial/montagem-decisao.json').is_file():
+        return _acao_montagem(ctx, jobs, job_id)
     try:
         with jobs.runtime_lock():
             plano = executar_tropecos(
@@ -412,6 +417,23 @@ def acao_tropecos(ctx, video, estado):
             segundos=resumo.get('segundos'),
         ),
         artefatos=dict(plano=str(jobs.path(job_id, 'editorial/tropecos.json'))),
+    )
+
+
+def _acao_montagem(ctx, jobs, job_id):
+    """Montagem por roteiro (docs/montagem.md): com decisão gravada, ela substitui a limpeza de tropeços."""
+    from video_editor.montagem.__main__ import _planejar
+    from video_editor.montagem.aplicar import aplicar as aplicar_montagem
+
+    with jobs.runtime_lock():
+        cortes = _planejar(jobs, job_id)[3]
+        feito = aplicar_montagem(jobs, job_id, cortes, log=ctx.log)
+    edit = jobs.read(job_id, 'edit.json')
+    return dict(
+        revisao=int(edit['revision']),
+        resultado=dict(montagem=True, cortes=feito.get('cortes'),
+                       segundos=round(float(feito.get('segundos_removidos') or 0), 2)),
+        artefatos=dict(decisao=str(jobs.path(job_id, 'editorial/montagem-decisao.json'))),
     )
 
 
@@ -538,7 +560,7 @@ def acao_auditar(ctx, video, estado):
     try:
         destino = auditar(
             video.nome, out=str(pasta), video=str(final), job=str(job_id),
-            jobs_dir=str(ctx.jobs_dir), log=ctx.log,
+            jobs_dir=str(ctx.jobs_dir), log=ctx.log, fichas=True,
         )
     finally:
         release_model()

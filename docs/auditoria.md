@@ -1,15 +1,15 @@
 # Auditoria do vídeo final (`cli.py auditar`)
 
-Roda a auditoria completa de um vídeo **final** e grava **um relatório em Markdown**. O comando só relata: não corta nada, não mexe em `jobs/` nem nos vídeos e não checa fatos na web. Quem decide o que corrigir é você (ou o Claude) lendo o relatório.
+Roda a auditoria completa de um vídeo **final** e grava **um relatório em Markdown**. O comando só relata: não corta nada, não mexe em `jobs/` nem nos vídeos e não checa fatos na web. Quem decide o que corrigir é você lendo o relatório.
 
 ## Como usar
 
 ```bash
-python cli.py auditar namorada-ia
+python cli.py auditar meu-video
 ```
 
-- `namorada-ia` vira `~/Videos/Editados/v2/namorada-ia-final.mp4` (a pasta muda com a variável `VIDEO_EDITOR_FINAIS`). Também aceita um `job_id`, e nesse caso o vídeo vem de `--video`.
-- O job sai de `private/fase1` (os dicionários `VIDEOS`/`GANCHOS`, lidos sem executar o arquivo). Sem esse mapa, vale o único job cujo export cabe na duração do final. Para forçar um job, use `--job ID`.
+- `meu-video` vira `~/Videos/Editados/v2/meu-video-final.mp4` (a pasta muda com a variável `VIDEO_EDITOR_FINAIS`). Também aceita um `job_id`, e nesse caso o vídeo vem de `--video`.
+- Vale o único job cujo export cabe na duração do final. Para forçar um job, use `--job ID`.
 - O export usado é o mais novo que esteja completo e cuja duração caiba no final. A diferença de duração é o gancho, então todos os tempos do relatório estão no tempo **do final**. Se o `edit.json` já estiver numa revisão mais nova que a do final, o relatório avisa.
 
 Opções:
@@ -18,10 +18,23 @@ Opções:
 |---|---|
 | `--out PASTA` | Onde gravar (padrão: `<pasta do vídeo>/auditoria/`) |
 | `--pular frames visual emendas fala ocr removida` | Pula etapas (para uma passada rápida) |
-| `--tiras` | Grava também a tira com os 6 quadros antes e os 6 depois de cada emenda |
+| `--tiras` | Grava a ficha de **todas** as emendas em `<nome>-emendas/` |
+| `--fichas` | Grava a ficha só das emendas que cortaram fala ou têm alerta (a produção usa esta) |
 | `--video`, `--job` | Informam o vídeo ou o job à mão |
 
 Saída: `<nome>-auditoria.md`, `<nome>-auditoria.json` (a triagem item a item) e mais dois caches que a próxima rodada reaproveita se o vídeo não mudar: `<nome>-fala.json` (a transcrição do final) e `<nome>-ocr*.tsv` (o OCR).
+
+## Fichas das emendas
+
+Cada ficha é um JPEG de 1080 px de largura, feito para revisar no celular:
+
+- 4 quadros antes da emenda (1 s, 0,5 s, 0,2 s e o último) e 4 depois (o primeiro, 0,2 s, 0,5 s e 1 s);
+- a onda do áudio do final, 2 s de cada lado, com a emenda marcada em vermelho;
+- o que se ouve antes, o que o corte tirou (em vermelho) e o que se ouve depois. As palavras vêm da
+  transcrição literal da gravação (`editorial/verbatim.json`) ou, sem ela, do `transcript.json`;
+- os alertas da emenda (palavra cortada, atropelada, buraco, pulo de rosto, trecho curtíssimo) no canto.
+
+A pasta é limpa a cada rodada, então só ficam as fichas do final atual.
 
 ## O que o relatório traz
 

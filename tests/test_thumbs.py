@@ -6,7 +6,7 @@ import pytest
 from PIL import Image, ImageDraw
 
 from video_editor.thumbs import cutout, frames, scoring
-from video_editor.thumbs.draw import draw_object, fit_font
+from video_editor.thumbs.draw import H, W, draw_object, fit_font
 from video_editor.thumbs.spec import Objeto, Spec, SpecError, ThumbError, load_spec
 
 
@@ -249,7 +249,7 @@ def test_tema_drives_background_and_glow_while_cor_keeps_the_text(tmp_path, monk
 
     def fundo(cor, centro, semente=7):
         visto['fundo'] = cor
-        return Image.new('RGBA', (render.W, render.H), (0, 0, 0, 255))
+        return Image.new('RGBA', (W, H), (0, 0, 0, 255))
 
     def texto(_tela, _linhas, _x, _y, _largura, cor, tamanho_max=150):
         visto['texto'] = cor

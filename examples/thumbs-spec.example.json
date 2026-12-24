@@ -1,8 +1,11 @@
 {
   "thumbs": [
     {
-      "imagem": "C:/Dev/video-editor/private/thumbs-2026-12-05/tmp/mesada-00329.png",
-      "linhas": ["TEM", "PEGADINHA"],
+      "imagem": "C:/caminho/quadro-01.png",
+      "linhas": [
+        "TEM",
+        "PEGADINHA"
+      ],
       "layout": "pessoa-direita",
       "cor": "#C6F24E",
       "objeto": {
@@ -15,16 +18,29 @@
       "saida": "mesada-a.jpg"
     },
     {
-      "imagem": "C:/Dev/video-editor/private/thumbs-2026-12-05/tmp/6x1-00049.png",
-      "linhas": ["VAI", "VOLTAR"],
+      "imagem": "C:/caminho/quadro-02.png",
+      "linhas": [
+        "VAI",
+        "VOLTAR"
+      ],
       "layout": "pessoa-esquerda",
       "cor": "#C6F24E",
       "tema": "#EB4034",
       "objeto": {
         "tipo": "calendario",
         "titulo": "SUA SEMANA",
-        "dias": ["S", "T", "Q", "Q", "S", "S", "D"],
-        "livres": [6],
+        "dias": [
+          "S",
+          "T",
+          "Q",
+          "Q",
+          "S",
+          "S",
+          "D"
+        ],
+        "livres": [
+          6
+        ],
         "rodape": "6 dias de trabalho, 1 de folga"
       },
       "saida": "6x1-a.jpg"

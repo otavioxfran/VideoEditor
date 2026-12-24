@@ -62,7 +62,7 @@ muleta entre as duas. A regra vale para a detecção de repetição e para os ti
 
 ## Fonte literal
 
-A transcrição literal vem do CrisperWhisper (VE-T17, pacote `video_editor.verbatim`)
+A transcrição literal vem do CrisperWhisper (pacote `video_editor.verbatim`)
 quando ele está disponível: as palavras de `jobs/<id>/editorial/verbatim.json`, com
 tempos da mídia de origem, incluindo a marca `corte` das palavras interrompidas. Se o
 pacote não existir ou responder `VerbatimIndisponivel`, o plano cai para o Whisper no

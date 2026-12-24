@@ -201,6 +201,10 @@ def test_distant_retake_is_a_suggestion_when_the_sentence_changes():
     found = takes.distant_retakes(t)
     assert found and found[0]['kind'] == 'distant_retake' and found[0]['auto'] is False
     assert set(found[0]['removed_word_ids']) == {w['id'] for w in t['segments'][0]['words']}
+    # suggestions.json is written as JSON: the detail must not carry a set.
+    import json
+    json.dumps(found)
+    assert isinstance(found[0]['detail']['lost'], list)
 
 
 def test_near_verbatim_distant_retake_after_a_pause_is_automatic():

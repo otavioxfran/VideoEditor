@@ -93,7 +93,7 @@ Remove-Item $ffTmp -Recurse -Force
 # 5. The app itself (no tests, no local configuration, no caches).
 $app = Join-Path $Stage 'app'
 New-Item -ItemType Directory -Force $app | Out-Null
-foreach ($item in 'video_editor', 'ui', 'config') {
+foreach ($item in 'video_editor', 'ui', 'config', 'assets') {
     Copy-Item $item (Join-Path $app $item) -Recurse
 }
 Get-ChildItem $app -Recurse -Force -Include '__pycache__', '*.local.json', '*.pyc' | Remove-Item -Recurse -Force

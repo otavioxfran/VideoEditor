@@ -2,14 +2,14 @@
 
 Fecha o vídeo em **um só encode**: coloca o gancho, o flash, o cartão e desfaz o
 espelho de um trecho, monta a trilha final (gancho + voz masterizada + whooshes)
-e grava o vídeo, a legenda e os capítulos. É o antigo `private/fase1/acabamento.py`
-como comando geral, dirigido por um SPEC.
+e grava o vídeo, a legenda e os capítulos. O comando é
+dirigido por um SPEC.
 
 ## Como usar
 
 ```bash
 python cli.py acabar examples/acabamento-spec.example.json
-python cli.py acabar SPEC.json --only namorada-ia --out C:/temp/acabamento
+python cli.py acabar SPEC.json --only meu-video --out C:/temp/acabamento
 ```
 
 | Opção | Para quê |
@@ -28,13 +28,13 @@ Saída por vídeo, em `<out>/`:
 
 ```json
 {
-  "jobs": "C:/Dev/video-editor/jobs",
+  "jobs": "C:/caminho/VideoEditor/jobs",
   "videos": [
     {
-      "nome": "namorada-ia",
-      "job": "79e0e17182fd4f0ba25b7e27581c405d",
+      "nome": "meu-video",
+      "job": "id-do-job",
       "gancho": [[797.15, 802.10]],
-      "cartao": "C:/Dev/video-editor/private/fase1/card.mov",
+      "cartao": "C:/caminho/cartao.mov",
       "desespelhar": [],
       "capitulos": [{"t": 0.0, "titulo": "Introdução"}],
       "whoosh": true
@@ -58,7 +58,9 @@ Saída por vídeo, em `<out>/`:
 - `capitulos`: marcas no tempo **bruto** `{"t": segundos, "titulo": "..."}`.
   São convertidas pelos cortes do `edit.json` e deslocadas pelo gancho.
 - `whoosh`: `true` (padrão) liga o whoosh na troca do gancho para o vídeo e nas
-  trocas de cena; `false` desliga todos.
+  trocas de cena; `false` desliga todos. A troca é achada a 5 qps e depois refinada para o
+  quadro exato (30 qps em volta dela); o whoosh começa antes do corte o tanto que o próprio
+  arquivo leva até o pico (o sintetizado: ~0,31 s), para o "fuuush" cair em cima do corte.
 - `cor`: campo antigo, aceito e ignorado (a cor agora é ajustada à mão no CapCut).
 
 Todos os tempos do SPEC são **brutos**; o comando converte pela timeline do

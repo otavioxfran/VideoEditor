@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 
 from video_editor.auditoria import emendas as em
-from video_editor.auditoria import fala, frames, relatorio, tela, triagem
+from video_editor.auditoria import fala, fichas as fichas_mod, frames, relatorio, tela, triagem
 from video_editor.auditoria.resolver import info_video, resolver
 from video_editor import verbatim
 from video_editor.observabilidade import etapa
@@ -89,7 +89,40 @@ def _contexto_triagem(r, info, d, ws, voz, falados, t_emendas):
                 falados=falados, planos=planos, rostos=rostos, escala_punch_in=escala)
 
 
-def auditar(alvo, out=None, video=None, job=None, pular=(), tiras=False, log=print, jobs_dir=None, finais=None):
+def _alertas_por_emenda(d, keeps, off):
+    """Short labels per join index, from the join and visual checks."""
+    tempos = [k['output_start'] + off for k in keeps]
+    saida = {}
+
+    def marcar(t, rotulo):
+        i = min(range(1, len(tempos)), key=lambda j: abs(tempos[j] - t), default=None)
+        if i is not None and abs(tempos[i] - t) <= 0.5 and rotulo not in saida.setdefault(i, []):
+            saida[i].append(rotulo)
+
+    for e in d.get('emendas') or []:
+        for p in e['problemas']:
+            marcar(e['t'], p)
+    for a in d.get('alarmes_visuais') or []:
+        if a['tipo'] in ('pulo de rosto', 'trecho curtíssimo'):
+            marcar(a['t'], a['tipo'])
+    return saida
+
+
+def _fichas(r, tl, off, info, d, out, todas, log):
+    palavras = fichas_mod.palavras_fonte(r['job_dir'], r['transcript'])
+    keeps = tl['keeps']
+    alertas = _alertas_por_emenda(d, keeps, off)
+    so = None if todas else set(fichas_mod.emendas_com_fala(keeps, palavras)) | set(alertas)
+    pasta = out / f"{r['nome']}-emendas"
+    log(f"  fichas: {len(keeps) - 1 if so is None else len(so)} emendas -> {pasta}")
+    caminhos = fichas_mod.gerar(r['video'], tl, off, info['fps'], palavras, pasta,
+                                em.audio_mono(r['video']), em.SR, so=so, alertas=alertas)
+    return dict(pasta=str(pasta), total=len(caminhos), todas=bool(todas))
+
+
+def auditar(alvo, out=None, video=None, job=None, pular=(), tiras=False, log=print, jobs_dir=None, finais=None,
+            fichas=False):
+    """`tiras`: a card for every join; `fichas`: cards only for joins that removed speech."""
     inicio = time.time()
     r = resolver(alvo, jobs_dir=jobs_dir, finais=finais, video=video, job=job)
     out = Path(out) if out else r['video'].parent / 'auditoria'
@@ -115,8 +148,7 @@ def auditar(alvo, out=None, video=None, job=None, pular=(), tiras=False, log=pri
     if 'visual' not in pular:
         log(f'  emendas visuais: {len(t_emendas)} emendas...')
         with etapa('emendas visuais', **metricas):
-            visuais += frames.emendas_visuais(r['video'], tl, off, info['fps'],
-                                              out / f"{r['nome']}-emendas" if tiras else None)
+            visuais += frames.emendas_visuais(r['video'], tl, off, info['fps'])
     d['alarmes_visuais'] = sorted(visuais, key=lambda a: a['t'])
 
     if 'emendas' in pular:
@@ -188,6 +220,10 @@ def auditar(alvo, out=None, video=None, job=None, pular=(), tiras=False, log=pri
             d['fala_removida'] = em.fala_removida(em.palavras_transcript(r['transcript']), tl, off)
     else:
         d['pulado']['removida'] = 'job sem transcript.json'
+
+    if tiras or fichas:
+        with etapa('fichas das emendas', **metricas):
+            d['fichas'] = _fichas(r, tl, off, info, d, out, todas=tiras, log=log)
 
     d['gerado_em'] = datetime.now().strftime('%Y-%m-%d %H:%M')
     d['segundos'] = time.time() - inicio

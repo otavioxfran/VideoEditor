@@ -18,7 +18,7 @@ uv pip install --python .venv-crisper/Scripts/python.exe torch --index-url https
 uv pip install --python .venv-crisper/Scripts/python.exe "crisperwhisper[transformers]>=2.1.0"
 ```
 
-O caminho padrão procurado é `C:\Dev\video-editor\.venv-crisper\Scripts\python.exe`
+O caminho padrão procurado é `.venv-crisper\Scripts\python.exe`, dentro da pasta do projeto
 (primeiro no worktree, depois no projeto principal). Para apontar outro lugar, defina
 `CRISPER_PYTHON` com o caminho do `python.exe`. O `.venv-crisper/` fica no `.gitignore`.
 

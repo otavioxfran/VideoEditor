@@ -10,6 +10,7 @@ componentes de terceiros, cada um sob a sua própria licença.
 | YuNet face detector (`face_detection_yunet_2023mar.onnx`), OpenCV Zoo, © 2020 Shiqi Yu | `config/models/` | MIT |
 | Instrument Sans, © 2022 The Instrument Sans Project Authors | `ui/minimal/fonts/` | SIL Open Font License 1.1 (`LICENSE-1.txt`) |
 | IBM Plex Mono, © 2017 IBM Corp. | `ui/minimal/fonts/` | SIL Open Font License 1.1 (`LICENSE-2.txt`) |
+| Anton (© 2020 The Anton Project Authors), Archivo Black (© 2017 The Archivo Black Project Authors), Dela Gothic One (© 2020 The Dela Gothic Project Authors) e Lilita One (© 2011 Juan Montoreano) | `assets/fontes/` | SIL Open Font License 1.1 (um `*-OFL.txt` por fonte) |
 | Phosphor Icons, © 2023 Phosphor Icons | `ui/minimal/icons.svg` | MIT (`icons-LICENSE.txt`) |
 
 ## Incluídos no instalador para Windows

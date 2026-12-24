@@ -7,7 +7,7 @@ pelo menos 0,6 s em cena câmera coincide com uma frase que não termina com pon
 fim ao fim do gesto e nunca encosta na primeira palavra da frase seguinte.
 
 Nada é cortado nem aplicado: o arquivo `jobs/<id>/editorial/gestos.json` alimenta a
-prévia única (VE-T26). A junção é uma função pura sobre dicionários
+prévia única. A junção é uma função pura sobre dicionários
 (`juntar`), testável sem mídia.
 """
 from video_editor import storage

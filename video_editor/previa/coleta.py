@@ -307,7 +307,6 @@ def coletar(spec, video, *, out=None, jobs_dir=None, estado=None):
     `out` é a pasta da produção (onde ficam o final e `auditoria/`).
     `jobs_dir` é a pasta de jobs; quando omitida usa a do SPEC.
     """
-    from video_editor import settings
 
     out = Path(out) if out is not None else spec.caminho_out()
     jobs_dir = Path(jobs_dir) if jobs_dir is not None else spec.jobs_dir()

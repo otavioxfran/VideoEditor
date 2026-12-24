@@ -56,6 +56,29 @@ def _user_file(folder, stem):
     return None
 
 
+def peak_time(path, window=0.02):
+    """Seconds from the start of an effect to its loudest moment (20 ms RMS windows).
+
+    A whoosh should peak on the cut, not start on it: this is how early it has to begin.
+    """
+    import numpy as np
+
+    result = subprocess.run(
+        [media.binary('ffmpeg'), '-nostdin', '-v', 'error', '-i', str(path), '-vn', '-ac', '1',
+         '-ar', '16000', '-f', 'f32le', '-'],
+        capture_output=True,
+    )
+    samples = np.frombuffer(result.stdout, np.float32) if not result.returncode else np.zeros(0)
+    n = int(16000 * window)
+    if samples.size < n:
+        return 0.0
+    frames = samples[: samples.size // n * n].reshape(-1, n)
+    rms = np.sqrt((frames.astype(np.float64) ** 2).mean(axis=1))
+    if not rms.max() > 0:
+        return 0.0
+    return round((int(rms.argmax()) + 0.5) * window, 3)
+
+
 def effect_file(kind, work_dir, sounds_dir=None):
     """The user's own file for this effect, or a synthesized one cached in work_dir."""
     if kind not in KINDS:

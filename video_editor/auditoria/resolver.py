@@ -37,7 +37,7 @@ def info_video(video):
 
 
 def mapa_privado(repo=REPO):
-    """name -> job_id from the private finishing scripts (private/fase1), parsed, never imported."""
+    """name -> job_id from an optional local map (`private/`, never published), parsed, never imported."""
     mapa = {}
     for arquivo, var in (('fase1.py', 'VIDEOS'), ('gancho.py', 'GANCHOS')):
         path = repo / 'private' / 'fase1' / arquivo

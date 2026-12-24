@@ -109,6 +109,20 @@ def main():
     reels.add_argument('spec', help='Caminho do SPEC.json com gravações e reels')
     reels.add_argument('--only', nargs='+', metavar='ID', help='Renderiza somente estes reels')
     reels.add_argument('--out', help='Pasta de saída (padrão: ~/Videos/Editados/Reels)')
+    reels_contexto = sub.add_parser(
+        'reels-contexto',
+        help='Busca mídia com licença livre no Wikimedia Commons a partir de um plano JSON',
+    )
+    reels_contexto.add_argument('plano', help='Caminho do plano.json')
+    reels_contexto.add_argument('--out', required=True, help='Pasta de saída')
+    reels_sugerir = sub.add_parser(
+        'reels-sugerir',
+        help='Sugere destaques, figurinhas e cortes para um reel R/S/T a partir da transcrição',
+    )
+    reels_sugerir.add_argument('spec', help='Caminho do SPEC.json')
+    reels_sugerir.add_argument('--only', required=True, metavar='ID', help='ID do reel')
+    reels_sugerir.add_argument('--chaves', metavar='chaves.json',
+                               help='JSON {chave: mídia} para sugerir figurinhas')
     thumbs = sub.add_parser('thumbs', help='Thumbnails 1280x720: frames pontuados ou render de um SPEC')
     thumbs_sub = thumbs.add_subparsers(dest='thumbs_command', required=True)
     thumbs_frames = thumbs_sub.add_parser('frames', help='Extrai, pontua e grava os melhores quadros')
@@ -132,7 +146,9 @@ def main():
                          choices=['frames', 'visual', 'emendas', 'fala', 'ocr', 'removida'],
                          help='Etapas a pular: frames visual emendas fala ocr removida')
     auditar.add_argument('--tiras', action='store_true',
-                         help='Grava também a tira de 12 quadros de cada emenda na pasta do relatório')
+                         help='Grava a ficha (quadros, onda e palavras) de TODAS as emendas')
+    auditar.add_argument('--fichas', action='store_true',
+                         help='Grava a ficha só das emendas que cortaram fala ou têm alerta')
     verbatim_parser = sub.add_parser(
         'verbatim',
         help='Transcrição literal (CrisperWhisper) da mídia de origem de um job',
@@ -359,7 +375,8 @@ def main():
         from video_editor.auditoria.run import auditar as rodar_auditoria
         try:
             rodar_auditoria(args.alvo, out=args.out, video=args.video, job=args.job,
-                            pular=set(args.pular), tiras=args.tiras)
+                            pular=set(args.pular), tiras=args.tiras,
+                            fichas=args.fichas)
         except AuditoriaErro as erro:
             parser.error(str(erro))
         return
@@ -381,6 +398,12 @@ def main():
     if args.command == 'reels':
         from video_editor.reels.cli import run as run_reels
         raise SystemExit(run_reels(args.spec, only=args.only, out=args.out))
+    if args.command == 'reels-contexto':
+        from video_editor.reels.contexto import run as run_contexto
+        raise SystemExit(run_contexto(args.plano, args.out))
+    if args.command == 'reels-sugerir':
+        from video_editor.reels.destaques import run as run_sugerir
+        raise SystemExit(run_sugerir(args.spec, only=args.only, chaves_path=args.chaves))
     if args.command == 'thumbs':
         from video_editor.thumbs.cli import run_frames, run_render
         if args.thumbs_command == 'frames':

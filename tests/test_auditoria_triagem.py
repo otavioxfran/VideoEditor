@@ -2,7 +2,6 @@
 import json
 
 import numpy as np
-import pytest
 
 from video_editor.auditoria import relatorio, triagem
 from video_editor.publicacao import core as publicacao_core

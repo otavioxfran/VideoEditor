@@ -6,10 +6,10 @@ As métricas são locais, ficam dentro do próprio job e nunca são enviadas par
 ## Uso
 
 ```powershell
-C:\Dev\video-editor\.venv\Scripts\python.exe cli.py desempenho
-C:\Dev\video-editor\.venv\Scripts\python.exe cli.py desempenho <JOB_ID>
-C:\Dev\video-editor\.venv\Scripts\python.exe cli.py desempenho --ultimos 5
-C:\Dev\video-editor\.venv\Scripts\python.exe cli.py desempenho --json
+python cli.py desempenho
+python cli.py desempenho <JOB_ID>
+python cli.py desempenho --ultimos 5
+python cli.py desempenho --json
 ```
 
 A tabela mostra, para o último run de cada job:

@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageOps
 from . import frames
 from .cutout import person_cutout
 from .draw import (
-    W, H, background, draw_object, draw_text, hex_to_rgb, load_font, paste_person,
+    background, draw_object, draw_text, hex_to_rgb, load_font, paste_person,
     sem_recorte,
 )
 from .spec import DEFAULT_OUT, QuadroVideo, ThumbError

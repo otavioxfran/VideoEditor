@@ -21,7 +21,7 @@ para cada vídeo, os arquivos que o `produzir` deixou em `<out>`:
 | `<nome>-capitulos.txt` | capítulos anexados ao fim da descrição |
 | `<nome>-producao.json` | duração final e alertas da auditoria |
 | `<nome>-thumbs/` | onde escolher a thumb |
-| `<nome>-publicacao.json` | metadados escritos por você (ou pelo Claude) |
+| `<nome>-publicacao.json` | metadados escritos por você |
 
 ## Metadados (`<nome>-publicacao.json`)
 
@@ -43,7 +43,7 @@ Preencha e rode de novo. Exemplo completo em
   "conteudo_alterado_ou_sintetico": true,
   "reels": [
     {
-      "arquivo": "C:/Users/User/Videos/Editados/Reels/meu-video-reel-01.mp4",
+      "arquivo": "C:/caminho/Videos/Editados/Reels/meu-video-reel-01.mp4",
       "titulo": "O trecho principal",
       "descricao": "Descrição do Short."
     }

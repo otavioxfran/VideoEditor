@@ -7,18 +7,18 @@ era feito à mão:
 process --automatic → tropecos --aplicar → export → acabar → auditar → thumbs frames
 ```
 
-Nada é publicado: sem YouTube, sem ReelFarm e sem rede. Imagens, cards e textos são feitos
+Nada é publicado: sem YouTube, sem redes sociais e sem rede. Imagens, cards e textos são feitos
 à mão no CapCut (a etapa `imagens` saiu em dez/2026).
 
 ## Uso
 
 ```powershell
 python cli.py produzir SPEC.json
-python cli.py produzir SPEC.json --only namorada-ia
+python cli.py produzir SPEC.json --only meu-video
 python cli.py produzir SPEC.json --out C:\saida --ate exportar
 python cli.py produzir SPEC.json --refazer exportar acabar
 python cli.py produzir SPEC.json --sem-tropecos
-python cli.py produzir SPEC.json --jobs-dir C:\Dev\video-editor\jobs
+python cli.py produzir SPEC.json --jobs-dir C:\caminho\VideoEditor\jobs
 ```
 
 - `--only NOME ...` produz só esses vídeos do SPEC.
@@ -33,12 +33,12 @@ python cli.py produzir SPEC.json --jobs-dir C:\Dev\video-editor\jobs
 
 ```json
 {
-  "jobs": "C:/Dev/video-editor/jobs",
-  "out": "C:/Users/User/Videos/Editados/v2",
-  "cartao": "C:/Dev/video-editor/private/fase1/card.mov",
+  "jobs": "C:/caminho/VideoEditor/jobs",
+  "out": "C:/caminho/Videos/Editados/v2",
+  "cartao": "C:/caminho/cartao.mov",
   "videos": [
     {
-      "nome": "namorada-ia",
+      "nome": "meu-video",
       "video": "C:/Gravacoes/bruto.mp4",
       "job": null,
       "camera": null,

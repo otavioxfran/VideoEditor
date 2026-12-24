@@ -5,10 +5,17 @@ Ele lê seus vídeos originais sem alterá-los e grava tudo o que gera na pasta 
 
 ## O que sai do seu computador
 
-Nada, por padrão. A única exceção é a **assistência editorial** (Gemini, plano gratuito):
-quando você a ativa e marca a autorização, o texto da transcrição (e o seu `PERSONA.md`,
-se existir) é enviado ao Google. Áudio e vídeo nunca são enviados. A chave de API fica em
-`config/editorial_provider.local.json`, que não vai para o Git.
+Nada, por padrão. Áudio e vídeo nunca são enviados. Só usam a rede os recursos opcionais que
+você mesmo liga ou chama:
+
+- **Assistência editorial:** o texto da transcrição (e o seu `PERSONA.md`, se existir) vai para
+  o serviço que você configurou, OpenCode ou Google Gemini.
+- **`reels-contexto` e `"busca"` nos reels:** só os termos da busca vão para Pexels, Wikimedia
+  Commons ou Serper.
+- **`analytics`:** consultas somente leitura ao YouTube sobre o seu próprio canal.
+- **Modelos de transcrição:** baixados do Hugging Face no primeiro uso.
+
+As chaves e os tokens ficam em `.env`, `tokens/` e `config/*.local.json`, que não vão para o Git.
 
 ## Como relatar uma vulnerabilidade
 

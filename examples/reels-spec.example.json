@@ -1,26 +1,46 @@
 {
-  "jobs": "C:/Dev/video-editor/jobs",
-  "assinatura": "@otavioxfran",
+  "jobs": "C:/caminho/VideoEditor/jobs",
+  "assinatura": "@seucanal",
   "gravacoes": {
-    "6x1": {
-      "job": "59efc188146a49a4a7cadd3aac6f1b63",
-      "camera": "C:/Users/User/Videos/Gravacoes/Camera/2026-12-05 21-38-24 camera.mp4",
+    "gravacao-1": {
+      "job": "id-do-job",
+      "camera": "C:/caminho/camera.mp4",
       "offset": 0.18
     }
   },
   "reels": [
     {
       "id": "R01",
-      "gravacao": "6x1",
-      "janelas": [[341.6, 382.6]],
-      "gancho": ["A 6x1 VAI VOLTAR", "e tá escrito na própria lei"],
+      "gravacao": "gravacao-1",
+      "janelas": [
+        [
+          341.6,
+          382.6
+        ]
+      ],
+      "gancho": [
+        "A 6x1 VAI VOLTAR",
+        "e tá escrito na própria lei"
+      ],
       "molde": "A"
     },
     {
       "id": "R02",
-      "gravacao": "6x1",
-      "janelas": [[412.4, 466.8], [478.9, 496.2]],
-      "gancho": ["EMPRESAS ESTÃO USANDO", "A IA DE DESCULPA PRA DEMITIR"],
+      "gravacao": "gravacao-1",
+      "janelas": [
+        [
+          412.4,
+          466.8
+        ],
+        [
+          478.9,
+          496.2
+        ]
+      ],
+      "gancho": [
+        "EMPRESAS ESTÃO USANDO",
+        "A IA DE DESCULPA PRA DEMITIR"
+      ],
       "molde": "B"
     }
   ]

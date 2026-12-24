@@ -1,7 +1,7 @@
 """Transcrição literal com o CrisperWhisper, num venv separado.
 
 O venv principal não tem torch e não importa `crisperwhisper`: o trabalho pesado roda num
-subprocesso (`worker.py`) apontado para `C:\\Dev\\video-editor\\.venv-crisper`. Quando o
+subprocesso (`worker.py`) apontado para `.venv-crisper`. Quando o
 ambiente não existe, quem chama decide cair para o Whisper (`VerbatimIndisponivel`).
 """
 import contextlib

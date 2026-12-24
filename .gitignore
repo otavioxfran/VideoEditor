@@ -75,3 +75,8 @@ __pycache__/
 # YouTube OAuth (analytics): client and token are the user's, never committed.
 tokens/
 config/youtube_oauth.local.json
+# Local work notes and agent files.
+tasks/
+.ai-memory.toml
+# Serper (image search) key for the reels
+config/serper.local.json

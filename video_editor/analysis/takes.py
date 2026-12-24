@@ -538,7 +538,7 @@ def distant_retakes(transcript):
                     start=round(start, 3), end=round(end, 3), auto=auto,
                     removed_word_ids=[w['id'] for w in first['words']],
                     replacement_segment_ids=[second['id']], evidence=[first['id'], second['id']],
-                    detail=dict(overlap=round(overlap, 2), lost=lost,
+                    detail=dict(overlap=round(overlap, 2), lost=sorted(lost),
                                 distance=round(second['start'] - first['end'], 1)),
                     reason=('Retake distante: a mesma frase foi dita de novo e a última versão fica.'
                             if auto else

@@ -1,4 +1,4 @@
-# Prévia única (VE-T26)
+# Prévia única
 
 A produção já faz quase tudo sozinha. O que sobra para o criador é um punhado de
 decisões espalhadas em arquivos diferentes: tropeços aceitos, sugestões
@@ -46,7 +46,7 @@ página mostra o diagnóstico (por exemplo `gestos: ausente`).
 |---|---|---|
 | Tropeços | `jobs/<id>/editorial/tropecos.json` | só os aceitos pela verificação; se o trecho já saiu do vídeo, vira "aplicado — desfazer?" |
 | Sugestões | `jobs/<id>/editorial/sugestoes.json` | "sugerido — aplicar?" |
-| Gestos | `jobs/<id>/editorial/gestos.json` | opcional (VE-T25); "sugerido — aplicar?" |
+| Gestos | `jobs/<id>/editorial/gestos.json` | opcional; "sugerido — aplicar?" |
 | Auditoria | `<out>/auditoria/<nome>-auditoria.json` | só `confirmado` e `incerto`; "conferir à mão" |
 
 Sugestões e gestos cujo trecho já está fora dos keeps atuais (o criador já
@@ -110,5 +110,5 @@ marcados é opcional.
 
 ## Limitações
 
-- A auditoria só oferece itens com JSON da VE-T20. Produções antigas, que só têm
+- A auditoria só oferece itens com o JSON de triagem. Produções antigas, que só têm
   o `.md`, aparecem como `auditoria: ausente` e não inventam alertas.

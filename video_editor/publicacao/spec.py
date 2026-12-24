@@ -1,6 +1,6 @@
 """Metadados de publicação (`<out>/<nome>-publicacao.json`).
 
-O arquivo é escrito por uma pessoa (ou pelo Claude) depois do `produzir`. O
+O arquivo é escrito por uma pessoa depois do `produzir`. O
 comando `publicacao` lê esse arquivo, cria um modelo vazio quando ele não
 existe e aplica as regras do YouTube sobre os campos.
 """

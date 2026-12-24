@@ -3,6 +3,7 @@ import json
 import math
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -23,6 +24,9 @@ RAMP_TOLERANCE = 0.4
 MERGE_GAP = 1.5
 WHOOSH_LEAD = 0.15
 MIN_WHOOSH_INTERVAL = 4.0
+REFINE_FPS = 30.0
+REFINE_BEFORE = 1.0 / SAMPLE_FPS + 0.05  # the 5 fps sample only says the change is in the last 0,2 s
+REFINE_AFTER = 0.05
 DEFAULT_VOLUME = 0.25
 
 
@@ -54,11 +58,16 @@ def _normalizar_diferencas(diferencas, fps):
     return pares
 
 
-def _frames(video, fps=SAMPLE_FPS):
+def _frames(video, fps=SAMPLE_FPS, inicio=0.0, duracao=None):
     """Lê quadros em escala de cinza (WIDTHxHEIGHT) via stdout do ffmpeg e gera (t, diff)."""
     caminho = Path(video)
     if not caminho.is_file():
         raise FileNotFoundError(f'Vídeo não encontrado: {caminho}')
+    trecho = []
+    if inicio > 0:
+        trecho += ['-ss', f'{inicio:.3f}']
+    if duracao is not None:
+        trecho += ['-t', f'{duracao:.3f}']
     comando = [
         media.binary('ffmpeg'),
         '-nostdin',
@@ -68,6 +77,7 @@ def _frames(video, fps=SAMPLE_FPS):
         # video was the slowest part of placing the whooshes.
         '-hwaccel',
         'auto',
+        *trecho,
         '-i',
         str(caminho),
         '-vf',
@@ -95,7 +105,7 @@ def _frames(video, fps=SAMPLE_FPS):
                 .astype(np.float32)
             )
             diff = 0.0 if anterior is None else float(np.mean(np.abs(quadro - anterior)))
-            yield indice / float(fps), diff
+            yield inicio + indice / float(fps), diff
             anterior = quadro
             indice += 1
     except BaseException:
@@ -209,6 +219,28 @@ def limitar_trocas(trocas, intervalo_minimo=MIN_WHOOSH_INTERVAL):
             continue
         escolhidas.append(item)
     return sorted(escolhidas, key=lambda item: item['t'])
+
+
+def refinar_troca(video, t, fps=REFINE_FPS):
+    """Exact time of a change found at 5 fps: the frame right after the biggest jump nearby."""
+    inicio = max(0.0, t - REFINE_BEFORE)
+    try:
+        pares = list(_frames(video, fps=fps, inicio=inicio, duracao=t + REFINE_AFTER - inicio))
+    except (OSError, RuntimeError):
+        return t
+    if len(pares) < 2:
+        return t
+    melhor_t, melhor_diff = max(pares[1:], key=lambda par: par[1])
+    return round(melhor_t, 3) if melhor_diff > 0 else t
+
+
+def refinar_trocas(video, trocas, fps=REFINE_FPS):
+    """`refinar_troca` for every change, in parallel (each one decodes ~0,3 s of video)."""
+    if not trocas:
+        return []
+    with ThreadPoolExecutor(4) as executor:
+        tempos = list(executor.map(lambda item: refinar_troca(video, item['t'], fps), trocas))
+    return [dict(item, t=novo) for item, novo in zip(trocas, tempos)]
 
 
 def selecionar_whooshes(

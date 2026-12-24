@@ -59,6 +59,10 @@ def montar(d):
           f"- Gancho na frente do export: {r['offset']:.2f} s (todos os tempos abaixo são do FINAL)",
           f"- Transcrição da fala: {d.get('transcritor') or 'não rodou'}",
           f"- Gerado em {d['gerado_em']} em {d['segundos']:.0f} s"]
+    if d.get('fichas'):
+        f = d['fichas']
+        qual = 'todas as emendas' if f['todas'] else 'emendas que cortaram fala ou têm alerta'
+        L.append(f"- Fichas das emendas ({qual}): {f['total']} em `{f['pasta']}`")
     for a in r['avisos']:
         L.append(f'- **Aviso:** {a}')
     L += ['', 'Só relatório: nada foi cortado nem corrigido. Checagem de fatos na web e risco jurídico/plataforma '

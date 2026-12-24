@@ -29,7 +29,7 @@ amostra guarda a caixa do rosto, a confiança e os cinco pontos (olhos, nariz, b
 | rosto sumiu | some a caixa com o criador em quadro antes (e normalmente depois) |
 | confiança baixa | a caixa continua, mas a confiança cai em relação à mediana do próprio vídeo (piso 0,6, teto 0,8) |
 | rosto encoberto | a caixa continua, mas os cinco pontos somem, saem da caixa ou colapsam (mão na frente) |
-| cabeça virada | yaw pelos cinco pontos (`(nariz − meio dos olhos) / distância dos olhos`), como em `private/leitura/pose.py`, reimplementado aqui |
+| cabeça virada | yaw pelos cinco pontos (`(nariz − meio dos olhos) / distância dos olhos`) |
 | movimento brusco | salto do centro da caixa entre duas amostras consecutivas |
 | saiu do quadro | centro da caixa na margem do quadro |
 
@@ -130,7 +130,7 @@ são gravados nessa cópia (nunca na pasta original dos jobs).
 `julgar(quadros, pergunta)` devolve `{"ok": bool, "motivo"}`. O backend padrão é `nenhum`:
 nunca depende de modelo. O backend `smolvlm` roda o
 `HuggingFaceTB/SmolVLM2-500M-Video-Instruct` num subprocesso do venv do CrisperWhisper
-(`C:\Dev\video-editor\.venv-crisper\Scripts\python.exe`) **somente** se o modelo já estiver
+(`.venv-crisper\Scripts\python.exe`, na pasta do projeto) **somente** se o modelo já estiver
 no cache local do Hugging Face; senão volta para `nenhum`, sem baixar nada. O subprocesso
 usa a mesma trava global de um modelo pesado por vez de `video_editor/verbatim/__init__.py`.
 Hoje o juiz não decide nenhum corte: é uma segunda opinião para quem quiser experimentar.

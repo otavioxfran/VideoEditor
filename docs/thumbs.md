@@ -26,7 +26,7 @@ com os escolhidos) e `notas.json` (todas as amostras com nota, mais a lista fina
 
 ```bat
 python cli.py thumbs render examples\thumbs-spec.example.json
-python cli.py thumbs render meu-spec.json --out C:\Users\User\Videos\Editados\Thumbs
+python cli.py thumbs render meu-spec.json --out C:\caminho\Videos\Editados\Thumbs
 ```
 
 Saída padrão: `%USERPROFILE%\Videos\Editados\Thumbs`. Cada item vira o arquivo de
