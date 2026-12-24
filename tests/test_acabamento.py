@@ -563,7 +563,7 @@ def test_acabamento_ilha_desespelho_no_fim_com_bframes(tmp_path):
         ffprobe, '-v', 'error', '-select_streams', 'v',
         '-show_entries', 'frame=pts_time', '-of', 'csv=p=0', str(final),
     ], capture_output=True, text=True, check=True).stdout.strip().splitlines()
-    pts = [float(item) for item in pts_linhas]
+    pts = [float(item.rstrip(',')) for item in pts_linhas]
     assert len(pts) == duracao * fps
     assert pts[0] == pytest.approx(0.0, abs=1e-4)
     for anterior, proximo in zip(pts, pts[1:]):

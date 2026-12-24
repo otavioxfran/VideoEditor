@@ -933,7 +933,10 @@ def executar_video(spec, video, destino):
                 cabeca, codigo, config, ate_o_fim=ate_o_fim,
             )
             t2 = time.monotonic()
-            mux_final(final, cabeca, src, corte, trilha, info)
+            # '-shortest' drops the last frames in FFmpeg 8.0: cap by the known duration,
+            # with half a frame of slack so rounding never costs the last one
+            total = duracao_gancho + duracao_video + 0.5 / float(info['fps'])
+            mux_final(final, cabeca, src, corte, trilha, info, duracao=total)
             t3 = time.monotonic()
 
     escrever_legenda(src, destino_pasta, nome, duracao_gancho)

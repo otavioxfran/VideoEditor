@@ -69,12 +69,14 @@ def _encode_args(codec):
 
 
 def _render_command(ffmpeg, seek, length, camera, hook, filtro, destino, codec, musica=None,
-                    midia=None, abertura=None):
+                    midia=None, abertura=None, duracao=None):
     trilha = ['-stream_loop', '-1', '-i', str(musica)] if musica else []
     trilha += ['-stream_loop', '-1', '-i', str(midia)] if midia else []
     if abertura:
         inicio, comprimento = abertura
         trilha += ['-ss', f'{inicio:.3f}', '-t', f'{comprimento:.3f}', '-i', str(camera)]
+    # FFmpeg 8.0 pads the selected audio up to the length of the input: cap the output
+    limite = ['-t', f'{duracao:.3f}'] if duracao else []
     return [
         ffmpeg, '-nostdin', '-v', 'error', '-y',
         '-ss', f'{seek:.3f}', '-t', f'{length:.3f}',
@@ -82,21 +84,21 @@ def _render_command(ffmpeg, seek, length, camera, hook, filtro, destino, codec, 
         '-filter_complex', filtro,
         '-map', '[v]', '-map', '[aud]', '-r', '30',
         *_encode_args(codec),
-        '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart',
+        '-c:a', 'aac', '-b:a', '192k', *limite, '-movflags', '+faststart',
         str(destino),
     ]
 
 
 def _render_ffmpeg(ffmpeg, seek, length, camera, hook, filtro, destino, musica=None,
-                   midia=None, abertura=None):
+                   midia=None, abertura=None, duracao=None):
     codec = encoding.pick_encoder()
     comando = _render_command(ffmpeg, seek, length, camera, hook, filtro, destino, codec,
-                              musica, midia, abertura)
+                              musica, midia, abertura, duracao)
     resultado = _run(comando)
     if resultado.returncode and codec != 'libx264':
         # A listed NVENC can still fail on a machine without the driver: fall back to x264.
         comando = _render_command(ffmpeg, seek, length, camera, hook, filtro, destino,
-                                  'libx264', musica, midia, abertura)
+                                  'libx264', musica, midia, abertura, duracao)
         resultado = _run(comando)
     if resultado.returncode:
         raise ReelError(
@@ -210,7 +212,8 @@ def render_reel(spec, reel, out_dir, camera_info=None):
         bruto = temp / f'{reel.id}-bruto.mp4' if reel.pergunta else destino
         with etapa('render', reel=reel.id, molde=reel.molde, **metricas):
             _render_ffmpeg(media.binary('ffmpeg'), seek, comprimento, camera, hook, filtro,
-                           bruto, musica=musica, midia=clipe, abertura=abertura)
+                           bruto, musica=musica, midia=clipe, abertura=abertura,
+                           duracao=duracao)
         if reel.pergunta:
             card = write_pergunta(reel.pergunta, temp / f'{reel.id}-pergunta.png',
                                   invertido=reel.rosto == 'baixo')

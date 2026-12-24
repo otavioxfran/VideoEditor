@@ -99,6 +99,8 @@ def test_spec_tema_so_vale_para_r_s_t(tmp_path):
 # --------------------------------------------------------------------------- sem tema = igual ao antigo
 
 
+@pytest.mark.skipif(not cenas.tem_fontes_windows(),
+                    reason='os hashes valem só com as fontes do Windows')
 def test_sem_tema_assets_e_quadros_identicos_ao_caminho_antigo(tmp_path):
     # hashes capturados antes da implementação dos temas (caminho sem `tema`)
     assert _h_asset(cenas._asset_destaque('T', '27,91%', 'NO TEU LOMBO', 'vermelho')).startswith(

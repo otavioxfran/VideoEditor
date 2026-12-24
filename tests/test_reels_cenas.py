@@ -333,8 +333,9 @@ def test_comparacao_rotulos_e_selos_dentro_das_telas():
         # o selo tem canto arredondado (raio 12): o primeiro pixel da caixa é transparente
         assert seals[indice][1][0, 0] == 0.0
     # o selo fica no canto superior direito da tela
-    assert seals[0][0].shape[0] == 90 and seals[0][0].shape[1] == 407
-    assert seals[1][0].shape[0] == 90 and seals[1][0].shape[1] == 227
+    if cenas.tem_fontes_windows():  # medidas exatas da Bahnschrift
+        assert seals[0][0].shape[0] == 90 and seals[0][0].shape[1] == 407
+        assert seals[1][0].shape[0] == 90 and seals[1][0].shape[1] == 227
 
 
 def test_posicao_da_figurinha_t():

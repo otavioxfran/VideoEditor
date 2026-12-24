@@ -32,7 +32,7 @@ deste repositório:
 | FFmpeg (instalação pelo código-fonte ou Docker) | instalado pela pessoa usuária (ou pelo sistema) | LGPL 2.1+ / GPL 2+, conforme a build |
 | Modelos Whisper (`large-v3-turbo` e outros) | baixados do Hugging Face no primeiro uso | MIT (OpenAI Whisper) |
 | faster-whisper, CTranslate2 | `pip` | MIT |
-| FastAPI, Uvicorn, Pydantic, NumPy | `pip` | MIT / BSD |
+| FastAPI, Uvicorn, Pydantic, NumPy, SciPy | `pip` | MIT / BSD |
 | OpenCV (`opencv-python-headless`) | `pip` | Apache 2.0 |
 | google-genai (opcional, assistência editorial) | `pip` | Apache 2.0 |
 | RapidOCR (`rapidocr_onnxruntime`, opcional, glossário por OCR) e modelos PP-OCRv4 derivados do PaddleOCR | `pip` e modelos empacotados no pacote | Apache 2.0 (código e modelos; modelos convertidos do PaddleOCR, copyright Baidu/PaddleOCR) |

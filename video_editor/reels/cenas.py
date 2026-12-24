@@ -99,7 +99,7 @@ FLASH_MAX = 0.92
 WHIP_MAX_SHIFT = 420
 WHIP_BLUR = 41
 
-try:  # scipy is present in the project's .venv; keep the import explicit for clarity
+try:
     from scipy import signal as _signal
     from scipy.io import wavfile as _wavfile
 except Exception:  # pragma: no cover - only used by the music path
@@ -735,6 +735,11 @@ _FONTES = (
     lambda: Path(os.environ.get('WINDIR', 'C:/Windows')) / 'Fonts',
     lambda: Path('/usr/share/fonts/truetype/dejavu'),
 )
+
+
+def tem_fontes_windows():
+    """True when the caption fonts are the real ones, not a fallback."""
+    return all((_FONTES[0]() / nome).is_file() for nome in ('bahnschrift.ttf', 'seguibli.ttf'))
 
 
 @lru_cache(maxsize=256)

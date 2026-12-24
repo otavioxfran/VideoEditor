@@ -88,11 +88,21 @@ def _rgba(hex_cor, alfa=255):
     return _rgb(hex_cor) + (int(alfa),)
 
 
+# Courier New só existe no Windows; no Linux e no macOS vale uma monoespaçada do sistema.
+FONTES_MONO = (
+    Path('/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf'),
+    Path('/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf'),
+    Path('/System/Library/Fonts/Supplemental/Courier New Bold.ttf'),
+)
+
+
 def caminho_fonte(nome):
     """Caminho absoluto da fonte do tema; ausente = erro claro com o caminho."""
     if nome == 'courier':
         base = Path(os.environ.get('WINDIR', 'C:/Windows')) / 'Fonts'
         caminho = base / ARQUIVOS_FONTES[nome]
+        if not caminho.is_file():
+            caminho = next((c for c in FONTES_MONO if c.is_file()), caminho)
     else:
         caminho = PASTA_FONTES / ARQUIVOS_FONTES[nome]
     if not caminho.is_file():

@@ -744,3 +744,11 @@ def test_spec_accepts_pergunta(tmp_path):
     data['reels'][0]['pergunta'] = 'Você aceitaria?'
     spec = load_spec(_write_spec(tmp_path, data))
     assert spec.reels[0].pergunta == 'Você aceitaria?'
+
+
+def test_render_command_caps_the_output_duration():
+    # FFmpeg 8.0 would otherwise pad the audio up to the length of the input
+    from video_editor.reels.render import _render_command
+    comando = _render_command('ffmpeg', 0.0, 4.0, 'cam.mp4', 'hook.png', 'filtro', 'out.mp4',
+                              'libx264', duracao=3.0)
+    assert comando[-5:] == ['-t', '3.000', '-movflags', '+faststart', 'out.mp4']
