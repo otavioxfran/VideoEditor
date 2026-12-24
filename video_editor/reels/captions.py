@@ -1,25 +1,34 @@
-"""ASS captions: groups of up to three words with the spoken word in green."""
+"""ASS captions: small groups of words with the spoken word highlighted.
+
+The template decides the size, colours, words per group and whether the words sit on a box.
+"""
 from pathlib import Path
 
 VERDE = '#C6F24E'
 BRANCO = '#FFFFFF'
-POSICOES = {'A': 1560, 'B': 1380, 'C': 1640}
 MAX_PALAVRAS = 3
 MAX_CARACTERES = 16
 PAUSA = 0.5
 PONTUACAO = ('.', '?', '!', ',')
 
-CABECALHO = (
-    '[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\n\n'
-    '[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, '
-    'OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, '
-    'Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, '
-    'Encoding\n'
-    'Style: L,Segoe UI Black,86,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,'
-    '100,100,0,0,1,7,2,5,60,60,0,1\n\n'
-    '[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, '
-    'Text\n'
-)
+
+def cabecalho(tamanho=86, caixa=False, texto=BRANCO, fonte='Segoe UI Black', escala=100,
+              contorno=7, italico=False):
+    # BorderStyle 3 = opaque box (BackColour); 1 = outline + shadow.
+    borda = '3,14,0' if caixa else f'1,{int(contorno)},2'
+    fundo = '&H40000000' if caixa else '&H64000000'
+    primaria = '&H00' + ass_color(texto)[2:-1]
+    return (
+        '[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\n\n'
+        '[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, '
+        'OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, '
+        'Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, '
+        'Encoding\n'
+        f'Style: L,{fonte},{int(tamanho)},{primaria},{primaria},&H00000000,{fundo},'
+        f'1,{1 if italico else 0},0,0,{int(escala)},100,0,0,{borda},5,60,60,0,1\n\n'
+        '[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, '
+        'Text\n'
+    )
 
 
 def ass_time(seconds):
@@ -41,17 +50,18 @@ def _escape(text):
     return text.replace('\\', '\\\\').replace('{', '\\{').replace('}', '\\}')
 
 
-def group_words(words):
+def group_words(words, max_palavras=MAX_PALAVRAS):
     """Same pacing as the prototype: up to 3 words, short pause or punctuation closes."""
+    max_caracteres = MAX_CARACTERES + 6 * max(0, max_palavras - MAX_PALAVRAS)
     grupos, grupo = [], []
     for palavra in words:
         texto = str(palavra.get('t') or '').strip()
         if not texto:
             continue
         if grupo and (
-            len(grupo) >= MAX_PALAVRAS
+            len(grupo) >= max_palavras
             or float(palavra['s']) - float(grupo[-1]['e']) > PAUSA
-            or len(' '.join(item['t'] for item in grupo)) > MAX_CARACTERES
+            or len(' '.join(item['t'] for item in grupo)) > max_caracteres
         ):
             grupos.append(grupo)
             grupo = []
@@ -76,31 +86,68 @@ def _segments(grupo):
         atual = fim
 
 
-def _text(grupo, destaque, verde, branco):
+def dividir_intervalo(inicio, fim, trocas):
+    """Split [inicio, fim) at every scene-change time inside it (sorted, no duplicates)."""
+    pedacos, atual = [], float(inicio)
+    fim = float(fim)
+    for troca in sorted(set(float(item) for item in (trocas or ()))):
+        if atual + 1e-6 < troca < fim - 1e-6:
+            pedacos.append((atual, troca))
+            atual = troca
+    if fim > atual + 1e-6:
+        pedacos.append((atual, fim))
+    return pedacos
+
+
+def _text(grupo, destaque, verde, branco, cores=None):
     partes = []
     for indice, palavra in enumerate(grupo):
         texto = _escape(palavra['t'].upper())
-        if indice == destaque:
+        if cores:
+            texto = f'{{\\c{cores[indice]}}}{texto}'
+        elif indice == destaque:
             texto = f'{{\\c{verde}}}{texto}{{\\c{branco}}}'
         partes.append(texto)
     return ' '.join(partes)
 
 
-def build_ass(words, path, y=1560, verde=VERDE, branco=BRANCO):
-    """Write the ASS file and return its path."""
+def build_ass(words, path, y=1560, verde=VERDE, branco=BRANCO, tamanho=86,
+              max_palavras=MAX_PALAVRAS, caixa=False, fonte='Segoe UI Black', escala=100,
+              contorno=7, italico=False, y_por_tempo=None, trocas=None, cores_ciclo=None,
+              blur_entrada=False):
+    """Write the ASS file and return its path.
+
+    Optional scene-template extensions keep the old defaults untouched:
+    `y_por_tempo(t)` places each event by the scene at that instant, `trocas` splits
+    events crossing a scene change, `cores_ciclo` cycles colours per word and
+    `blur_entrada` adds a 2-frame blur-in (\blur with \t).
+    """
     verde_ass, branco_ass = ass_color(verde), ass_color(branco)
+    paleta = [ass_color(cor) for cor in cores_ciclo] if cores_ciclo else None
     linhas = []
-    for grupo in group_words(words):
+    indice_palavra = 0
+    for grupo in group_words(words, max_palavras=max_palavras):
+        cores_grupo = None
+        if paleta:
+            cores_grupo = [paleta[(indice_palavra + i) % len(paleta)]
+                           for i in range(len(grupo))]
+        indice_palavra += len(grupo)
         for inicio, fim, destaque in _segments(grupo):
             if fim - inicio < 0.01:
                 continue
-            texto = _text(grupo, destaque, verde_ass, branco_ass)
-            linhas.append(
-                f'Dialogue: 0,{ass_time(inicio)},{ass_time(fim)},L,,0,0,0,,'
-                f'{{\\pos(540,{int(y)})}}{texto}'
-            )
+            texto = _text(grupo, destaque, verde_ass, branco_ass, cores_grupo)
+            for parte_inicio, parte_fim in dividir_intervalo(inicio, fim, trocas):
+                if parte_fim - parte_inicio < 0.01:
+                    continue
+                pos_y = int(y_por_tempo(parte_inicio)) if y_por_tempo else int(y)
+                extra = '\\blur8\\t(0,67,\\blur0)' if blur_entrada else ''
+                linhas.append(
+                    f'Dialogue: 0,{ass_time(parte_inicio)},{ass_time(parte_fim)},L,,0,0,0,,'
+                    f'{{\\pos(540,{pos_y}){extra}}}{texto}'
+                )
     destino = Path(path)
     destino.parent.mkdir(parents=True, exist_ok=True)
-    destino.write_text(CABECALHO + '\n'.join(linhas) + ('\n' if linhas else ''),
+    destino.write_text(cabecalho(tamanho, caixa, branco, fonte, escala, contorno, italico)
+                       + '\n'.join(linhas) + ('\n' if linhas else ''),
                        encoding='utf-8')
     return destino

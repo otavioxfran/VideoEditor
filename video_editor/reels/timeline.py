@@ -1,4 +1,6 @@
 """Window/cut arithmetic and transcript words on the reel's own timeline."""
+import re
+
 from .spec import ReelError
 
 MIN_PIECE = 0.2
@@ -41,11 +43,17 @@ def total_duration(pieces):
     return sum(fim - inicio for inicio, fim in pieces)
 
 
+def _cola(anterior, texto):
+    if re.match(r'^%|^[,.]\d', texto):
+        return bool(re.search(r'\d$', anterior))
+    return texto.startswith('$') and anterior.upper() in ('R', 'US')
+
+
 def collect_words(transcript, pieces, tolerance=0.05):
     """Transcript words inside the pieces, re-timed after the cuts.
 
-    A word that starts or ends slightly outside the piece is clipped, exactly like the
-    prototype; words living only in a cut are discarded.
+    A word that starts or ends slightly outside the piece is clipped; one that a cut trims
+    only in part stays when most of it is kept; words living in a cut are discarded.
     """
     palavras = []
     acumulado = 0.0
@@ -60,7 +68,19 @@ def collect_words(transcript, pieces, tolerance=0.05):
                     continue
                 if not texto or p_fim <= p_inicio:
                     continue
-                if p_inicio >= inicio - tolerance and p_fim <= fim + tolerance:
+                dentro = min(p_fim, fim) - max(p_inicio, inicio)
+                inteira = p_inicio >= inicio - tolerance and p_fim <= fim + tolerance
+                # a cut that trims only part of a word (a breath, Whisper's loose timing)
+                # leaves it audible: keep it when most of it stays
+                if inteira or dentro >= max(0.12, 0.5 * (p_fim - p_inicio)):
+                    anterior = palavras[-1] if palavras else None
+                    if anterior and _cola(anterior['t'], texto):
+                        # Whisper splits "82 %", "34 ,2" and "R $2": show them as one word
+                        anterior['t'] += texto
+                        anterior['e'] = acumulado + min(p_fim, fim) - inicio
+                        continue
+                    if texto.strip(' .,!?') == '%':
+                        continue  # its number fell in a cut: a lone "%" means nothing
                     palavras.append(dict(
                         t=texto,
                         s=acumulado + max(p_inicio, inicio) - inicio,

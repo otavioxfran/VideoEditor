@@ -1,0 +1,4 @@
+# Estado local dos reels (histórico de rodízio e cache da análise de drop)
+musicas-historico.json
+musicas-cache.json
+legendas-audio/
